@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>จัดการห้องสมุด</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/kpi.css">
+<script src="assets/kpi.js"></script>
+<style>
+body{background:var(--surface)}
+.kpi-header{border-bottom:1px solid var(--kpi-mint)}
+.kpi-header .kpi-container{padding-top:var(--space-md);padding-bottom:var(--space-md)}
+.kpi-brand img{height:56px}
+main{max-width:1200px;margin:0 auto;padding:var(--space-xl) var(--space-lg)}
+.panel{background:var(--surface);border:1px solid var(--kpi-mint);border-radius:var(--radius-md);padding:var(--space-lg)}
+.panel h2{margin:0 0 var(--space-md);font-size:1.5rem;line-height:1.35;font-weight:700;color:var(--kpi-green)}
+label{display:block;font-weight:700;font-size:.875rem;margin:var(--space-md) 0 var(--space-xs)}
+.hint{color:var(--ink-muted);font-size:.875rem;line-height:1.5;margin:var(--space-xs) 0 0}
+input[type=text],input[type=password],textarea,select{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--surface);border:1px solid var(--surface-muted);border-radius:var(--radius-none);padding:var(--space-sm) var(--space-md)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--kpi-teal);outline-offset:0;border-color:var(--kpi-teal)}
+textarea{min-height:64px;resize:vertical}
+button{font:inherit;cursor:pointer}
+button.danger{color:var(--danger);background:none;border:0;padding:var(--space-sm) var(--space-md);font-weight:700;font-size:.875rem}
+button.danger:hover{text-decoration:underline}
+button:disabled{opacity:.45;cursor:default}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md) var(--space-lg)}
+.check{display:flex;gap:var(--space-sm);align-items:flex-start;font-weight:400;font-size:1rem}
+.check input{margin-top:.45em}
+#login{max-width:560px;margin:0 auto}
+#app{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-lg);align-items:start}
+.drop{border:2px dashed var(--surface-muted);padding:var(--space-lg);text-align:center;color:var(--ink-muted);cursor:pointer;background:var(--surface)}
+.drop.over,.drop:hover{border-color:var(--kpi-green);background:var(--kpi-mint);color:var(--ink)}
+.drop strong{color:var(--ink);word-break:break-all}
+.status{margin-top:var(--space-md);min-height:1.6em;font-size:.875rem}
+.status.err{color:var(--danger)} .status.ok{color:var(--kpi-green);font-weight:700}
+.shelf-item{display:grid;grid-template-columns:1fr auto auto auto auto;gap:var(--space-xs);align-items:center;margin-bottom:var(--space-sm)}
+.shelf-item span{color:var(--ink-muted);font-size:.875rem;min-width:56px;text-align:right}
+.case{border:1px solid var(--kpi-mint);padding:var(--space-md);margin-bottom:var(--space-md)}
+.case .shelf-item{margin-bottom:var(--space-xs)}
+.case .tools{display:flex;flex-wrap:wrap;gap:0 var(--space-md);align-items:center}
+.case .tools .kpi-view-all{font-size:.875rem;padding:var(--space-xs) 0}
+.case code{font-size:.75rem;color:var(--ink-muted);word-break:break-all}
+.icon{padding:var(--space-sm) var(--space-md)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{text-align:left;font-weight:700;font-size:.875rem;padding:var(--space-sm);background:var(--kpi-mint);color:var(--ink)}
+td{padding:var(--space-sm);border-bottom:1px solid var(--kpi-mint);vertical-align:middle}
+td a{font-weight:700;white-space:nowrap}
+.savebar{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--kpi-mint)}
+.savebar .kpi-container{display:flex;gap:var(--space-lg);align-items:center;justify-content:flex-end;padding-top:var(--space-md);padding-bottom:var(--space-md)}
+.savebar .note{flex:1;color:var(--ink-muted);font-size:.875rem}
+.mt{margin-top:var(--space-lg)}
+@media (max-width:860px){.grid{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="kpi-utility"><div class="kpi-container">
+  <div class="kpi-textsize" role="group" aria-label="ขนาดตัวอักษร">
+    <span>ขนาดตัวอักษร</span>
+    <button class="s" data-size="s" aria-label="ตัวอักษรขนาดปกติ">A</button>
+    <button class="m" data-size="m" aria-label="ตัวอักษรขนาดใหญ่">A</button>
+    <button class="l" data-size="l" aria-label="ตัวอักษรขนาดใหญ่มาก">A</button>
+  </div>
+</div></div>
+<header class="kpi-header"><div class="kpi-container">
+  <a class="kpi-brand" href="./" target="_blank">
+    <img src="assets/kpi-emblem.webp" alt="ตราสถาบันพระปกเกล้า" width="29" height="56">
+    <span><strong>จัดการห้องสมุด</strong><small>เปิดหน้าห้องสมุดในแท็บใหม่</small></span>
+  </a>
+  <button class="kpi-btn" id="logout" style="display:none">ออกจากระบบ</button>
+</div></header>
+
+<main>
+  <!-- เข้าสู่ระบบด้วย GitHub token -->
+  <section id="login" class="panel">
+    <h2>เชื่อมต่อกับ GitHub</h2>
+    <div class="row2">
+      <div><label for="owner">ชื่อผู้ใช้ GitHub</label><input id="owner" type="text" autocomplete="off"></div>
+      <div><label for="repo">ชื่อ repository</label><input id="repo" type="text" autocomplete="off"></div>
+    </div>
+    <label for="branch">Branch</label>
+    <input id="branch" type="text" placeholder="เว้นว่างเพื่อใช้ branch หลัก" autocomplete="off">
+    <label for="token">รหัส token</label>
+    <input id="token" type="password" autocomplete="off">
+    <p class="hint">สร้าง token แบบ Fine-grained ที่เลือกเฉพาะ repository นี้ และให้สิทธิ์ Contents: Read and write (ดูขั้นตอนใน README)</p>
+    <label class="check"><input id="remember" type="checkbox"> จำการเชื่อมต่อไว้ในเครื่องนี้ (ไม่ควรเลือกบนเครื่องสาธารณะ)</label>
+    <div class="mt"><button class="kpi-btn is-primary" id="connect">เชื่อมต่อ</button></div>
+    <div class="status" id="loginStatus"></div>
+  </section>
+
+  <section id="app">
+    <div class="grid">
+      <!-- เพิ่มหนังสือ -->
+      <div class="panel">
+        <h2>เพิ่มหนังสือ</h2>
+        <div class="drop" id="drop" tabindex="0" role="button">ลากไฟล์ PDF มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
+        <input id="pdf" type="file" accept="application/pdf,.pdf" hidden>
+        <label for="bTitle">ชื่อหนังสือ</label><input id="bTitle" type="text">
+        <div class="row2">
+          <div><label for="bAuthor">ผู้แต่ง</label><input id="bAuthor" type="text"></div>
+          <div><label for="bShelf">ตู้หนังสือ</label><select id="bShelf"></select></div>
+        </div>
+        <label for="bDesc">คำอธิบาย</label><textarea id="bDesc"></textarea>
+        <label class="check"><input id="autoCover" type="checkbox" checked> สร้างรูปปกจากหน้าแรกของ PDF (หน้าห้องสมุดโหลดเร็วขึ้น)</label>
+        <div class="mt"><button class="kpi-btn is-primary" id="upload">อัปโหลดหนังสือ</button></div>
+        <div class="status" id="upStatus"></div>
+      </div>
+
+      <div>
+        <!-- ตู้หนังสือ -->
+        <div class="panel">
+          <h2>ตู้หนังสือ</h2>
+          <p class="hint" style="margin:0 0 var(--space-md)">แต่ละตู้มีลิงก์ของตัวเอง ส่งให้ผู้อ่านหรือฝังในเว็บอื่นได้</p>
+          <div id="shelfList"></div>
+          <div class="shelf-item" style="grid-template-columns:1fr auto">
+            <input id="newShelf" type="text" placeholder="ชื่อตู้ใหม่ เช่น หนังสือเรียน">
+            <button class="kpi-btn" id="addShelf">เพิ่มตู้</button>
+          </div>
+        </div>
+        <!-- ข้อมูลห้องสมุด -->
+        <div class="panel mt">
+          <h2>ข้อมูลห้องสมุด</h2>
+          <label for="libName">ชื่อห้องสมุด</label><input id="libName" type="text">
+          <label for="libDesc">คำอธิบาย</label><input id="libDesc" type="text">
+          <div class="row2">
+            <div><label for="libOrg">ชื่อหน่วยงาน</label><input id="libOrg" type="text"></div>
+            <div><label for="libOrgEn">ชื่อหน่วยงานภาษาอังกฤษ</label><input id="libOrgEn" type="text"></div>
+          </div>
+          <label for="libAddress">ที่อยู่ (แสดงในส่วนท้ายเว็บ)</label><textarea id="libAddress"></textarea>
+          <div class="row2">
+            <div><label for="libPhone">โทรศัพท์</label><input id="libPhone" type="text"></div>
+            <div><label for="libEmail">อีเมล</label><input id="libEmail" type="text"></div>
+          </div>
+          <label for="libWebsite">เว็บไซต์หน่วยงาน</label><input id="libWebsite" type="text" placeholder="https://">
+        </div>
+      </div>
+    </div>
+
+    <!-- รายการหนังสือ -->
+    <div class="panel mt">
+      <h2 id="bookCount">หนังสือทั้งหมด</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ชื่อหนังสือ</th><th>ผู้แต่ง</th><th>ตู้</th><th></th><th></th></tr></thead>
+          <tbody id="bookRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="savebar" id="savebar" style="display:none"><div class="kpi-container">
+  <span class="note" id="saveNote">ไม่มีการแก้ไขที่ยังไม่บันทึก</span>
+  <button class="kpi-btn is-primary" id="save" disabled>บันทึกการแก้ไข</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MB = n => (n / 1048576).toFixed(1) + ' MB';
+const STORE_KEY = 'libraryAdmin';
+let cfg = {}, data = null, dirty = false, busy = false;
+
+/* ---------- GitHub API ---------- */
+const repoPath = () => `/repos/${cfg.owner}/${cfg.repo}`;
+async function gh(path, { method = 'GET', body, accept = 'application/vnd.github+json', raw = false } = {}) {
+  const r = await fetch('https://api.github.com' + path, {
+    method,
+    headers: {
+      'Authorization': 'Bearer ' + cfg.token,
+      'Accept': accept,
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(body ? { 'Content-Type': 'application/json' } : {})
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!r.ok) {
+    let msg = r.statusText;
+    try { msg = (await r.json()).message || msg; } catch (e) {}
+    const err = new Error(msg); err.status = r.status; throw err;
+  }
+  if (raw) return r.text();
+  return r.status === 204 ? null : r.json();
+}
+
+// รวมทุกการเปลี่ยนแปลงเป็น commit เดียว: content = base64 เพื่อเพิ่ม/แก้ไฟล์, content = null เพื่อลบไฟล์
+async function commitFiles(changes, message, onStep = () => {}) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const ref = await gh(`${repoPath()}/git/ref/heads/${cfg.branch}`);
+      const parent = await gh(`${repoPath()}/git/commits/${ref.object.sha}`);
+      const tree = [];
+      for (const c of changes) {
+        if (c.content === null) { tree.push({ path: c.path, mode: '100644', type: 'blob', sha: null }); continue; }
+        onStep(c.label || ('กำลังอัปโหลด ' + c.path));
+        const blob = await gh(`${repoPath()}/git/blobs`, { method: 'POST', body: { content: c.content, encoding: 'base64' } });
+        tree.push({ path: c.path, mode: '100644', type: 'blob', sha: blob.sha });
+      }
+      onStep('กำลังบันทึก…');
+      const newTree = await gh(`${repoPath()}/git/trees`, { method: 'POST', body: { base_tree: parent.tree.sha, tree } });
+      const commit = await gh(`${repoPath()}/git/commits`, { method: 'POST', body: { message, tree: newTree.sha, parents: [ref.object.sha] } });
+      await gh(`${repoPath()}/git/refs/heads/${cfg.branch}`, { method: 'PATCH', body: { sha: commit.sha } });
+      return;
+    } catch (e) {
+      if (attempt === 0 && e.status === 422) {
+        // มีคนบันทึกพร้อมกัน หรือไฟล์ที่จะลบไม่มีอยู่แล้ว: ลองใหม่โดยไม่ลบไฟล์
+        changes = changes.filter(c => c.content !== null);
+        continue;
+      }
+      throw e;
+    }
+  }
+}
+
+/* ---------- เครื่องมือแปลงข้อมูล ---------- */
+function textToB64(s) {
+  const bytes = new TextEncoder().encode(s);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+const blobToB64 = blob => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(String(r.result).split(',')[1]);
+  r.onerror = () => rej(new Error('อ่านไฟล์ไม่ได้'));
+  r.readAsDataURL(blob);
+});
+const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+function uniqueId(base, list) {
+  if (!base) base = 'item-' + Date.now().toString(36);
+  let id = base, n = 2;
+  const used = new Set(list.map(x => x.id));
+  while (used.has(id)) id = base + '-' + n++;
+  return id;
+}
+async function coverFromPdf(file) {
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const page = await pdf.getPage(1);
+  const vp = page.getViewport({ scale: 480 / page.getViewport({ scale: 1 }).width });
+  const c = document.createElement('canvas');
+  c.width = vp.width; c.height = vp.height;
+  await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  pdf.destroy();
+  return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+}
+const jsonB64 = obj => textToB64(JSON.stringify(obj, null, 2) + '\n');
+
+/* ---------- เข้าสู่ระบบ ---------- */
+function loadSaved() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || sessionStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
+  if (saved) { cfg = saved; ['owner', 'repo', 'branch', 'token'].forEach(k => $('#' + k).value = saved[k] || ''); $('#remember').checked = !!saved.remember; return true; }
+  // เดาชื่อผู้ใช้และ repository จากที่อยู่ GitHub Pages
+  const h = location.hostname;
+  if (h.endsWith('.github.io')) {
+    $('#owner').value = h.split('.')[0];
+    const seg = location.pathname.split('/')[1];
+    $('#repo').value = seg && !seg.includes('.') ? seg : h;
+  }
+  return false;
+}
+async function connect() {
+  const st = $('#loginStatus');
+  cfg = {
+    owner: $('#owner').value.trim(), repo: $('#repo').value.trim(),
+    branch: $('#branch').value.trim(), token: $('#token').value.trim(), remember: $('#remember').checked
+  };
+  if (!cfg.owner || !cfg.repo || !cfg.token) { st.className = 'status err'; st.textContent = 'กรอกชื่อผู้ใช้ ชื่อ repository และ token ให้ครบ'; return; }
+  st.className = 'status'; st.textContent = 'กำลังเชื่อมต่อ…';
+  try {
+    const info = await gh(repoPath());
+    if (!info.permissions || !info.permissions.push) throw new Error('token นี้ไม่มีสิทธิ์เขียน ให้ตั้งค่า Contents เป็น Read and write');
+    cfg.branch = cfg.branch || info.default_branch;
+    const text = await gh(`${repoPath()}/contents/books.json?ref=${encodeURIComponent(cfg.branch)}`, { accept: 'application/vnd.github.raw+json', raw: true });
+    data = JSON.parse(text);
+    data.library = data.library || {}; data.shelves = data.shelves || []; data.books = data.books || [];
+  } catch (e) {
+    st.className = 'status err';
+    st.textContent = e.status === 401 ? 'token ไม่ถูกต้องหรือหมดอายุ สร้าง token ใหม่แล้วลองอีกครั้ง'
+      : e.status === 404 ? 'ไม่พบ repository หรือไฟล์ books.json ตรวจชื่อผู้ใช้ ชื่อ repository และ branch'
+      : e instanceof SyntaxError ? 'books.json มีรูปแบบผิด ตรวจที่ jsonlint.com ก่อน'
+      : 'เชื่อมต่อไม่ได้: ' + e.message;
+    return;
+  }
+  try {
+    localStorage.removeItem(STORE_KEY); sessionStorage.removeItem(STORE_KEY);
+    (cfg.remember ? localStorage : sessionStorage).setItem(STORE_KEY, JSON.stringify(cfg));
+  } catch (e) {}
+  $('#login').style.display = 'none';
+  $('#app').style.display = 'block';
+  $('#savebar').style.display = 'block';
+  $('#logout').style.display = '';
+  renderAll();
+}
+$('#connect').onclick = connect;
+$('#token').addEventListener('keydown', e => { if (e.key === 'Enter') connect(); });
+$('#logout').onclick = () => {
+  if (dirty && !confirm('ยังมีการแก้ไขที่ไม่ได้บันทึก ออกจากระบบเลยหรือไม่')) return;
+  try { localStorage.removeItem(STORE_KEY); sessionStorage.removeItem(STORE_KEY); } catch (e) {}
+  dirty = false; location.reload();
+};
+
+/* ---------- แสดงผล ---------- */
+function setDirty(v = true) {
+  dirty = v;
+  $('#save').disabled = !v || busy;
+  $('#saveNote').textContent = v ? 'มีการแก้ไขที่ยังไม่บันทึก' : 'ไม่มีการแก้ไขที่ยังไม่บันทึก';
+}
+function shelfOptions(selected) {
+  return data.shelves.map(s => `<option value="${esc(s.id)}"${s.id === selected ? ' selected' : ''}>${esc(s.name)}</option>`).join('')
+    || '<option value="">(ยังไม่มีตู้ เพิ่มตู้ก่อน)</option>';
+}
+function renderAll() {
+  LIB_FIELDS.forEach(([sel, key]) => $(sel).value = data.library[key] || '');
+  const cur = $('#bShelf').value;
+  $('#bShelf').innerHTML = shelfOptions(cur);
+  renderShelves(); renderBooks();
+}
+// ที่อยู่เว็บจริงของห้องสมุด สำหรับสร้างลิงก์ตู้
+function siteBase() {
+  const h = location.hostname;
+  if (h && h !== 'localhost' && h !== '127.0.0.1' && location.protocol.startsWith('http')) return new URL('./', location.href).href;
+  return cfg.repo.toLowerCase() === (cfg.owner + '.github.io').toLowerCase()
+    ? `https://${cfg.owner}.github.io/` : `https://${cfg.owner}.github.io/${cfg.repo}/`;
+}
+const caseLink = id => siteBase() + 'index.html?shelf=' + encodeURIComponent(id);
+const embedCode = id => `<iframe src="${caseLink(id)}&embed=1" width="100%" height="800" style="border:0" allowfullscreen title="ตู้หนังสือ"></iframe>`;
+async function copyText(btn, text, label) {
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'คัดลอกแล้ว'; }
+  catch (e) { prompt('คัดลอกข้อความนี้', text); }
+  setTimeout(() => btn.textContent = label, 1600);
+}
+
+function renderShelves() {
+  const box = $('#shelfList');
+  box.innerHTML = '';
+  data.shelves.forEach((s, i) => {
+    const count = data.books.filter(b => b.shelf === s.id).length;
+    const card = document.createElement('div');
+    card.className = 'case';
+    card.innerHTML = `<div class="shelf-item">
+        <input type="text" value="${esc(s.name)}" aria-label="ชื่อตู้">
+        <span>${count} เล่ม</span>
+        <button class="kpi-btn icon" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button class="kpi-btn icon" title="เลื่อนลง" aria-label="เลื่อนลง" ${i === data.shelves.length - 1 ? 'disabled' : ''}>↓</button>
+        <button class="danger" ${count ? 'disabled title="ย้ายหนังสือออกจากตู้นี้ก่อนจึงจะลบได้"' : ''}>ลบ</button>
+      </div>
+      <input type="text" class="desc" value="${esc(s.description || '')}" placeholder="คำอธิบายตู้ (แสดงบนหน้าของตู้)" aria-label="คำอธิบายตู้">
+      <div class="tools">
+        <button class="kpi-view-all" data-act="link">คัดลอกลิงก์ตู้</button>
+        <button class="kpi-view-all" data-act="embed">คัดลอกโค้ดฝัง</button>
+        <a class="kpi-view-all" href="index.html?shelf=${encodeURIComponent(s.id)}" target="_blank">เปิดดูตู้</a>
+      </div>
+      <code>${esc(caseLink(s.id))}</code>`;
+    const [inp, , up, down, del] = card.querySelector('.shelf-item').children;
+    inp.oninput = () => { s.name = inp.value; setDirty(); $('#bShelf').innerHTML = shelfOptions($('#bShelf').value); renderBooks(); };
+    card.querySelector('.desc').oninput = e => { s.description = e.target.value; setDirty(); };
+    up.onclick = () => { [data.shelves[i - 1], data.shelves[i]] = [data.shelves[i], data.shelves[i - 1]]; setDirty(); renderAll(); };
+    down.onclick = () => { [data.shelves[i + 1], data.shelves[i]] = [data.shelves[i], data.shelves[i + 1]]; setDirty(); renderAll(); };
+    del.onclick = () => { data.shelves.splice(i, 1); setDirty(); renderAll(); };
+    const lb = card.querySelector('[data-act="link"]'), eb = card.querySelector('[data-act="embed"]');
+    lb.onclick = () => copyText(lb, caseLink(s.id), 'คัดลอกลิงก์ตู้');
+    eb.onclick = () => copyText(eb, embedCode(s.id), 'คัดลอกโค้ดฝัง');
+    box.appendChild(card);
+  });
+}
+function renderBooks() {
+  $('#bookCount').textContent = `หนังสือทั้งหมด ${data.books.length} เล่ม`;
+  const tb = $('#bookRows');
+  tb.innerHTML = '';
+  if (!data.books.length) { tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">ยังไม่มีหนังสือ เพิ่มเล่มแรกจากแบบฟอร์มด้านบน</td></tr>'; return; }
+  data.books.forEach(b => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input type="text" value="${esc(b.title)}" aria-label="ชื่อหนังสือ"></td>
+      <td><input type="text" value="${esc(b.author)}" aria-label="ผู้แต่ง"></td>
+      <td><select aria-label="ตู้หนังสือ">${shelfOptions(b.shelf)}</select></td>
+      <td><a href="reader.html?id=${encodeURIComponent(b.id)}" target="_blank">เปิดอ่าน</a></td>
+      <td><button class="danger">ลบ</button></td>`;
+    const [t, a, s] = tr.querySelectorAll('input,select');
+    t.oninput = () => { b.title = t.value; setDirty(); };
+    a.oninput = () => { b.author = a.value; setDirty(); };
+    s.onchange = () => { b.shelf = s.value; setDirty(); renderShelves(); };
+    tr.querySelector('button').onclick = () => deleteBook(b);
+    tb.appendChild(tr);
+  });
+}
+
+/* ---------- ตู้หนังสือและข้อมูลห้องสมุด ---------- */
+$('#addShelf').onclick = () => {
+  const name = $('#newShelf').value.trim();
+  if (!name) return $('#newShelf').focus();
+  const id = uniqueId(slug(name) || 'shelf-' + Date.now().toString(36), data.shelves);
+  data.shelves.push({ id, name, description: '' });
+  $('#newShelf').value = '';
+  setDirty(); renderAll();
+  $('#bShelf').value = id;
+};
+$('#newShelf').addEventListener('keydown', e => { if (e.key === 'Enter') $('#addShelf').click(); });
+const LIB_FIELDS = [['#libName', 'name'], ['#libDesc', 'description'], ['#libOrg', 'org'], ['#libOrgEn', 'orgEn'],
+  ['#libAddress', 'address'], ['#libPhone', 'phone'], ['#libEmail', 'email'], ['#libWebsite', 'website']];
+LIB_FIELDS.forEach(([sel, key]) => $(sel).oninput = e => { data.library[key] = e.target.value; setDirty(); });
+
+/* ---------- เลือกไฟล์ ---------- */
+let pickedFile = null;
+const drop = $('#drop');
+function pick(f) {
+  if (!f) return;
+  if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { status('#upStatus', 'เลือกได้เฉพาะไฟล์ PDF', 'err'); return; }
+  if (f.size > 100 * 1048576) { status('#upStatus', `ไฟล์ใหญ่ ${MB(f.size)} เกินขีดจำกัด 100 MB ของ GitHub บีบอัด PDF ก่อนแล้วลองใหม่`, 'err'); return; }
+  pickedFile = f;
+  drop.innerHTML = `<strong>${esc(f.name)}</strong><br>${MB(f.size)} · คลิกเพื่อเปลี่ยนไฟล์`;
+  if (!$('#bTitle').value) $('#bTitle').value = f.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ');
+  status('#upStatus', f.size > 25 * 1048576 ? 'ไฟล์เกิน 25 MB ใช้กับ GitHub Pages ได้ แต่ถ้าย้ายไป Cloudflare Pages ภายหลังจะต้องบีบอัดก่อน' : '', '');
+}
+drop.onclick = () => $('#pdf').click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#pdf').click(); } };
+$('#pdf').onchange = e => pick(e.target.files[0]);
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); pick(e.dataTransfer.files[0]); };
+
+function status(sel, text, kind) { const el = $(sel); el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = text; }
+function setBusy(v) { busy = v; $('#upload').disabled = v; $('#save').disabled = v || !dirty; }
+
+/* ---------- อัปโหลดหนังสือ ---------- */
+$('#upload').onclick = async () => {
+  const title = $('#bTitle').value.trim();
+  if (!pickedFile) return status('#upStatus', 'เลือกไฟล์ PDF ก่อน', 'err');
+  if (!title) return status('#upStatus', 'ใส่ชื่อหนังสือก่อน', 'err');
+  if (!data.shelves.length) return status('#upStatus', 'เพิ่มตู้หนังสืออย่างน้อยหนึ่งตู้ก่อน', 'err');
+  setBusy(true);
+  try {
+    const id = uniqueId(slug(pickedFile.name.replace(/\.pdf$/i, '')) || 'book-' + Date.now().toString(36), data.books);
+    status('#upStatus', 'กำลังเตรียมไฟล์…');
+    const changes = [{ path: `books/${id}.pdf`, content: await blobToB64(pickedFile), label: `กำลังอัปโหลด PDF (${MB(pickedFile.size)}) อาจใช้เวลาสักครู่…` }];
+    let cover = '';
+    if ($('#autoCover').checked) {
+      try {
+        status('#upStatus', 'กำลังสร้างรูปปก…');
+        changes.push({ path: `covers/${id}.jpg`, content: await coverFromPdf(pickedFile), label: 'กำลังอัปโหลดรูปปก…' });
+        cover = `covers/${id}.jpg`;
+      } catch (e) { console.warn('สร้างปกไม่ได้', e); }
+    }
+    const next = structuredClone(data);
+    next.books.push({
+      id, title, author: $('#bAuthor').value.trim(), shelf: $('#bShelf').value,
+      file: `books/${id}.pdf`, cover, description: $('#bDesc').value.trim()
+    });
+    changes.push({ path: 'books.json', content: jsonB64(next) });
+    await commitFiles(changes, `เพิ่มหนังสือ: ${title}`, t => status('#upStatus', t));
+    data = next; setDirty(false); renderAll();
+    pickedFile = null; $('#pdf').value = '';
+    drop.textContent = 'ลากไฟล์ PDF มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์';
+    ['#bTitle', '#bAuthor', '#bDesc'].forEach(s => $(s).value = '');
+    status('#upStatus', `เพิ่ม “${title}” แล้ว หนังสือจะขึ้นบนเว็บภายใน 1–2 นาที`, 'ok');
+  } catch (e) {
+    status('#upStatus', 'อัปโหลดไม่สำเร็จ: ' + e.message + ' (ยังไม่มีอะไรถูกเปลี่ยนบนเว็บ ลองอีกครั้งได้)', 'err');
+  } finally { setBusy(false); }
+};
+
+/* ---------- ลบหนังสือ ---------- */
+async function deleteBook(b) {
+  if (busy) return;
+  if (!confirm(`ลบ “${b.title}” พร้อมไฟล์ PDF และรูปปกออกจากเว็บ?\n\nถ้าลบผิด กู้คืนได้จากประวัติ commit ใน GitHub`)) return;
+  setBusy(true);
+  const next = structuredClone(data);
+  next.books = next.books.filter(x => x.id !== b.id);
+  const changes = [{ path: 'books.json', content: jsonB64(next) }];
+  const stillUsed = p => next.books.some(x => x.file === p || x.cover === p);
+  if (b.file && !/^https?:/i.test(b.file) && !stillUsed(b.file)) changes.push({ path: b.file, content: null });
+  if (b.cover && !/^https?:/i.test(b.cover) && !stillUsed(b.cover)) changes.push({ path: b.cover, content: null });
+  status('#upStatus', `กำลังลบ “${b.title}”…`);
+  try {
+    await commitFiles(changes, `ลบหนังสือ: ${b.title}`);
+    data = next; setDirty(false); renderAll();
+    status('#upStatus', `ลบ “${b.title}” แล้ว`, 'ok');
+  } catch (e) {
+    status('#upStatus', 'ลบไม่สำเร็จ: ' + e.message, 'err');
+  } finally { setBusy(false); }
+}
+
+/* ---------- บันทึกการแก้ไขชื่อ ตู้ และข้อมูลห้องสมุด ---------- */
+$('#save').onclick = async () => {
+  setBusy(true);
+  $('#saveNote').textContent = 'กำลังบันทึก…';
+  try {
+    await commitFiles([{ path: 'books.json', content: jsonB64(data) }], 'แก้ไขรายการหนังสือ');
+    setDirty(false);
+    $('#saveNote').textContent = 'บันทึกแล้ว เว็บจะอัปเดตภายใน 1–2 นาที';
+  } catch (e) {
+    $('#saveNote').textContent = 'บันทึกไม่สำเร็จ: ' + e.message;
+  } finally { setBusy(false); }
+};
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+if (loadSaved()) connect();
+</script>
+</body>
+</html>

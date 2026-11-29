@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>กำลังเปิดหนังสือ…</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/kpi.css">
+<script src="assets/kpi.js"></script>
+<style>
+html,body{height:100%}
+body{display:flex;flex-direction:column}
+.top{border-bottom:1px solid var(--kpi-mint);background:var(--surface)}
+.top .kpi-container{display:flex;align-items:center;gap:var(--space-md);padding-top:var(--space-sm);padding-bottom:var(--space-sm);max-width:none}
+.top img{height:44px;width:auto}
+.top .titles{flex:1;min-width:0}
+.top h1{margin:0;font-size:1.125rem;line-height:1.5;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .au{font-size:.875rem;color:var(--ink-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:var(--space-lg);overflow:hidden;background:var(--kpi-mint)}
+#book{width:100%}
+.page{background:#fff;overflow:hidden}
+.page img{width:100%;height:100%;object-fit:contain;display:block}
+.page .wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-muted);font-size:.875rem}
+.bottom{border-top:1px solid var(--kpi-mint);background:var(--surface)}
+.bottom .kpi-container{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--space-sm);padding-top:var(--space-sm);padding-bottom:var(--space-sm);max-width:none}
+#ind{min-width:120px;text-align:center;font-size:.875rem;font-weight:700}
+.msg{color:var(--ink-muted);text-align:center;max-width:46ch}
+@media (max-width:600px){.hide-sm{display:none}.top img{height:36px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="kpi-container">
+  <img src="assets/kpi-emblem.webp" alt="ตราสถาบันพระปกเกล้า" width="23" height="44">
+  <div class="titles"><h1 id="title">กำลังเปิดหนังสือ</h1><div class="au" id="author"></div></div>
+  <a class="kpi-view-all" id="back" href="./">กลับห้องสมุด</a>
+</div></div>
+<div class="stage" id="stage"><p class="msg" id="status">กำลังโหลดหนังสือ</p></div>
+<div class="bottom"><div class="kpi-container">
+  <button class="kpi-btn" id="prev" disabled>หน้าก่อนหน้า</button>
+  <span id="ind" aria-live="polite"></span>
+  <button class="kpi-btn" id="next" disabled>หน้าถัดไป</button>
+  <button class="kpi-btn hide-sm" id="fs">เต็มจอ</button>
+  <button class="kpi-btn" id="share">คัดลอกลิงก์</button>
+  <a class="kpi-btn hide-sm" id="dl" download>ดาวน์โหลด PDF</a>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script>
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+const $ = s => document.querySelector(s);
+const status = t => { $('#status').textContent = t; };
+let pdf, flip, total, rendered = new Set();
+
+async function init() {
+  const id = new URLSearchParams(location.search).get('id');
+  let data, book;
+  try { data = await (await fetch('books.json', { cache: 'no-cache' })).json(); }
+  catch (e) { return status('โหลด books.json ไม่ได้ ตรวจว่าเปิดผ่านเว็บเซิร์ฟเวอร์'); }
+  if (!window.pdfjsLib || !window.St) return status('โหลดตัวอ่าน PDF ไม่ได้ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วลองรีเฟรชหน้า');
+  book = (data.books || []).find(b => b.id === id);
+  if (!book) return status('ไม่พบหนังสือรหัสนี้ กลับไปเลือกจากห้องสมุด');
+
+  document.title = book.title + ' – ' + (data.library?.name || 'ห้องสมุดออนไลน์');
+  $('#title').textContent = book.title;
+  $('#author').textContent = book.author || '';
+  $('#dl').href = book.file;
+  // กลับไปยังตู้หรือโหมดฝังที่เปิดมา
+  const p = new URLSearchParams(location.search), back = new URLSearchParams();
+  if (p.get('shelf')) back.set('shelf', p.get('shelf'));
+  if (p.get('embed') === '1') back.set('embed', '1');
+  $('#back').href = 'index.html' + (back.toString() ? '?' + back : '');
+  if (p.get('shelf')) $('#back').textContent = 'กลับตู้หนังสือ';
+
+  try {
+    pdf = await pdfjsLib.getDocument({
+      url: book.file, cMapUrl: PDFJS + 'cmaps/', cMapPacked: true,
+      standardFontDataUrl: PDFJS + 'standard_fonts/'
+    }).promise;
+  } catch (e) { return status('เปิดไฟล์ PDF ไม่ได้ ตรวจชื่อไฟล์ใน books.json ว่าตรงกับไฟล์ในโฟลเดอร์ books'); }
+
+  total = pdf.numPages;
+  const first = await pdf.getPage(1);
+  const v = first.getViewport({ scale: 1 });
+  const ratio = v.height / v.width;
+
+  // คำนวณขนาดให้พอดีพื้นที่จอ
+  const stage = $('#stage');
+  const availH = stage.clientHeight - 40; // padding 20px บนล่าง
+  const pageH = Math.max(300, availH);
+  const pageW = Math.round(pageH / ratio);
+
+  stage.innerHTML = '<div id="book"></div>';
+  const bookEl = $('#book');
+  for (let i = 1; i <= total; i++) {
+    const d = document.createElement('div');
+    d.className = 'page';
+    d.dataset.n = i;
+    if (i === 1 || i === total) d.dataset.density = 'hard';
+    d.innerHTML = '<div class="wait">หน้า ' + i + '</div>';
+    bookEl.appendChild(d);
+  }
+
+  flip = new St.PageFlip(bookEl, {
+    width: pageW, height: pageH, size: 'stretch',
+    minWidth: 200, maxWidth: pageW, minHeight: Math.round(200 * ratio), maxHeight: pageH,
+    showCover: true, usePortrait: true, mobileScrollSupport: false,
+    maxShadowOpacity: 0.45, flippingTime: 650
+  });
+  flip.loadFromHTML(bookEl.querySelectorAll('.page'));
+  flip.on('flip', e => { renderAround(e.data); update(); });
+  renderAround(0);
+  update();
+}
+
+// เรนเดอร์เฉพาะหน้ารอบ ๆ หน้าปัจจุบัน หนังสือหลายร้อยหน้าก็เปิดได้เร็ว
+function renderAround(idx) {
+  for (let i = idx - 2; i <= idx + 5; i++) if (i >= 0 && i < total) renderPage(i + 1);
+}
+async function renderPage(n) {
+  if (rendered.has(n)) return;
+  rendered.add(n);
+  const page = await pdf.getPage(n);
+  const el = document.querySelector('.page[data-n="' + n + '"]');
+  const target = Math.min(1600, (el.clientWidth || 600) * Math.min(2, devicePixelRatio || 1));
+  const vp = page.getViewport({ scale: target / page.getViewport({ scale: 1 }).width });
+  const c = document.createElement('canvas');
+  c.width = vp.width; c.height = vp.height;
+  await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  const img = new Image();
+  img.alt = 'หน้า ' + n;
+  img.src = c.toDataURL('image/jpeg', 0.88);
+  el.innerHTML = '';
+  el.appendChild(img);
+}
+
+function update() {
+  const i = flip.getCurrentPageIndex();
+  $('#ind').textContent = 'หน้า ' + (i + 1) + ' / ' + total;
+  $('#prev').disabled = i <= 0;
+  $('#next').disabled = i >= total - 1;
+}
+
+$('#prev').onclick = () => flip && flip.flipPrev();
+$('#next').onclick = () => flip && flip.flipNext();
+document.addEventListener('keydown', e => {
+  if (!flip) return;
+  if (e.key === 'ArrowLeft') flip.flipPrev();
+  if (e.key === 'ArrowRight') flip.flipNext();
+});
+$('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+$('#share').onclick = async () => {
+  const u = new URL(location.href); u.searchParams.delete('embed');
+  try { await navigator.clipboard.writeText(u.href); $('#share').textContent = 'คัดลอกแล้ว'; }
+  catch (e) { prompt('คัดลอกลิงก์นี้', u.href); }
+  setTimeout(() => $('#share').textContent = 'คัดลอกลิงก์', 1800);
+};
+init();
+</script>
+</body>
+</html>

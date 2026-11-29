@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ห้องสมุดออนไลน์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/kpi.css">
+<script src="assets/kpi.js"></script>
+<style>
+.search{width:min(340px,100%)}
+.intro{background:var(--kpi-mint)}
+.intro .kpi-container{padding-top:var(--space-xl);padding-bottom:var(--space-xl)}
+.intro h1{margin:0;font-size:2rem;line-height:1.3;font-weight:700;color:var(--ink)}
+.intro p{margin:var(--space-sm) 0 0;max-width:62ch;font-size:1.125rem;line-height:1.6;color:var(--ink-muted)}
+.intro .count{font-size:.875rem;margin-top:var(--space-md)}
+.filters{margin-top:var(--space-xl)}
+.shelf{margin-top:var(--space-xl)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-xl) var(--space-lg)}
+.book{display:flex;flex-direction:column;gap:var(--space-sm);text-decoration:none;color:var(--ink)}
+.cover{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--kpi-mint);border:1px solid var(--surface-muted);border-radius:var(--radius-sm)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:var(--space-md);color:var(--kpi-green);font-weight:700;font-size:.875rem;line-height:1.5;border-top:6px solid var(--kpi-green)}
+.book:hover .cover{border-color:var(--kpi-green)}
+.book .t{margin:0;font-size:1rem;line-height:1.5;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.book:hover .t{color:var(--kpi-teal);text-decoration:underline}
+.book .au{font-size:.875rem;line-height:1.5;color:var(--ink-muted)}
+.book .kpi-tag{align-self:flex-start}
+.more{text-align:center;margin-top:var(--space-md)}
+.msg{color:var(--ink-muted);text-align:center;padding:var(--space-xl) 0}
+.crumb{margin:0 0 var(--space-xs);font-size:.875rem}
+.crumb a{font-weight:700}
+.case-link{text-align:center;margin-top:var(--space-sm)}
+/* โหมดฝังในเว็บอื่น (?embed=1): ซ่อนส่วนหัว แนะนำ และส่วนท้าย */
+html.embed .kpi-utility,html.embed .kpi-header,html.embed .intro,html.embed .kpi-footer{display:none}
+html.embed .shelf:first-child{margin-top:var(--space-lg)}
+html.embed main{padding-bottom:var(--space-xl)}
+@media (max-width:700px){.kpi-tabs{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-lg)}}
+</style>
+</head>
+<body>
+<div class="kpi-utility"><div class="kpi-container">
+  <div class="kpi-textsize" role="group" aria-label="ขนาดตัวอักษร">
+    <span>ขนาดตัวอักษร</span>
+    <button class="s" data-size="s" aria-label="ตัวอักษรขนาดปกติ">A</button>
+    <button class="m" data-size="m" aria-label="ตัวอักษรขนาดใหญ่">A</button>
+    <button class="l" data-size="l" aria-label="ตัวอักษรขนาดใหญ่มาก">A</button>
+  </div>
+</div></div>
+
+<header class="kpi-header"><div class="kpi-container">
+  <a class="kpi-brand" href="./">
+    <img src="assets/kpi-emblem.webp" alt="ตราสถาบันพระปกเกล้า" width="37" height="72">
+    <span><strong id="orgName">สถาบันพระปกเกล้า</strong><small id="orgEn">King Prajadhipok's Institute</small></span>
+  </a>
+  <label class="search"><span class="kpi-visually-hidden">ค้นหาหนังสือ</span>
+    <input id="q" class="kpi-input" type="search" placeholder="ค้นหาชื่อหนังสือหรือผู้แต่ง"></label>
+</div></header>
+
+<section class="intro"><div class="kpi-container">
+  <p class="crumb" id="crumb" hidden></p>
+  <h1 id="libName">ห้องสมุดออนไลน์</h1>
+  <p id="libDesc"></p>
+  <p class="count" id="libCount"></p>
+</div></section>
+
+<main class="kpi-container">
+  <div class="filters" id="filtersWrap"><div class="kpi-tabs" id="tabs" role="tablist" aria-label="ตู้หนังสือ"></div></div>
+  <div id="shelves"><p class="msg">กำลังโหลดรายการหนังสือ</p></div>
+</main>
+
+<footer class="kpi-footer" id="footer"></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+// ถ้าโหลด PDF.js ไม่ได้ หน้ายังแสดงรายการหนังสือได้ตามปกติ เพียงแต่ไม่มีปกอัตโนมัติ
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $ = s => document.querySelector(s);
+const esc = window.kpiEsc;
+const PREVIEW = 10;              // จำนวนเล่มที่แสดงต่อตู้ในแท็บ "ทั้งหมด"
+const params = new URLSearchParams(location.search);
+const EMBED = params.get('embed') === '1';
+const CASE = params.get('shelf');          // ถ้ามี = เปิดเฉพาะตู้นี้ (ลิงก์ของตู้)
+if (EMBED) document.documentElement.classList.add('embed');
+const coverCache = new Map();
+let data, current = 'all', lockedShelf = null;
+
+// ลิงก์ของหน้าในโหมดเดียวกัน (คงพารามิเตอร์ shelf และ embed ไว้)
+function keepParams(extra) {
+  const p = new URLSearchParams(extra);
+  if (lockedShelf) p.set('shelf', lockedShelf.id);
+  if (EMBED) p.set('embed', '1');
+  return p.toString();
+}
+function caseUrl(id) { return new URL('index.html?shelf=' + encodeURIComponent(id), location.href).href; }
+
+async function init() {
+  try {
+    const r = await fetch('books.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    data = await r.json();
+  } catch (e) {
+    $('#shelves').innerHTML = '<p class="msg">โหลดรายการหนังสือไม่ได้ ตรวจว่าไฟล์ books.json อยู่โฟลเดอร์เดียวกับ index.html และเปิดผ่านเว็บเซิร์ฟเวอร์</p>';
+    return;
+  }
+  data.shelves = data.shelves || []; data.books = data.books || [];
+  const lib = data.library || {};
+  const libName = lib.name || 'ห้องสมุดออนไลน์';
+  if (lib.org) $('#orgName').textContent = lib.org;
+  if (lib.orgEn) $('#orgEn').textContent = lib.orgEn;
+  kpiFooter(lib);
+
+  if (CASE) {
+    lockedShelf = data.shelves.find(s => s.id === CASE) || null;
+    if (!lockedShelf) {
+      $('#filtersWrap').hidden = true;
+      $('#libName').textContent = 'ไม่พบตู้หนังสือนี้';
+      $('#libDesc').textContent = 'ตู้นี้อาจถูกลบหรือเปลี่ยนลิงก์แล้ว';
+      $('#shelves').innerHTML = `<p class="msg"><a class="kpi-view-all" href="./">ไปที่${esc(libName)}</a></p>`;
+      return;
+    }
+    current = lockedShelf.id;
+    $('#filtersWrap').hidden = true;
+    const n = data.books.filter(b => b.shelf === lockedShelf.id).length;
+    document.title = lockedShelf.name + ' – ' + libName;
+    $('#crumb').innerHTML = `<a href="./">${esc(libName)}</a>`;
+    $('#crumb').hidden = false;
+    $('#libName').textContent = lockedShelf.name;
+    $('#libDesc').textContent = lockedShelf.description || '';
+    $('#libCount').textContent = `หนังสือ ${n} เล่ม`;
+    $('#q').placeholder = 'ค้นหาในตู้นี้';
+  } else {
+    document.title = libName + ' – ' + (lib.org || 'สถาบันพระปกเกล้า');
+    $('#libName').textContent = libName;
+    $('#libDesc').textContent = lib.description || '';
+    $('#libCount').textContent = `หนังสือ ${data.books.length} เล่ม ใน ${data.shelves.length} ตู้`;
+    renderTabs();
+  }
+  render();
+  $('#q').addEventListener('input', render);
+}
+
+function renderTabs() {
+  const tabs = [{ id: 'all', name: 'ทั้งหมด' }, ...data.shelves];
+  $('#tabs').innerHTML = tabs.map(t =>
+    `<button class="kpi-tab${t.id === current ? ' is-active' : ''}" role="tab" aria-selected="${t.id === current}" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('');
+  $('#tabs').querySelectorAll('.kpi-tab').forEach(b => b.onclick = () => select(b.dataset.id));
+}
+function select(id) {
+  current = id; $('#q').value = '';
+  renderTabs(); render();
+  $('#tabs').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
+function render() {
+  const q = $('#q').value.trim().toLowerCase();
+  const wrap = $('#shelves');
+  wrap.innerHTML = '';
+  const pool = lockedShelf ? data.books.filter(b => b.shelf === lockedShelf.id) : data.books;
+  if (!data.books.length) { wrap.innerHTML = '<p class="msg">ยังไม่มีหนังสือในห้องสมุด</p>'; return; }
+  if (q) {
+    const hits = pool.filter(b => [b.title, b.author, b.description].join(' ').toLowerCase().includes(q));
+    wrap.appendChild(section('ผลการค้นหา', hits, { tag: !lockedShelf, empty: 'ไม่พบหนังสือที่ตรงกับคำค้น ลองใช้คำที่สั้นลง' }));
+    return;
+  }
+  if (lockedShelf) {
+    // หน้าของตู้: หัวข้ออยู่ในส่วนแนะนำแล้ว ยกเว้นโหมดฝังที่ซ่อนส่วนแนะนำ
+    wrap.appendChild(section(lockedShelf.name, pool, { noTitle: !EMBED, empty: 'ยังไม่มีหนังสือในตู้นี้' }));
+    return;
+  }
+  const shelves = current === 'all' ? data.shelves : data.shelves.filter(s => s.id === current);
+  const known = new Set(data.shelves.map(s => s.id));
+  for (const s of shelves) {
+    const books = data.books.filter(b => b.shelf === s.id);
+    if (!books.length && current === 'all') continue;
+    wrap.appendChild(section(s.name, books, {
+      limit: current === 'all' ? PREVIEW : 0, shelfId: s.id,
+      desc: current === 'all' ? '' : s.description, caseLink: current !== 'all' && !EMBED,
+      empty: 'ยังไม่มีหนังสือในตู้นี้'
+    }));
+  }
+  const other = data.books.filter(b => !known.has(b.shelf));
+  if (current === 'all' && other.length) wrap.appendChild(section('อื่น ๆ', other, {}));
+}
+
+function section(title, books, { limit = 0, shelfId, tag = false, empty = '', noTitle = false, desc = '', caseLink = false }) {
+  const sec = document.createElement('section');
+  sec.className = 'shelf';
+  if (!noTitle) sec.innerHTML = `<div class="kpi-section-title-wrap"><h2 class="kpi-section-title">${esc(title)}</h2></div>`;
+  if (desc) sec.insertAdjacentHTML('beforeend', `<p class="msg" style="padding:0 0 var(--space-lg)">${esc(desc)}</p>`);
+  if (!books.length) { sec.insertAdjacentHTML('beforeend', `<p class="msg">${esc(empty)}</p>`); return sec; }
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  (limit ? books.slice(0, limit) : books).forEach(b => grid.appendChild(bookEl(b, tag)));
+  sec.appendChild(grid);
+  if (limit && books.length > limit) {
+    const more = document.createElement('div');
+    more.className = 'more';
+    more.innerHTML = `<button class="kpi-view-all">ดูหนังสือทั้งหมดในตู้นี้ (${books.length} เล่ม)</button>`;
+    more.firstChild.onclick = () => select(shelfId);
+    sec.appendChild(more);
+  }
+  if (caseLink) {
+    const row = document.createElement('div');
+    row.className = 'case-link';
+    row.innerHTML = '<button class="kpi-view-all">คัดลอกลิงก์ของตู้นี้</button>';
+    const btn = row.firstChild;
+    btn.onclick = async () => {
+      const url = caseUrl(shelfId);
+      try { await navigator.clipboard.writeText(url); btn.textContent = 'คัดลอกลิงก์แล้ว'; }
+      catch (e) { prompt('คัดลอกลิงก์นี้', url); }
+      setTimeout(() => btn.textContent = 'คัดลอกลิงก์ของตู้นี้', 1800);
+    };
+    sec.appendChild(row);
+  }
+  return sec;
+}
+
+function bookEl(b, showTag) {
+  const a = document.createElement('a');
+  a.className = 'book';
+  a.href = 'reader.html?' + keepParams({ id: b.id });
+  const shelf = data.shelves.find(s => s.id === b.shelf);
+  a.innerHTML = `<div class="cover"><span class="ph">${esc(b.title)}</span></div>
+    ${showTag && shelf ? `<span class="kpi-tag">${esc(shelf.name)}</span>` : ''}
+    <h3 class="t">${esc(b.title)}</h3>${b.author ? `<span class="au">${esc(b.author)}</span>` : ''}`;
+  const cover = a.querySelector('.cover');
+  const src = b.cover || coverCache.get(b.file);
+  if (src) addImg(cover, src);
+  else if (b.file && window.pdfjsLib) { cover.dataset.file = b.file; io.observe(cover); }
+  return a;
+}
+function addImg(el, src) { const img = new Image(); img.alt = ''; img.src = src; el.appendChild(img); }
+
+// สร้างปกจากหน้าแรกของ PDF เมื่อเลื่อนมาเห็น ทีละ 2 เล่ม (กรณีไม่มีรูปปก)
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { io.unobserve(e.target); pending.push(e.target); pump(); }
+}), { rootMargin: '300px' });
+const pending = []; let running = 0;
+function pump() {
+  while (running < 2 && pending.length) {
+    const el = pending.shift(); running++;
+    makeCover(el).finally(() => { running--; pump(); });
+  }
+}
+async function makeCover(el) {
+  const file = el.dataset.file;
+  try {
+    const pdf = await pdfjsLib.getDocument({ url: file, disableAutoFetch: true }).promise;
+    const page = await pdf.getPage(1);
+    const vp = page.getViewport({ scale: 300 / page.getViewport({ scale: 1 }).width });
+    const c = document.createElement('canvas');
+    c.width = vp.width; c.height = vp.height;
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    const url = c.toDataURL('image/jpeg', 0.82);
+    coverCache.set(file, url); addImg(el, url); pdf.destroy();
+  } catch (e) { console.warn('สร้างปกไม่ได้:', file, e); }
+}
+init();
+</script>
+</body>
+</html>
