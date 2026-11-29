@@ -1,11 +1,11 @@
 {
   "library": {
-    "name": "ห้องสมุดออนไลน์",
+    "name": "ตู้หนังสือออนไลน์",
     "description": "อ่านหนังสือและเอกสารวิชาการแบบพลิกหน้าได้ทันทีบนเว็บ ไม่ต้องติดตั้งโปรแกรม",
-    "org": "สถาบันพระปกเกล้า",
-    "orgEn": "King Prajadhipok's Institute",
+    "org": "สำนักวิจัยและพัฒนา สถาบันพระปกเกล้า",
+    "orgEn": "• Office of Research and Development King Prajadhipok's Institute",
     "address": "ศูนย์ราชการเฉลิมพระเกียรติ 80 พรรษา อาคารรัฐประศาสนภักดี ชั้น 5 (ฝั่งทิศใต้) เลขที่ 120 หมู่ 3 ถนนแจ้งวัฒนะ แขวงทุ่งสองห้อง เขตหลักสี่ กรุงเทพฯ 10210",
-    "phone": "02-141-9600, 02-143-8181",
+    "phone": "02-141-9600",
     "email": "",
     "website": "https://kpi.ac.th/"
   },
@@ -19,6 +19,11 @@
       "id": "notes",
       "name": "เอกสารและบันทึก",
       "description": "เอกสารประกอบการบรรยายและบันทึกการประชุม"
+    },
+    {
+      "id": "shelf-mx1qubai",
+      "name": "งานวิจัย",
+      "description": ""
     }
   ],
   "books": [
@@ -39,6 +44,15 @@
       "file": "books/sample-2.pdf",
       "cover": "",
       "description": ""
+    },
+    {
+      "id": "1",
+      "title": "ทุนทางสังคมกระบี่   เล่ม 1",
+      "author": "สถาบันพระปกเกล้า",
+      "shelf": "shelf-mx1qubai",
+      "file": "books/1.pdf",
+      "cover": "covers/1.jpg",
+      "description": "รายงานวิจัยฉบับสมบูรณ์ การศึกษาทุนทางสังคมเพื่อการพัฒนาชุมชนอย่างยั่งยืน กรณีศึกษาชุมชนบริเวณโรงไฟฟ้ากระบี่ในเขตตำบลคลองขนาน\nปกาสัย และตลิ่งชัน อำเภอเหนือคลอง จังหวัดกระบี่\nThe Study of Social Capital for Sustainable Community Development\n: case study of Tumbon Klongkanan; Pakasai and Talingchan communities Amphoe Nue Klong, Krabi province."
     }
   ]
 }
