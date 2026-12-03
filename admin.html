@@ -55,6 +55,13 @@ td a{font-weight:700;white-space:nowrap}
 .savebar .kpi-container{display:flex;gap:var(--space-lg);align-items:center;justify-content:flex-end;padding-top:var(--space-md);padding-bottom:var(--space-md)}
 .savebar .note{flex:1;color:var(--ink-muted);font-size:.875rem}
 .mt{margin-top:var(--space-lg)}
+#driveLinks{min-height:96px;font-size:.875rem}
+#driveRows td{font-size:.875rem}
+#driveRows .st{min-width:180px}
+#driveRows .st.ok{color:var(--kpi-green);font-weight:700}
+#driveRows .st.err{color:var(--danger)}
+#driveRows tr.off td{opacity:.5}
+.keyline{display:flex;gap:var(--space-sm);align-items:center;flex-wrap:wrap;font-size:.875rem;color:var(--ink-muted)}
 @media (max-width:860px){.grid{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -138,6 +145,37 @@ td a{font-weight:700;white-space:nowrap}
           </div>
           <label for="libWebsite">เว็บไซต์หน่วยงาน</label><input id="libWebsite" type="text" placeholder="https://">
         </div>
+      </div>
+    </div>
+
+    <!-- นำเข้าจาก Google Drive -->
+    <div class="panel mt" id="drivePanel">
+      <h2>นำเข้าจาก Google Drive</h2>
+      <div id="driveKeyBox">
+        <label for="driveKey">Google API key</label>
+        <input id="driveKey" type="password" autocomplete="off">
+        <p class="hint">ใส่ครั้งเดียว ระบบจะจำไว้พร้อมการเชื่อมต่อ GitHub (วิธีสร้างอยู่ใน README หัวข้อ “นำเข้าจาก Google Drive”)</p>
+      </div>
+      <div class="keyline" id="driveKeySaved" hidden>ใส่ API key แล้ว <button class="kpi-view-all" id="driveKeyEdit" style="font-size:.875rem;padding:0">เปลี่ยน key</button></div>
+      <label for="driveLinks">ลิงก์ไฟล์หรือโฟลเดอร์ (บรรทัดละหนึ่งลิงก์)</label>
+      <textarea id="driveLinks" placeholder="https://drive.google.com/file/d/…/view?usp=sharing&#10;https://drive.google.com/drive/folders/…"></textarea>
+      <p class="hint">ไฟล์และโฟลเดอร์ต้องแชร์แบบ “ทุกคนที่มีลิงก์” ลิงก์โฟลเดอร์จะดึงไฟล์ PDF ทุกไฟล์ในโฟลเดอร์นั้น (ไม่รวมโฟลเดอร์ย่อย) ไฟล์ Google Docs และ Slides จะถูกแปลงเป็น PDF ให้</p>
+      <div class="mt"><button class="kpi-btn" id="driveCheck">ตรวจลิงก์</button></div>
+      <div class="status" id="driveStatus"></div>
+      <div id="driveQueue" hidden>
+        <div class="row2">
+          <div><label for="dShelf">ใส่ในตู้</label><select id="dShelf"></select></div>
+          <div><label for="dAuthor">ผู้แต่ง (ใช้กับทุกเล่ม เว้นว่างได้)</label><input id="dAuthor" type="text"></div>
+        </div>
+        <label class="check"><input id="dCover" type="checkbox" checked> สร้างรูปปกจากหน้าแรกของ PDF</label>
+        <div class="table-wrap mt">
+          <table>
+            <thead><tr><th><input type="checkbox" id="dAll" checked aria-label="เลือกทั้งหมด"></th><th>ชื่อหนังสือ (แก้ได้)</th><th>ไฟล์บน Drive</th><th>ขนาด</th><th>สถานะ</th></tr></thead>
+            <tbody id="driveRows"></tbody>
+          </table>
+        </div>
+        <div class="mt"><button class="kpi-btn is-primary" id="driveImport">นำเข้าเล่มที่เลือก</button></div>
+        <p class="hint">ระหว่างนำเข้าอย่าปิดหน้านี้ ระบบบันทึกทีละเล่ม ถ้าหยุดกลางทาง เล่มที่เสร็จแล้วจะอยู่บนเว็บแล้ว และกดนำเข้าใหม่เพื่อทำเล่มที่เหลือต่อได้</p>
       </div>
     </div>
 
@@ -253,6 +291,12 @@ async function coverFromPdf(file) {
 const jsonB64 = obj => textToB64(JSON.stringify(obj, null, 2) + '\n');
 
 /* ---------- เข้าสู่ระบบ ---------- */
+function saveCfg() {
+  try {
+    localStorage.removeItem(STORE_KEY); sessionStorage.removeItem(STORE_KEY);
+    (cfg.remember ? localStorage : sessionStorage).setItem(STORE_KEY, JSON.stringify(cfg));
+  } catch (e) {}
+}
 function loadSaved() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || sessionStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
@@ -270,7 +314,8 @@ async function connect() {
   const st = $('#loginStatus');
   cfg = {
     owner: $('#owner').value.trim(), repo: $('#repo').value.trim(),
-    branch: $('#branch').value.trim(), token: $('#token').value.trim(), remember: $('#remember').checked
+    branch: $('#branch').value.trim(), token: $('#token').value.trim(), remember: $('#remember').checked,
+    driveKey: cfg.driveKey || ''
   };
   if (!cfg.owner || !cfg.repo || !cfg.token) { st.className = 'status err'; st.textContent = 'กรอกชื่อผู้ใช้ ชื่อ repository และ token ให้ครบ'; return; }
   st.className = 'status'; st.textContent = 'กำลังเชื่อมต่อ…';
@@ -289,10 +334,7 @@ async function connect() {
       : 'เชื่อมต่อไม่ได้: ' + e.message;
     return;
   }
-  try {
-    localStorage.removeItem(STORE_KEY); sessionStorage.removeItem(STORE_KEY);
-    (cfg.remember ? localStorage : sessionStorage).setItem(STORE_KEY, JSON.stringify(cfg));
-  } catch (e) {}
+  saveCfg();
   $('#login').style.display = 'none';
   $('#app').style.display = 'block';
   $('#savebar').style.display = 'block';
@@ -319,8 +361,8 @@ function shelfOptions(selected) {
 }
 function renderAll() {
   LIB_FIELDS.forEach(([sel, key]) => $(sel).value = data.library[key] || '');
-  const cur = $('#bShelf').value;
-  $('#bShelf').innerHTML = shelfOptions(cur);
+  ['#bShelf', '#dShelf'].forEach(sel => { const cur = $(sel).value; $(sel).innerHTML = shelfOptions(cur); });
+  showDriveKey();
   renderShelves(); renderBooks();
 }
 // ที่อยู่เว็บจริงของห้องสมุด สำหรับสร้างลิงก์ตู้
@@ -360,7 +402,7 @@ function renderShelves() {
       </div>
       <code>${esc(caseLink(s.id))}</code>`;
     const [inp, , up, down, del] = card.querySelector('.shelf-item').children;
-    inp.oninput = () => { s.name = inp.value; setDirty(); $('#bShelf').innerHTML = shelfOptions($('#bShelf').value); renderBooks(); };
+    inp.oninput = () => { s.name = inp.value; setDirty(); ['#bShelf', '#dShelf'].forEach(sel => $(sel).innerHTML = shelfOptions($(sel).value)); renderBooks(); };
     card.querySelector('.desc').oninput = e => { s.description = e.target.value; setDirty(); };
     up.onclick = () => { [data.shelves[i - 1], data.shelves[i]] = [data.shelves[i], data.shelves[i - 1]]; setDirty(); renderAll(); };
     down.onclick = () => { [data.shelves[i + 1], data.shelves[i]] = [data.shelves[i], data.shelves[i + 1]]; setDirty(); renderAll(); };
@@ -400,7 +442,7 @@ $('#addShelf').onclick = () => {
   data.shelves.push({ id, name, description: '' });
   $('#newShelf').value = '';
   setDirty(); renderAll();
-  $('#bShelf').value = id;
+  $('#bShelf').value = id; $('#dShelf').value = id;
 };
 $('#newShelf').addEventListener('keydown', e => { if (e.key === 'Enter') $('#addShelf').click(); });
 const LIB_FIELDS = [['#libName', 'name'], ['#libDesc', 'description'], ['#libOrg', 'org'], ['#libOrgEn', 'orgEn'],
@@ -427,9 +469,32 @@ drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); pick(e.dataTransfer.files[0]); };
 
 function status(sel, text, kind) { const el = $(sel); el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = text; }
-function setBusy(v) { busy = v; $('#upload').disabled = v; $('#save').disabled = v || !dirty; }
+function setBusy(v) { busy = v; ['#upload', '#driveCheck', '#driveImport'].forEach(s => $(s).disabled = v); $('#save').disabled = v || !dirty; }
 
-/* ---------- อัปโหลดหนังสือ ---------- */
+/* ---------- เพิ่มหนังสือหนึ่งเล่ม (ใช้ทั้งไฟล์จากเครื่องและจาก Google Drive) ---------- */
+async function addBook({ blob, fileName, title, author = '', shelf, description = '', source = '', makeCover = true }, onStep = () => {}) {
+  const id = uniqueId(slug(String(fileName).replace(/\.pdf$/i, '')) || 'book-' + Date.now().toString(36), data.books);
+  onStep('กำลังเตรียมไฟล์…');
+  const changes = [{ path: `books/${id}.pdf`, content: await blobToB64(blob), label: `กำลังอัปโหลด PDF (${MB(blob.size)}) อาจใช้เวลาสักครู่…` }];
+  let cover = '';
+  if (makeCover && window.pdfjsLib) {
+    try {
+      onStep('กำลังสร้างรูปปก…');
+      changes.push({ path: `covers/${id}.jpg`, content: await coverFromPdf(blob), label: 'กำลังอัปโหลดรูปปก…' });
+      cover = `covers/${id}.jpg`;
+    } catch (e) { console.warn('สร้างปกไม่ได้', e); }
+  }
+  const next = structuredClone(data);
+  const book = { id, title, author, shelf, file: `books/${id}.pdf`, cover, description };
+  if (source) book.source = source;
+  next.books.push(book);
+  changes.push({ path: 'books.json', content: jsonB64(next) });
+  await commitFiles(changes, `เพิ่มหนังสือ: ${title}`, onStep);
+  data = next; setDirty(false); renderAll();
+  return book;
+}
+
+/* ---------- อัปโหลดจากเครื่อง ---------- */
 $('#upload').onclick = async () => {
   const title = $('#bTitle').value.trim();
   if (!pickedFile) return status('#upStatus', 'เลือกไฟล์ PDF ก่อน', 'err');
@@ -437,25 +502,10 @@ $('#upload').onclick = async () => {
   if (!data.shelves.length) return status('#upStatus', 'เพิ่มตู้หนังสืออย่างน้อยหนึ่งตู้ก่อน', 'err');
   setBusy(true);
   try {
-    const id = uniqueId(slug(pickedFile.name.replace(/\.pdf$/i, '')) || 'book-' + Date.now().toString(36), data.books);
-    status('#upStatus', 'กำลังเตรียมไฟล์…');
-    const changes = [{ path: `books/${id}.pdf`, content: await blobToB64(pickedFile), label: `กำลังอัปโหลด PDF (${MB(pickedFile.size)}) อาจใช้เวลาสักครู่…` }];
-    let cover = '';
-    if ($('#autoCover').checked) {
-      try {
-        status('#upStatus', 'กำลังสร้างรูปปก…');
-        changes.push({ path: `covers/${id}.jpg`, content: await coverFromPdf(pickedFile), label: 'กำลังอัปโหลดรูปปก…' });
-        cover = `covers/${id}.jpg`;
-      } catch (e) { console.warn('สร้างปกไม่ได้', e); }
-    }
-    const next = structuredClone(data);
-    next.books.push({
-      id, title, author: $('#bAuthor').value.trim(), shelf: $('#bShelf').value,
-      file: `books/${id}.pdf`, cover, description: $('#bDesc').value.trim()
-    });
-    changes.push({ path: 'books.json', content: jsonB64(next) });
-    await commitFiles(changes, `เพิ่มหนังสือ: ${title}`, t => status('#upStatus', t));
-    data = next; setDirty(false); renderAll();
+    await addBook({
+      blob: pickedFile, fileName: pickedFile.name, title, author: $('#bAuthor').value.trim(),
+      shelf: $('#bShelf').value, description: $('#bDesc').value.trim(), makeCover: $('#autoCover').checked
+    }, t => status('#upStatus', t));
     pickedFile = null; $('#pdf').value = '';
     drop.textContent = 'ลากไฟล์ PDF มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์';
     ['#bTitle', '#bAuthor', '#bDesc'].forEach(s => $(s).value = '');
@@ -463,6 +513,227 @@ $('#upload').onclick = async () => {
   } catch (e) {
     status('#upStatus', 'อัปโหลดไม่สำเร็จ: ' + e.message + ' (ยังไม่มีอะไรถูกเปลี่ยนบนเว็บ ลองอีกครั้งได้)', 'err');
   } finally { setBusy(false); }
+};
+
+/* ---------- นำเข้าจาก Google Drive ----------
+   ใช้ Google Drive API v3 ด้วย API key ซึ่งดึงได้เฉพาะไฟล์ที่แชร์แบบ "ทุกคนที่มีลิงก์"
+   ไฟล์ถูกดาวน์โหลดเข้าเบราว์เซอร์ แล้วอัปโหลดขึ้น GitHub เหมือนไฟล์จากเครื่อง */
+const DRIVE_API = 'https://www.googleapis.com/drive/v3/files';
+const DRIVE_FIELDS = 'id,name,size,mimeType';
+const MAX_BYTES = 100 * 1048576;
+const EXPORTABLE = {
+  'application/vnd.google-apps.document': 'Google Docs',
+  'application/vnd.google-apps.presentation': 'Google Slides',
+  'application/vnd.google-apps.spreadsheet': 'Google Sheets',
+  'application/vnd.google-apps.drawing': 'Google Drawings'
+};
+let driveItems = [];
+const driveUrl = id => `https://drive.google.com/file/d/${id}/view`;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function showDriveKey() {
+  const has = !!cfg.driveKey;
+  $('#driveKeyBox').hidden = has;
+  $('#driveKeySaved').hidden = !has;
+  $('#driveKey').value = cfg.driveKey || '';
+}
+$('#driveKeyEdit').onclick = () => { $('#driveKeyBox').hidden = false; $('#driveKeySaved').hidden = true; $('#driveKey').focus(); };
+
+function parseDriveLink(raw) {
+  const s = raw.trim();
+  if (!s) return null;
+  let m = s.match(/\/folders\/([\w-]{10,})/);
+  if (m) return { kind: 'folder', id: m[1] };
+  m = s.match(/\/d\/([\w-]{10,})/) || s.match(/[?&]id=([\w-]{10,})/);
+  if (m) return { kind: 'file', id: m[1] };
+  if (/^[\w-]{25,}$/.test(s)) return { kind: 'file', id: s };
+  return { kind: 'bad', raw: s };
+}
+
+function driveError(status, reason, msg) {
+  const all = reason + ' ' + msg;
+  const text =
+      /accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(all) ? 'ยังไม่ได้เปิดใช้ Google Drive API ในโปรเจกต์ของ API key นี้ (ดูขั้นที่ 3 ใน README)'
+    : /REFERRER|referer/i.test(all) ? 'API key นี้ถูกจำกัดให้ใช้กับเว็บอื่น ตรวจช่อง Website restrictions ของ key ว่ามีที่อยู่เว็บนี้'
+    : /API_KEY_INVALID|API key not valid|keyInvalid/i.test(all) ? 'API key ไม่ถูกต้อง ตรวจว่าคัดลอกมาครบทุกตัวอักษร'
+    : status === 404 ? 'ไม่พบไฟล์หรือโฟลเดอร์ ตรวจว่าแชร์แบบ “ทุกคนที่มีลิงก์” แล้ว'
+    : /cannotDownload|downloadRestricted/i.test(all) ? 'เจ้าของไฟล์ปิดสิทธิ์ดาวน์โหลดไว้'
+    : /exportSizeLimit|too large to be exported/i.test(all) ? 'ไฟล์ Google Docs/Slides ใหญ่เกินกว่าจะแปลงเป็น PDF ได้ (จำกัด 10 MB) ให้ดาวน์โหลดเป็น PDF เองก่อน'
+    : /rate|quota|limit/i.test(all) ? 'Google จำกัดจำนวนครั้งชั่วคราว รอสักครู่แล้วลองใหม่'
+    : status === 403 ? 'Google ไม่อนุญาตให้ดึงไฟล์นี้ ตรวจว่าแชร์แบบ “ทุกคนที่มีลิงก์” แล้ว'
+    : 'Google Drive: ' + msg;
+  const e = new Error(text); e.status = status; return e;
+}
+
+async function drive(path, params = {}, { blob = false, onProgress } = {}) {
+  const u = new URL(DRIVE_API + path);
+  Object.entries({ ...params, supportsAllDrives: 'true', key: cfg.driveKey }).forEach(([k, v]) => u.searchParams.set(k, v));
+  let r;
+  try { r = await fetch(u); }
+  catch (e) { throw new Error('ติดต่อ Google Drive ไม่ได้ ตรวจการเชื่อมต่ออินเทอร์เน็ต'); }
+  if (!r.ok) {
+    let reason = '', msg = r.statusText;
+    try {
+      const j = await r.json();
+      msg = j.error?.message || msg;
+      reason = [j.error?.status, ...(j.error?.errors || []).map(x => x.reason), ...(j.error?.details || []).map(x => x.reason)].filter(Boolean).join(' ');
+    } catch (e) {}
+    throw driveError(r.status, reason, msg);
+  }
+  if (!blob) return r.json();
+  const total = +r.headers.get('content-length') || 0;
+  if (!r.body || !onProgress) return r.blob();
+  const reader = r.body.getReader(), parts = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length;
+    if (got > MAX_BYTES) { reader.cancel(); throw new Error('ไฟล์ใหญ่เกิน 100 MB ซึ่งเป็นขีดจำกัดของ GitHub'); }
+    onProgress(got, total);
+  }
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+$('#driveCheck').onclick = async () => {
+  if (!$('#driveKeyBox').hidden) cfg.driveKey = $('#driveKey').value.trim();
+  if (!cfg.driveKey) return status('#driveStatus', 'ใส่ Google API key ก่อน', 'err');
+  const links = $('#driveLinks').value.split(/\s+/).map(parseDriveLink).filter(Boolean);
+  if (!links.length) return status('#driveStatus', 'วางลิงก์ Google Drive อย่างน้อยหนึ่งลิงก์', 'err');
+  const bad = links.find(l => l.kind === 'bad');
+  if (bad) return status('#driveStatus', 'ข้อความนี้ไม่ใช่ลิงก์ไฟล์หรือโฟลเดอร์ Google Drive: ' + bad.raw, 'err');
+
+  setBusy(true);
+  status('#driveStatus', 'กำลังตรวจลิงก์…');
+  const seen = new Set(), items = [];
+  let skipped = 0, folders = 0;
+  const imported = new Set(data.books.map(b => b.source).filter(Boolean));
+  const add = f => {
+    if (seen.has(f.id)) return;
+    seen.add(f.id);
+    const isPdf = f.mimeType === 'application/pdf' || /\.pdf$/i.test(f.name);
+    if (!isPdf && !EXPORTABLE[f.mimeType]) { skipped++; return; }
+    const size = +f.size || 0, already = imported.has(driveUrl(f.id)), big = isPdf && size > MAX_BYTES;
+    items.push({
+      id: f.id, name: f.name, size, exportAs: isPdf ? '' : EXPORTABLE[f.mimeType],
+      title: f.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ').trim(),
+      include: !already && !big, state: big ? 'error' : 'ready',
+      note: big ? `ใหญ่ ${MB(size)} เกินขีดจำกัด 100 MB ของ GitHub บีบอัดก่อน` : already ? 'เคยนำเข้าแล้ว (ติ๊กเพื่อนำเข้าซ้ำ)' : ''
+    });
+  };
+  try {
+    for (const l of links) {
+      if (l.kind === 'file') {
+        const f = await drive('/' + l.id, { fields: DRIVE_FIELDS });
+        if (f.mimeType === 'application/vnd.google-apps.folder') l.kind = 'folder';
+        else { add(f); continue; }
+      }
+      folders++;
+      let pageToken = '';
+      do {
+        const res = await drive('', {
+          q: `'${l.id}' in parents and trashed = false`, fields: `nextPageToken,files(${DRIVE_FIELDS})`,
+          pageSize: '200', orderBy: 'name', includeItemsFromAllDrives: 'true', ...(pageToken ? { pageToken } : {})
+        });
+        (res.files || []).forEach(f => f.mimeType === 'application/vnd.google-apps.folder' ? skipped++ : add(f));
+        pageToken = res.nextPageToken || '';
+      } while (pageToken);
+    }
+  } catch (e) {
+    setBusy(false);
+    return status('#driveStatus', 'ตรวจลิงก์ไม่สำเร็จ: ' + e.message, 'err');
+  }
+  setBusy(false);
+  saveCfg(); showDriveKey();   // key ใช้ได้แล้ว จำไว้
+  driveItems = items;
+  renderDrive();
+  if (!items.length) {
+    $('#driveQueue').hidden = true;
+    return status('#driveStatus', folders ? 'ไม่พบไฟล์ PDF ในโฟลเดอร์ ถ้าไฟล์อยู่ในโฟลเดอร์ย่อย ให้วางลิงก์โฟลเดอร์ย่อยแทน' : 'ลิงก์นี้ไม่ใช่ไฟล์ PDF', 'err');
+  }
+  $('#driveQueue').hidden = false;
+  status('#driveStatus', `พบ ${items.length} ไฟล์` + (skipped ? ` (ข้าม ${skipped} รายการที่ไม่ใช่ PDF หรือเป็นโฟลเดอร์ย่อย)` : '') + ' ตรวจชื่อหนังสือ เลือกตู้ แล้วกดนำเข้า', 'ok');
+};
+
+function renderDrive() {
+  const tb = $('#driveRows');
+  tb.innerHTML = '';
+  driveItems.forEach(it => {
+    const tr = document.createElement('tr');
+    tr.className = it.include ? '' : 'off';
+    tr.innerHTML = `<td><input type="checkbox" ${it.include ? 'checked' : ''} ${it.state === 'error' && it.size > MAX_BYTES ? 'disabled' : ''} aria-label="เลือก"></td>
+      <td><input type="text" value="${esc(it.title)}" aria-label="ชื่อหนังสือ"></td>
+      <td><a href="${driveUrl(it.id)}" target="_blank" rel="noopener">${esc(it.name)}</a>${it.exportAs ? `<br><span class="hint">${esc(it.exportAs)} → แปลงเป็น PDF</span>` : ''}</td>
+      <td>${it.size ? MB(it.size) : '–'}</td>
+      <td class="st ${it.state === 'done' ? 'ok' : it.state === 'error' ? 'err' : ''}">${esc(it.note)}</td>`;
+    const [chk, title] = tr.querySelectorAll('input');
+    chk.onchange = () => { it.include = chk.checked; tr.className = it.include ? '' : 'off'; syncAll(); };
+    title.oninput = () => { it.title = title.value; };
+    it.row = tr;
+    tb.appendChild(tr);
+  });
+  syncAll();
+}
+function syncAll() {
+  const pick = driveItems.filter(it => it.state !== 'done' && !(it.size > MAX_BYTES));
+  $('#dAll').checked = pick.length > 0 && pick.every(it => it.include);
+  const n = driveItems.filter(it => it.include && it.state !== 'done').length;
+  $('#driveImport').textContent = n ? `นำเข้า ${n} เล่มที่เลือก` : 'นำเข้าเล่มที่เลือก';
+}
+$('#dAll').onchange = e => {
+  driveItems.forEach(it => { if (it.state !== 'done' && !(it.size > MAX_BYTES)) it.include = e.target.checked; });
+  renderDrive();
+};
+function setRow(it, text, kind = '') {
+  it.note = text;
+  const cell = it.row?.querySelector('.st');
+  if (cell) { cell.textContent = text; cell.className = 'st' + (kind ? ' ' + kind : ''); }
+}
+
+$('#driveImport').onclick = async () => {
+  const todo = driveItems.filter(it => it.include && it.state !== 'done');
+  if (!todo.length) return status('#driveStatus', 'ยังไม่ได้เลือกไฟล์ที่จะนำเข้า', 'err');
+  if (!data.shelves.length) return status('#driveStatus', 'เพิ่มตู้หนังสืออย่างน้อยหนึ่งตู้ก่อน', 'err');
+  const empty = todo.find(it => !it.title.trim());
+  if (empty) return status('#driveStatus', 'มีไฟล์ที่ยังไม่มีชื่อหนังสือ: ' + empty.name, 'err');
+  const shelf = $('#dShelf').value, author = $('#dAuthor').value.trim(), makeCover = $('#dCover').checked;
+  setBusy(true);
+  let ok = 0, fail = 0;
+  for (const [i, it] of todo.entries()) {
+    status('#driveStatus', `กำลังนำเข้าเล่มที่ ${i + 1} จาก ${todo.length}…`);
+    it.row?.scrollIntoView({ block: 'nearest' });
+    for (let attempt = 1; ; attempt++) {
+      try {
+        setRow(it, 'กำลังดาวน์โหลดจาก Drive…');
+        const onProgress = (got, total) => setRow(it, `กำลังดาวน์โหลด ${MB(got)}${total ? ' / ' + MB(total) : ''}`);
+        const blob = it.exportAs
+          ? await drive(`/${it.id}/export`, { mimeType: 'application/pdf' }, { blob: true, onProgress })
+          : await drive('/' + it.id, { alt: 'media' }, { blob: true, onProgress });
+        const head = new Uint8Array(await blob.slice(0, 5).arrayBuffer());
+        if (String.fromCharCode(...head) !== '%PDF-') throw new Error('ไฟล์ที่ได้ไม่ใช่ PDF');
+        await addBook({ blob, fileName: it.name, title: it.title.trim(), author, shelf, source: driveUrl(it.id), makeCover }, t => setRow(it, t));
+        it.state = 'done'; it.include = false;
+        setRow(it, 'นำเข้าแล้ว', 'ok');
+        ok++;
+        break;
+      } catch (e) {
+        // GitHub จำกัดการเขียนถี่ ๆ (secondary rate limit): รอแล้วลองเล่มเดิมใหม่ สูงสุด 3 ครั้ง
+        if ((e.status === 403 || e.status === 429) && /rate limit/i.test(e.message) && attempt <= 3) {
+          for (let sec = 60; sec > 0; sec--) { setRow(it, `GitHub ขอให้รอสักครู่ จะลองใหม่ใน ${sec} วินาที`); await sleep(1000); }
+          continue;
+        }
+        it.state = 'error';
+        setRow(it, e.message, 'err');
+        fail++;
+        break;
+      }
+    }
+  }
+  setBusy(false);
+  syncAll();
+  status('#driveStatus',
+    `นำเข้าสำเร็จ ${ok} เล่ม` + (fail ? ` ไม่สำเร็จ ${fail} เล่ม (ดูสาเหตุในคอลัมน์สถานะ แก้แล้วกดนำเข้าอีกครั้งได้)` : ' หนังสือจะขึ้นบนเว็บภายใน 1–2 นาที'),
+    fail ? 'err' : 'ok');
 };
 
 /* ---------- ลบหนังสือ ---------- */
