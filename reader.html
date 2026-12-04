@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/kpi.css">
 <script src="assets/kpi.js"></script>
+<script src="assets/textsearch.js"></script>
 <style>
 html,body{height:100%}
 body{display:flex;flex-direction:column}
@@ -27,6 +28,28 @@ body{display:flex;flex-direction:column}
 .bottom .kpi-container{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--space-sm);padding-top:var(--space-sm);padding-bottom:var(--space-sm);max-width:none}
 #ind{min-width:120px;text-align:center;font-size:.875rem;font-weight:700}
 .msg{color:var(--ink-muted);text-align:center;max-width:46ch}
+.main{flex:1;min-height:0;display:flex}
+/* แผงค้นหาในเล่ม */
+.search{width:340px;flex:none;display:flex;flex-direction:column;border-left:1px solid var(--kpi-mint);background:var(--surface)}
+.search[hidden]{display:none}
+.search .head{display:flex;gap:var(--space-sm);align-items:center;padding:var(--space-md)}
+.search .head input{flex:1;min-width:0}
+.search .x{border:0;background:none;font:inherit;font-size:1.25rem;line-height:1;color:var(--ink-muted);cursor:pointer;width:40px;height:40px}
+.search .x:hover{color:var(--ink)}
+#sStatus{margin:0;padding:0 var(--space-md) var(--space-sm);font-size:.875rem;color:var(--ink-muted);min-height:1.5em}
+#sResults{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;border-top:1px solid var(--kpi-mint)}
+#sResults button{display:block;width:100%;text-align:left;font:inherit;font-size:.875rem;line-height:1.6;padding:var(--space-md);background:none;border:0;border-bottom:1px solid var(--kpi-mint);color:var(--ink);cursor:pointer}
+#sResults button:hover,#sResults button.is-active{background:var(--kpi-mint)}
+#sResults strong{display:block;color:var(--kpi-green)}
+#sResults mark,.hl mark{background:#ffe58a;color:inherit}
+/* ไฮไลต์บนหน้ากระดาษ */
+.hl{position:absolute;inset:0;pointer-events:none}
+.hl i{position:absolute;background:rgba(255,213,0,.42);mix-blend-mode:multiply;border-radius:2px}
+#searchBtn[aria-pressed="true"]{background:var(--kpi-green-deep);border-color:var(--kpi-green-deep);color:var(--on-green)}
+@media (max-width:760px){
+  .main{position:relative}
+  .search{position:absolute;inset:0;width:auto;z-index:20;border-left:0}
+}
 @media (max-width:600px){.hide-sm{display:none}.top img{height:36px}}
 </style>
 </head>
@@ -36,11 +59,23 @@ body{display:flex;flex-direction:column}
   <div class="titles"><h1 id="title">กำลังเปิดหนังสือ</h1><div class="au" id="author"></div></div>
   <a class="kpi-view-all" id="back" href="./">กลับห้องสมุด</a>
 </div></div>
-<div class="stage" id="stage"><p class="msg" id="status">กำลังโหลดหนังสือ</p></div>
+<div class="main">
+  <div class="stage" id="stage"><p class="msg" id="status">กำลังโหลดหนังสือ</p></div>
+  <aside class="search" id="search" hidden aria-label="ค้นหาในเล่ม">
+    <div class="head">
+      <label for="sInput" class="kpi-visually-hidden">คำที่ต้องการค้นหาในเล่ม</label>
+      <input id="sInput" class="kpi-input" type="search" placeholder="ค้นหาคำในเล่มนี้" autocomplete="off">
+      <button class="x" id="sClose" aria-label="ปิดการค้นหา">×</button>
+    </div>
+    <p id="sStatus" aria-live="polite">พิมพ์อย่างน้อย 2 ตัวอักษร</p>
+    <ul id="sResults"></ul>
+  </aside>
+</div>
 <div class="bottom"><div class="kpi-container">
   <button class="kpi-btn" id="prev" disabled>หน้าก่อนหน้า</button>
   <span id="ind" aria-live="polite"></span>
   <button class="kpi-btn" id="next" disabled>หน้าถัดไป</button>
+  <button class="kpi-btn" id="searchBtn" aria-pressed="false" aria-controls="search" disabled>ค้นหาในเล่ม</button>
   <button class="kpi-btn hide-sm" id="fs">เต็มจอ</button>
   <button class="kpi-btn" id="share">คัดลอกลิงก์</button>
   <a class="kpi-btn hide-sm" id="dl" download>ดาวน์โหลด PDF</a>
@@ -114,6 +149,18 @@ async function init() {
   flip.on('flip', e => { renderAround(e.data); update(); });
   renderAround(0);
   update();
+  $('#searchBtn').disabled = false;
+  // เปิดจากลิงก์ที่มี ?q= (เช่น ค้นหาจากหน้ารวมในอนาคต) ให้ค้นหาทันที
+  const q0 = new URLSearchParams(location.search).get('q');
+  if (q0) {
+    openSearch(); $('#sInput').value = q0;
+    runSearch().then(() => {
+      const p0 = +new URLSearchParams(location.search).get('p');
+      const i = p0 ? hits.findIndex(h => h.page.n === p0) : -1;
+      if (i >= 0) goHit(i);
+      else if (p0 >= 1 && p0 <= total) { flip.turnToPage(p0 - 1); renderAround(p0 - 1); update(); }
+    });
+  }
 }
 
 // เรนเดอร์เฉพาะหน้ารอบ ๆ หน้าปัจจุบัน หนังสือหลายร้อยหน้าก็เปิดได้เร็ว
@@ -135,11 +182,14 @@ async function renderPage(n) {
   img.src = c.toDataURL('image/jpeg', 0.88);
   el.innerHTML = '';
   el.appendChild(img);
+  paintHighlights(n);
 }
 
 function update() {
   const i = flip.getCurrentPageIndex();
-  $('#ind').textContent = 'หน้า ' + (i + 1) + ' / ' + total;
+  // โหมดสองหน้า (จอกว้าง) แสดงเลขหน้าทั้งคู่ เช่น "หน้า 2–3 / 6"
+  const spread = flip.getOrientation && flip.getOrientation() === 'landscape' && i > 0 && i + 1 < total;
+  $('#ind').textContent = 'หน้า ' + (i + 1) + (spread ? '–' + (i + 2) : '') + ' / ' + total;
   $('#prev').disabled = i <= 0;
   $('#next').disabled = i >= total - 1;
 }
@@ -148,16 +198,180 @@ $('#prev').onclick = () => flip && flip.flipPrev();
 $('#next').onclick = () => flip && flip.flipNext();
 document.addEventListener('keydown', e => {
   if (!flip) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); openSearch(); return; }
+  if (e.target.closest('input, textarea')) {
+    if (e.key === 'Escape') closeSearch();
+    if (e.key === 'Enter') { e.preventDefault(); stepResult(e.shiftKey ? -1 : 1); }
+    return;
+  }
   if (e.key === 'ArrowLeft') flip.flipPrev();
   if (e.key === 'ArrowRight') flip.flipNext();
 });
 $('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 $('#share').onclick = async () => {
-  const u = new URL(location.href); u.searchParams.delete('embed');
+  const u = new URL(location.href); ['embed', 'q', 'p'].forEach(k => u.searchParams.delete(k));
   try { await navigator.clipboard.writeText(u.href); $('#share').textContent = 'คัดลอกแล้ว'; }
   catch (e) { prompt('คัดลอกลิงก์นี้', u.href); }
   setTimeout(() => $('#share').textContent = 'คัดลอกลิงก์', 1800);
 };
+/* ---------- ค้นหาข้อความในเล่ม ----------
+   ดึงข้อความจาก PDF ทุกหน้าครั้งแรกที่ค้น (เก็บไว้ใช้ต่อ) แล้วเทียบแบบไม่สนช่องว่าง
+   เพราะ PDF ภาษาไทยมักตัดคำหรือแทรกช่องว่างแปลก ๆ */
+
+const { fixChar, normalize } = KpiText;
+let textIndex = null, indexing = null, query = '', hits = [], activeHit = -1;
+
+// อ่านข้อความทุกหน้า: แต่ละหน้าเก็บ raw, ตำแหน่งของแต่ละ item และข้อมูลตำแหน่งบนกระดาษ
+async function buildIndex(onProgress) {
+  const pages = [];
+  for (let n = 1; n <= total; n++) {
+    let raw = '', items = [];
+    try {
+      const page = await pdf.getPage(n);
+      const vp = page.getViewport({ scale: 1 });
+      const tc = await page.getTextContent();
+      for (const it of tc.items) {
+        if (typeof it.str !== 'string') continue;
+        if (it.str) items.push({ start: raw.length, str: it.str, t: it.transform, w: it.width });
+        raw += it.str;
+        if (it.hasEOL) raw += '\n';
+      }
+      pages.push({ n, raw, items, vp, ...normalize(raw) });
+    } catch (e) { pages.push({ n, raw: '', items: [], norm: '', map: [] }); }
+    if (n % 5 === 0 || n === total) onProgress(n);
+  }
+  return pages;
+}
+
+function openSearch() {
+  if (!flip) return;
+  $('#search').hidden = false;
+  $('#searchBtn').setAttribute('aria-pressed', 'true');
+  $('#sInput').focus(); $('#sInput').select();
+}
+function closeSearch() {
+  $('#search').hidden = true;
+  $('#searchBtn').setAttribute('aria-pressed', 'false');
+  query = ''; hits = []; activeHit = -1;
+  document.querySelectorAll('.hl').forEach(h => h.remove());
+  $('#searchBtn').focus();
+}
+$('#searchBtn').onclick = () => $('#search').hidden ? openSearch() : closeSearch();
+$('#sClose').onclick = closeSearch;
+
+let typingTimer;
+$('#sInput').addEventListener('input', () => { clearTimeout(typingTimer); typingTimer = setTimeout(runSearch, 300); });
+
+async function runSearch() {
+  const q = $('#sInput').value.trim();
+  const qn = normalize(q).norm;
+  if (qn.length < 2) {
+    query = ''; hits = []; $('#sResults').innerHTML = '';
+    $('#sStatus').textContent = 'พิมพ์อย่างน้อย 2 ตัวอักษร';
+    repaintAll(); return;
+  }
+  if (!textIndex) {
+    indexing = indexing || buildIndex(n => { $('#sStatus').textContent = `กำลังอ่านข้อความในเล่ม หน้า ${n} / ${total}`; });
+    textIndex = await indexing;
+    if ($('#sInput').value.trim() !== q) return;   // ผู้ใช้พิมพ์ต่อระหว่างรอ
+  }
+  query = qn; hits = []; activeHit = -1;
+  for (const p of textIndex) {
+    let from = 0, at;
+    while ((at = p.norm.indexOf(qn, from)) !== -1) {
+      hits.push({ page: p, s: at, e: at + qn.length });
+      from = at + qn.length;
+    }
+  }
+  renderResults();
+  repaintAll();
+}
+
+const snippet = h => KpiText.snippetAt(h.page.raw, h.page.map, h.s, h.e);
+
+function renderResults() {
+  const ul = $('#sResults');
+  ul.innerHTML = '';
+  if (!hits.length) {
+    const hasText = textIndex.some(p => p.norm.length > 20);
+    $('#sStatus').textContent = hasText ? 'ไม่พบคำนี้ในเล่ม ลองใช้คำที่สั้นลง'
+      : 'เล่มนี้ไม่มีข้อความให้ค้นหา อาจเป็นไฟล์สแกนเป็นภาพ';
+    return;
+  }
+  const pagesHit = new Set(hits.map(h => h.page.n)).size;
+  $('#sStatus').textContent = `พบ ${hits.length} ตำแหน่ง ใน ${pagesHit} หน้า` + (hits.length > 300 ? ' (แสดง 300 รายการแรก)' : '');
+  hits.slice(0, 300).forEach((h, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button><strong>หน้า ${h.page.n}</strong>${snippet(h)}</button>`;
+    li.firstChild.onclick = () => goHit(i);
+    h.btn = li.firstChild;
+    ul.appendChild(li);
+  });
+}
+
+function goHit(i) {
+  if (!hits.length) return;
+  activeHit = (i + hits.length) % hits.length;
+  hits.forEach((h, k) => h.btn && h.btn.classList.toggle('is-active', k === activeHit));
+  hits[activeHit].btn?.scrollIntoView({ block: 'nearest' });
+  const idx = hits[activeHit].page.n - 1;
+  if (!isShown(idx)) { flip.turnToPage(idx); renderAround(idx); update(); }
+  repaintAll();
+  if (matchMedia('(max-width:760px)').matches) { $('#search').hidden = true; $('#searchBtn').setAttribute('aria-pressed', 'false'); }
+}
+function stepResult(d) { goHit(activeHit === -1 ? (d > 0 ? 0 : -1) : activeHit + d); }
+
+// หน้านั้นแสดงอยู่แล้วหรือยัง (โหมดสองหน้าแสดงคู่ซ้าย-ขวา)
+function isShown(idx) {
+  const cur = flip.getCurrentPageIndex();
+  if (idx === cur) return true;
+  return flip.getOrientation && flip.getOrientation() === 'landscape' && cur > 0 && Math.abs(idx - cur) === 1 &&
+    Math.floor((idx + 1) / 2) === Math.floor((cur + 1) / 2);
+}
+
+function repaintAll() { for (let n = 1; n <= (total || 0); n++) paintHighlights(n); }
+
+// วาดกรอบไฮไลต์ทับคำที่พบ คำนวณเป็น % ของหน้า จึงไม่ขึ้นกับขนาดจอ
+function paintHighlights(n) {
+  const el = document.querySelector('.page[data-n="' + n + '"]');
+  if (!el) return;
+  el.querySelector('.hl')?.remove();
+  if (!query || !textIndex || !el.querySelector('img')) return;
+  const p = textIndex[n - 1];
+  const mine = hits.filter(h => h.page === p);
+  if (!mine.length || !p.vp) return;
+  const layer = document.createElement('div');
+  layer.className = 'hl';
+  const W = p.vp.width, H = p.vp.height;
+  for (const h of mine) {
+    const rs = p.map[h.s], re = p.map[h.e - 1] + 1, rects = [];
+    for (const it of p.items) {
+      const is = it.start, ie = it.start + it.str.length;
+      if (ie <= rs || is >= re) continue;
+      const a = Math.max(rs, is) - is, b = Math.min(re, ie) - is, len = it.str.length || 1;
+      const [ta, tb, tcc, td, te, tf] = it.t;
+      const fh = Math.hypot(tcc, td) || Math.hypot(ta, tb) || 10;
+      const x0 = te + it.w * (a / len), x1 = te + it.w * (b / len);
+      const r = p.vp.convertToViewportRectangle([x0, tf - fh * 0.3, x1, tf + fh * 0.95]);
+      rects.push({ L: Math.min(r[0], r[2]), T: Math.min(r[1], r[3]), R: Math.max(r[0], r[2]), B: Math.max(r[1], r[3]) });
+    }
+    // รวมกรอบของชิ้นข้อความที่อยู่บรรทัดเดียวกันเป็นกรอบเดียว
+    const lines = [];
+    rects.sort((x, y) => x.T - y.T || x.L - y.L).forEach(r => {
+      const g = lines.find(g => Math.abs(g.T - r.T) < (g.B - g.T) * 0.5);
+      if (g) { g.L = Math.min(g.L, r.L); g.R = Math.max(g.R, r.R); g.T = Math.min(g.T, r.T); g.B = Math.max(g.B, r.B); }
+      else lines.push({ ...r });
+    });
+    for (const g of lines) {
+      const box = document.createElement('i');
+      box.style.cssText = `left:${g.L / W * 100}%;top:${g.T / H * 100}%;width:${(g.R - g.L) / W * 100}%;height:${(g.B - g.T) / H * 100}%`;
+      if (hits[activeHit] === h) box.style.outline = '2px solid var(--kpi-teal)';
+      layer.appendChild(box);
+    }
+  }
+  el.appendChild(layer);
+}
+
 init();
 </script>
 </body>

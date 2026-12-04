@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/kpi.css">
 <script src="assets/kpi.js"></script>
+<script src="assets/textsearch.js"></script>
 <style>
 body{background:var(--surface)}
 .kpi-header{border-bottom:1px solid var(--kpi-mint)}
@@ -179,6 +180,15 @@ td a{font-weight:700;white-space:nowrap}
       </div>
     </div>
 
+    <!-- ดัชนีค้นหาข้อความ -->
+    <div class="panel mt" id="textPanel">
+      <h2>ดัชนีค้นหาข้อความ</h2>
+      <p id="tiSummary" style="margin:0"></p>
+      <p class="hint">ดัชนีทำให้ผู้อ่านค้นหาคำในเนื้อหาทุกเล่มได้จากหน้าห้องสมุด หนังสือที่เพิ่มจากนี้ไปจะสร้างดัชนีให้อัตโนมัติ ปุ่มนี้ใช้กับเล่มที่เพิ่มไว้ก่อน</p>
+      <div class="mt"><button class="kpi-btn is-primary" id="tiBuild">สร้างดัชนี</button></div>
+      <div class="status" id="tiStatus"></div>
+    </div>
+
     <!-- รายการหนังสือ -->
     <div class="panel mt">
       <h2 id="bookCount">หนังสือทั้งหมด</h2>
@@ -289,6 +299,17 @@ async function coverFromPdf(file) {
   return c.toDataURL('image/jpeg', 0.82).split(',')[1];
 }
 const jsonB64 = obj => textToB64(JSON.stringify(obj, null, 2) + '\n');
+// ดัชนีข้อความสำหรับค้นหาข้ามทุกเล่ม: text/<id>.json = { v, pages: [ข้อความหน้า 1, หน้า 2, …] }
+async function textIndexFromPdf(blob, onProgress) {
+  const pdf = await pdfjsLib.getDocument({
+    data: await blob.arrayBuffer(), cMapPacked: true,
+    cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/'
+  }).promise;
+  try {
+    const pages = await KpiText.extractPages(pdf, onProgress);
+    return { content: textToB64(JSON.stringify({ v: 1, pages })), chars: pages.reduce((n, p) => n + p.length, 0) };
+  } finally { pdf.destroy(); }
+}
 
 /* ---------- เข้าสู่ระบบ ---------- */
 function saveCfg() {
@@ -363,6 +384,7 @@ function renderAll() {
   LIB_FIELDS.forEach(([sel, key]) => $(sel).value = data.library[key] || '');
   ['#bShelf', '#dShelf'].forEach(sel => { const cur = $(sel).value; $(sel).innerHTML = shelfOptions(cur); });
   showDriveKey();
+  renderTextIndex();
   renderShelves(); renderBooks();
 }
 // ที่อยู่เว็บจริงของห้องสมุด สำหรับสร้างลิงก์ตู้
@@ -469,7 +491,7 @@ drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); pick(e.dataTransfer.files[0]); };
 
 function status(sel, text, kind) { const el = $(sel); el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = text; }
-function setBusy(v) { busy = v; ['#upload', '#driveCheck', '#driveImport'].forEach(s => $(s).disabled = v); $('#save').disabled = v || !dirty; }
+function setBusy(v) { busy = v; ['#upload', '#driveCheck', '#driveImport', '#tiBuild'].forEach(s => $(s).disabled = v); $('#save').disabled = v || !dirty; }
 
 /* ---------- เพิ่มหนังสือหนึ่งเล่ม (ใช้ทั้งไฟล์จากเครื่องและจาก Google Drive) ---------- */
 async function addBook({ blob, fileName, title, author = '', shelf, description = '', source = '', makeCover = true }, onStep = () => {}) {
@@ -484,8 +506,16 @@ async function addBook({ blob, fileName, title, author = '', shelf, description 
       cover = `covers/${id}.jpg`;
     } catch (e) { console.warn('สร้างปกไม่ได้', e); }
   }
+  let text = null;
+  if (window.pdfjsLib && window.KpiText) {
+    try {
+      text = await textIndexFromPdf(blob, (n, t) => onStep(`กำลังอ่านข้อความสำหรับการค้นหา หน้า ${n} / ${t}`));
+      changes.push({ path: `text/${id}.json`, content: text.content, label: 'กำลังอัปโหลดดัชนีข้อความ…' });
+    } catch (e) { console.warn('อ่านข้อความไม่ได้', e); text = null; }
+  }
   const next = structuredClone(data);
   const book = { id, title, author, shelf, file: `books/${id}.pdf`, cover, description };
+  if (text) { book.text = `text/${id}.json`; book.textChars = text.chars; }
   if (source) book.source = source;
   next.books.push(book);
   changes.push({ path: 'books.json', content: jsonB64(next) });
@@ -736,6 +766,67 @@ $('#driveImport').onclick = async () => {
     fail ? 'err' : 'ok');
 };
 
+/* ---------- ดัชนีค้นหาข้อความสำหรับเล่มเดิม ---------- */
+const needsIndex = b => !b.text;
+function renderTextIndex() {
+  const all = data.books.length, done = data.books.filter(b => b.text).length;
+  const scanned = data.books.filter(b => b.text && b.textChars === 0).length;
+  $('#tiSummary').textContent = `ค้นหาในเนื้อหาได้ ${done - scanned} จาก ${all} เล่ม` +
+    (scanned ? ` (อีก ${scanned} เล่มไม่มีข้อความ น่าจะเป็นไฟล์สแกนเป็นภาพ ต้องทำ OCR ก่อน)` : '');
+  const left = data.books.filter(needsIndex).length;
+  $('#tiBuild').hidden = !left;
+  $('#tiBuild').textContent = `สร้างดัชนีให้ ${left} เล่มที่ยังไม่มี`;
+}
+
+// รอแล้วลองใหม่เมื่อ GitHub ขอให้ชะลอ (secondary rate limit) สูงสุด 3 ครั้ง
+async function withRetry(fn, onWait) {
+  for (let attempt = 1; ; attempt++) {
+    try { return await fn(); }
+    catch (e) {
+      if ((e.status === 403 || e.status === 429) && /rate limit/i.test(e.message) && attempt <= 3) {
+        for (let sec = 60; sec > 0; sec--) { onWait(sec); await sleep(1000); }
+        continue;
+      }
+      throw e;
+    }
+  }
+}
+
+// ดาวน์โหลด PDF ของเล่มเดิมผ่าน GitHub API (ได้ไฟล์ล่าสุดเสมอ ไม่ต้องรอเว็บอัปเดต)
+async function fetchBookPdf(b) {
+  const url = /^https?:/i.test(b.file) ? b.file
+    : `https://api.github.com${repoPath()}/contents/${b.file.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(cfg.branch)}`;
+  const r = await fetch(url, /^https?:/i.test(b.file) ? {} : { headers: { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github.raw' } });
+  if (!r.ok) { const e = new Error(r.status === 404 ? 'ไม่พบไฟล์ PDF ' + b.file : 'ดาวน์โหลด PDF ไม่ได้ (' + r.status + ')'); e.status = r.status; throw e; }
+  return r.blob();
+}
+
+$('#tiBuild').onclick = async () => {
+  if (!window.pdfjsLib) return status('#tiStatus', 'โหลดตัวอ่าน PDF ไม่ได้ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้า', 'err');
+  const todo = data.books.filter(needsIndex);
+  setBusy(true);
+  let ok = 0; const failed = [];
+  for (const [i, b] of todo.entries()) {
+    const head = `เล่มที่ ${i + 1} จาก ${todo.length}: ${b.title}`;
+    try {
+      await withRetry(async () => {
+        status('#tiStatus', head + ' กำลังดาวน์โหลด…');
+        const text = await textIndexFromPdf(await fetchBookPdf(b), (n, t) => status('#tiStatus', `${head} อ่านหน้า ${n} / ${t}`));
+        const next = structuredClone(data);
+        const nb = next.books.find(x => x.id === b.id);
+        nb.text = `text/${b.id}.json`; nb.textChars = text.chars;
+        await commitFiles([{ path: nb.text, content: text.content }, { path: 'books.json', content: jsonB64(next) }],
+          `สร้างดัชนีข้อความ: ${b.title}`, () => status('#tiStatus', head + ' กำลังบันทึก…'));
+        data = next; setDirty(false); renderTextIndex();
+      }, sec => status('#tiStatus', `${head} GitHub ขอให้รอสักครู่ จะลองใหม่ใน ${sec} วินาที`));
+      ok++;
+    } catch (e) { failed.push(`${b.title} (${e.message})`); }
+  }
+  setBusy(false);
+  renderAll();
+  status('#tiStatus', `สร้างดัชนีสำเร็จ ${ok} เล่ม` + (failed.length ? ` ไม่สำเร็จ ${failed.length} เล่ม: ${failed.join(', ')} กดปุ่มอีกครั้งเพื่อลองใหม่` : ' ผู้อ่านค้นหาได้ภายใน 1–2 นาที'), failed.length ? 'err' : 'ok');
+};
+
 /* ---------- ลบหนังสือ ---------- */
 async function deleteBook(b) {
   if (busy) return;
@@ -744,9 +835,10 @@ async function deleteBook(b) {
   const next = structuredClone(data);
   next.books = next.books.filter(x => x.id !== b.id);
   const changes = [{ path: 'books.json', content: jsonB64(next) }];
-  const stillUsed = p => next.books.some(x => x.file === p || x.cover === p);
+  const stillUsed = p => next.books.some(x => x.file === p || x.cover === p || x.text === p);
   if (b.file && !/^https?:/i.test(b.file) && !stillUsed(b.file)) changes.push({ path: b.file, content: null });
   if (b.cover && !/^https?:/i.test(b.cover) && !stillUsed(b.cover)) changes.push({ path: b.cover, content: null });
+  if (b.text && !stillUsed(b.text)) changes.push({ path: b.text, content: null });
   status('#upStatus', `กำลังลบ “${b.title}”…`);
   try {
     await commitFiles(changes, `ลบหนังสือ: ${b.title}`);

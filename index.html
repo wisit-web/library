@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/kpi.css">
 <script src="assets/kpi.js"></script>
+<script src="assets/textsearch.js"></script>
 <style>
 .search{width:min(340px,100%)}
 .intro{background:var(--kpi-mint)}
@@ -30,6 +31,22 @@
 .book .kpi-tag{align-self:flex-start}
 .more{text-align:center;margin-top:var(--space-md)}
 .msg{color:var(--ink-muted);text-align:center;padding:var(--space-xl) 0}
+/* ผลค้นหาในเนื้อหา: จัดกลุ่มตามเล่ม */
+.ft-status{padding:0 0 var(--space-lg)}
+.ft-list{display:flex;flex-direction:column;gap:var(--space-lg);max-width:900px;margin:0 auto}
+.ft-book{display:grid;grid-template-columns:88px 1fr;gap:var(--space-lg);padding-bottom:var(--space-lg);border-bottom:1px solid var(--kpi-mint)}
+.ft-book .cover{aspect-ratio:3/4}
+.ft-book .cover .ph{font-size:.75rem;padding:var(--space-sm)}
+.ft-book h3{margin:0;font-size:1.125rem;line-height:1.5;font-weight:700}
+.ft-book h3 a{color:var(--ink);text-decoration:none}
+.ft-book h3 a:hover{color:var(--kpi-teal);text-decoration:underline}
+.ft-meta{margin:0 0 var(--space-sm);font-size:.875rem;color:var(--ink-muted)}
+.ft-hits{list-style:none;margin:0;padding:0}
+.ft-hits a{display:block;padding:var(--space-sm) var(--space-md);margin:0 calc(-1 * var(--space-md));color:var(--ink);text-decoration:none;font-size:.9375rem;line-height:1.6}
+.ft-hits a:hover{background:var(--kpi-mint)}
+.ft-hits strong{color:var(--kpi-green);margin-right:var(--space-sm);white-space:nowrap}
+.ft-hits mark{background:#ffe58a;color:inherit}
+@media (max-width:700px){.ft-book{grid-template-columns:64px 1fr;gap:var(--space-md)}}
 .crumb{margin:0 0 var(--space-xs);font-size:.875rem}
 .crumb a{font-weight:700}
 .case-link{text-align:center;margin-top:var(--space-sm)}
@@ -56,7 +73,7 @@ html.embed main{padding-bottom:var(--space-xl)}
     <span><strong id="orgName">สถาบันพระปกเกล้า</strong><small id="orgEn">King Prajadhipok's Institute</small></span>
   </a>
   <label class="search"><span class="kpi-visually-hidden">ค้นหาหนังสือ</span>
-    <input id="q" class="kpi-input" type="search" placeholder="ค้นหาชื่อหนังสือหรือผู้แต่ง"></label>
+    <input id="q" class="kpi-input" type="search" placeholder="ค้นหาชื่อหนังสือ ผู้แต่ง หรือคำในเนื้อหา"></label>
 </div></header>
 
 <section class="intro"><div class="kpi-container">
@@ -130,7 +147,7 @@ async function init() {
     $('#libName').textContent = lockedShelf.name;
     $('#libDesc').textContent = lockedShelf.description || '';
     $('#libCount').textContent = `หนังสือ ${n} เล่ม`;
-    $('#q').placeholder = 'ค้นหาในตู้นี้';
+    $('#q').placeholder = 'ค้นหาชื่อหรือคำในเนื้อหาของตู้นี้';
   } else {
     document.title = libName + ' – ' + (lib.org || 'สถาบันพระปกเกล้า');
     $('#libName').textContent = libName;
@@ -139,7 +156,10 @@ async function init() {
     renderTabs();
   }
   render();
-  $('#q').addEventListener('input', render);
+  let typing;
+  $('#q').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(render, 350); });
+  const q0 = params.get('q');
+  if (q0) { $('#q').value = q0; render(); }
 }
 
 function renderTabs() {
@@ -154,17 +174,119 @@ function select(id) {
   $('#tabs').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
+// เก็บคำค้นไว้ในลิงก์ กดย้อนกลับจากหน้าอ่านแล้วผลการค้นหายังอยู่ และส่งลิงก์ผลการค้นหาต่อได้
+function syncUrl(q) {
+  const u = new URL(location.href);
+  if (q) u.searchParams.set('q', $('#q').value.trim()); else u.searchParams.delete('q');
+  if (u.href !== location.href) history.replaceState(null, '', u);
+}
+
+/* ---------- ค้นหาในเนื้อหาทุกเล่ม ----------
+   แต่ละเล่มมีดัชนีข้อความ text/<id>.json ที่หน้าแอดมินสร้างไว้ โหลดทีละ 3 เล่ม เก็บไว้ในหน่วยความจำ
+   ค้นครั้งต่อไปจึงเร็วทันที ผลแสดงทีละเล่มเมื่อค้นเสร็จ */
+const textCache = new Map();
+let ftToken = 0;
+function loadText(b) {
+  if (!textCache.has(b.text)) {
+    textCache.set(b.text, fetch(b.text)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(j => (j.pages || []).map(raw => ({ raw, ...KpiText.normalize(raw) })))
+      .catch(() => { textCache.delete(b.text); return null; }));
+  }
+  return textCache.get(b.text);
+}
+
+async function fullText(q, pool, box, titleCount) {
+  const token = ++ftToken;
+  const qn = KpiText.normalize(q).norm;
+  const searchable = pool.filter(b => b.text && b.textChars !== 0);
+  const missing = pool.filter(b => !b.text).length;
+  box.innerHTML = `<div class="kpi-section-title-wrap"><h2 class="kpi-section-title">พบในเนื้อหาหนังสือ</h2></div>
+    <p class="msg ft-status" aria-live="polite"></p><div class="ft-list"></div>`;
+  const st = box.querySelector('.ft-status'), list = box.querySelector('.ft-list');
+  const nothing = 'ไม่พบหนังสือหรือข้อความที่ตรงกับคำค้น ลองใช้คำที่สั้นลง';
+  if (qn.length < 2) { if (titleCount) box.remove(); else st.textContent = 'พิมพ์อย่างน้อย 2 ตัวอักษรเพื่อค้นหาในเนื้อหาหนังสือ'; return; }
+  if (!searchable.length) {
+    if (titleCount) box.remove(); else st.textContent = nothing;
+    return;
+  }
+
+  const results = [], queue = [...searchable];
+  let done = 0;
+  const draw = () => {
+    results.sort((x, y) => y.count - x.count);
+    list.innerHTML = '';
+    results.forEach(r => list.appendChild(ftBook(r, q)));
+  };
+  const worker = async () => {
+    while (queue.length) {
+      const b = queue.shift();
+      const pages = await loadText(b);
+      if (token !== ftToken) return;
+      done++;
+      if (pages) {
+        let count = 0; const found = [];
+        pages.forEach((p, i) => {
+          const at = KpiText.findAll(p.norm, qn);
+          if (at.length) { count += at.length; found.push({ n: i + 1, p, at }); }
+        });
+        if (count) { results.push({ b, count, found }); draw(); }
+      }
+      st.textContent = `กำลังค้นในเนื้อหา ${done} / ${searchable.length} เล่ม`;
+    }
+  };
+  st.textContent = `กำลังค้นในเนื้อหา 0 / ${searchable.length} เล่ม`;
+  await Promise.all([worker(), worker(), worker()]);
+  if (token !== ftToken) return;
+  const note = missing ? ` (มี ${missing} เล่มที่ยังค้นในเนื้อหาไม่ได้)` : '';
+  if (results.length) {
+    const total = results.reduce((n, r) => n + r.count, 0);
+    st.textContent = `พบ ${total} ตำแหน่ง ใน ${results.length} เล่ม` + note;
+  } else if (titleCount) {
+    st.textContent = 'ไม่พบคำนี้ในเนื้อหาหนังสือ' + note;
+  } else {
+    st.textContent = nothing + note;
+  }
+}
+
+// การ์ดผลค้นหาของหนึ่งเล่ม: แสดง 3 หน้าแรกที่พบ กดแล้วเปิดหน้านั้นพร้อมไฮไลต์
+function ftBook(r, q) {
+  const { b, count, found } = r;
+  const link = extra => 'reader.html?' + keepParams({ id: b.id, q, ...extra });
+  const el = document.createElement('article');
+  el.className = 'ft-book';
+  const pagesTxt = found.length === count ? `${count} ตำแหน่ง` : `${count} ตำแหน่ง ใน ${found.length} หน้า`;
+  el.innerHTML = `<a class="book" href="${link({})}" aria-hidden="true" tabindex="-1"><div class="cover"><span class="ph">${esc(b.title)}</span></div></a>
+    <div>
+      <h3><a href="${link({})}">${esc(b.title)}</a></h3>
+      <p class="ft-meta">${b.author ? esc(b.author) + ' ' : ''}พบ ${pagesTxt}</p>
+      <ul class="ft-hits">${found.slice(0, 3).map(f =>
+        `<li><a href="${link({ p: f.n })}"><strong>หน้า ${f.n}</strong>${KpiText.snippetAt(f.p.raw, f.p.map, f.at[0], f.at[0] + KpiText.normalize(q).norm.length)}</a></li>`).join('')}</ul>
+      ${found.length > 3 ? `<a class="kpi-view-all" style="padding-left:0" href="${link({})}">ดูทั้ง ${found.length} หน้าในเล่มนี้</a>` : ''}
+    </div>`;
+  const cover = el.querySelector('.cover');
+  const src = b.cover || coverCache.get(b.file);
+  if (src) addImg(cover, src);
+  return el;
+}
+
 function render() {
   const q = $('#q').value.trim().toLowerCase();
   const wrap = $('#shelves');
   wrap.innerHTML = '';
   const pool = lockedShelf ? data.books.filter(b => b.shelf === lockedShelf.id) : data.books;
   if (!data.books.length) { wrap.innerHTML = '<p class="msg">ยังไม่มีหนังสือในห้องสมุด</p>'; return; }
+  syncUrl(q);
   if (q) {
     const hits = pool.filter(b => [b.title, b.author, b.description].join(' ').toLowerCase().includes(q));
-    wrap.appendChild(section('ผลการค้นหา', hits, { tag: !lockedShelf, empty: 'ไม่พบหนังสือที่ตรงกับคำค้น ลองใช้คำที่สั้นลง' }));
+    if (hits.length) wrap.appendChild(section('ชื่อหนังสือที่ตรงกัน', hits, { tag: !lockedShelf }));
+    const ft = document.createElement('section');
+    ft.className = 'shelf';
+    wrap.appendChild(ft);
+    fullText($('#q').value.trim(), pool, ft, hits.length);
     return;
   }
+  ftToken++;   // ยกเลิกการค้นในเนื้อหาที่ค้างอยู่
   if (lockedShelf) {
     // หน้าของตู้: หัวข้ออยู่ในส่วนแนะนำแล้ว ยกเว้นโหมดฝังที่ซ่อนส่วนแนะนำ
     wrap.appendChild(section(lockedShelf.name, pool, { noTitle: !EMBED, empty: 'ยังไม่มีหนังสือในตู้นี้' }));
