@@ -7,7 +7,8 @@
     "address": "ศูนย์ราชการเฉลิมพระเกียรติ 80 พรรษา อาคารรัฐประศาสนภักดี ชั้น 5 (ฝั่งทิศใต้) เลขที่ 120 หมู่ 3 ถนนแจ้งวัฒนะ แขวงทุ่งสองห้อง เขตหลักสี่ กรุงเทพฯ 10210",
     "phone": "02-141-9600",
     "email": "",
-    "website": "https://kpi.ac.th/"
+    "website": "https://kpi.ac.th/",
+    "filesBase": "https://library-files.wisit.workers.dev"
   },
   "shelves": [
     {
@@ -37,9 +38,10 @@
       "title": "หนังสือตัวอย่างเล่มที่ 1",
       "author": "ผู้แต่งตัวอย่าง",
       "shelf": "general",
-      "file": "books/sample-1.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/sample-1.pdf",
       "cover": "",
-      "description": "ลบรายการนี้แล้วใส่หนังสือของคุณแทน"
+      "description": "ลบรายการนี้แล้วใส่หนังสือของคุณแทน",
+      "size": 9355
     },
     {
       "id": "sample-2",
