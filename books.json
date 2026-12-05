@@ -111,10 +111,11 @@
       "title": "วิจัยชุมชน 58   สภากาแฟ",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/58-2.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/58-2.pdf",
       "cover": "covers/58-2.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/13kpePNuVNSTWp3Tad9L1kd2LDBWNX9rM/view"
+      "source": "https://drive.google.com/file/d/13kpePNuVNSTWp3Tad9L1kd2LDBWNX9rM/view",
+      "size": 1217353
     },
     {
       "id": "58-3",
