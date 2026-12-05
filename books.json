@@ -159,7 +159,9 @@
       "cover": "covers/58-5.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1Fi5mes-Wfa1v9pqDiam7-JnGC_N2j3a4/view",
-      "size": 6946957
+      "size": 6946957,
+      "text": "text/58-5.json",
+      "textChars": 157725
     },
     {
       "id": "59",
