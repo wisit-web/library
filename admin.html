@@ -66,6 +66,16 @@ td a{font-weight:700;white-space:nowrap}
 .meter i{display:block;height:100%;background:var(--kpi-green)}
 .meter.warn i{background:var(--danger)}
 #r2GenOut code{font-size:.9375rem;background:var(--kpi-mint);padding:var(--space-xs) var(--space-sm);word-break:break-all;user-select:all}
+.pw{display:flex;gap:var(--space-xs)}
+.pw input{flex:1;min-width:0}
+.pw .kpi-btn{padding:var(--space-sm) var(--space-md);white-space:nowrap}
+.key-row{display:grid;grid-template-columns:150px minmax(0,1fr) auto auto;gap:var(--space-sm) var(--space-md);align-items:center;padding:var(--space-sm) 0;border-bottom:1px solid var(--kpi-mint)}
+.key-row:last-child{border-bottom:0}
+.key-row .k{font-weight:700;font-size:.875rem}
+.key-row code{font-size:.875rem;word-break:break-all;color:var(--ink-muted)}
+.key-row code.shown{color:var(--ink);background:var(--kpi-mint);padding:2px var(--space-xs);user-select:all}
+.key-row .kpi-view-all{font-size:.875rem;padding:var(--space-xs) 0}
+@media (max-width:600px){.key-row{grid-template-columns:1fr auto auto}.key-row .k{grid-column:1/-1}}
 .keyline{display:flex;gap:var(--space-sm);align-items:center;flex-wrap:wrap;font-size:.875rem;color:var(--ink-muted)}
 @media (max-width:860px){.grid{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
 </style>
@@ -98,7 +108,7 @@ td a{font-weight:700;white-space:nowrap}
     <label for="branch">Branch</label>
     <input id="branch" type="text" placeholder="เว้นว่างเพื่อใช้ branch หลัก" autocomplete="off">
     <label for="token">รหัส token</label>
-    <input id="token" type="password" autocomplete="off">
+    <div class="pw"><input id="token" type="password" autocomplete="off"><button type="button" class="kpi-btn pw-btn" data-for="token" aria-pressed="false" aria-label="แสดงรหัส">แสดง</button></div>
     <p class="hint">สร้าง token แบบ Fine-grained ที่เลือกเฉพาะ repository นี้ และให้สิทธิ์ Contents: Read and write (ดูขั้นตอนใน README)</p>
     <label class="check"><input id="remember" type="checkbox"> จำการเชื่อมต่อไว้ในเครื่องนี้ (ไม่ควรเลือกบนเครื่องสาธารณะ)</label>
     <div class="mt"><button class="kpi-btn is-primary" id="connect">เชื่อมต่อ</button></div>
@@ -162,7 +172,7 @@ td a{font-weight:700;white-space:nowrap}
       <div id="r2Form">
         <div class="row2">
           <div><label for="r2Base">ที่อยู่ Worker ของ R2</label><input id="r2Base" type="text" placeholder="https://library-files.ชื่อบัญชี.workers.dev" autocomplete="off"></div>
-          <div><label for="r2Token">รหัสอัปโหลด</label><input id="r2Token" type="password" autocomplete="off"></div>
+          <div><label for="r2Token">รหัสอัปโหลด</label><div class="pw"><input id="r2Token" type="password" autocomplete="off"><button type="button" class="kpi-btn pw-btn" data-for="r2Token" aria-pressed="false" aria-label="แสดงรหัส">แสดง</button></div></div>
         </div>
         <p class="hint">รหัสอัปโหลดต้องตรงกับ Secret ชื่อ UPLOAD_TOKEN ที่ตั้งไว้ใน Worker
           <button class="kpi-view-all" id="r2Gen" style="font-size:.875rem;padding:0 0 0 var(--space-sm)">สร้างรหัสใหม่</button></p>
@@ -185,7 +195,7 @@ td a{font-weight:700;white-space:nowrap}
       <h2>นำเข้าจาก Google Drive</h2>
       <div id="driveKeyBox">
         <label for="driveKey">Google API key</label>
-        <input id="driveKey" type="password" autocomplete="off">
+        <div class="pw"><input id="driveKey" type="password" autocomplete="off"><button type="button" class="kpi-btn pw-btn" data-for="driveKey" aria-pressed="false" aria-label="แสดงรหัส">แสดง</button></div>
         <p class="hint">ใส่ครั้งเดียว ระบบจะจำไว้พร้อมการเชื่อมต่อ GitHub (วิธีสร้างอยู่ใน README หัวข้อ “นำเข้าจาก Google Drive”)</p>
       </div>
       <div class="keyline" id="driveKeySaved" hidden>ใส่ API key แล้ว <button class="kpi-view-all" id="driveKeyEdit" style="font-size:.875rem;padding:0">เปลี่ยน key</button></div>
@@ -218,6 +228,13 @@ td a{font-weight:700;white-space:nowrap}
       <p class="hint">ดัชนีทำให้ผู้อ่านค้นหาคำในเนื้อหาทุกเล่มได้จากหน้าห้องสมุด หนังสือที่เพิ่มจากนี้ไปจะสร้างดัชนีให้อัตโนมัติ ปุ่มนี้ใช้กับเล่มที่เพิ่มไว้ก่อน</p>
       <div class="mt"><button class="kpi-btn is-primary" id="tiBuild">สร้างดัชนี</button></div>
       <div class="status" id="tiStatus"></div>
+    </div>
+
+    <!-- รหัสที่บันทึกไว้ -->
+    <div class="panel mt" id="keysPanel">
+      <h2>รหัสที่บันทึกไว้ในเครื่องนี้</h2>
+      <p class="hint" style="margin-top:0">ใช้ดูรหัสเมื่อต้องการจดเก็บ หรือนำไปใช้กับเครื่องอื่น รหัสเก็บไว้เฉพาะในเบราว์เซอร์นี้ และจะซ่อนเองหลัง 30 วินาที ระวังคนรอบข้างเห็นหน้าจอ</p>
+      <div id="keyRows"></div>
     </div>
 
     <!-- รายการหนังสือ -->
@@ -609,6 +626,7 @@ function showDriveKey() {
   $('#driveKeyBox').hidden = has;
   $('#driveKeySaved').hidden = !has;
   $('#driveKey').value = cfg.driveKey || '';
+  renderKeys();
 }
 $('#driveKeyEdit').onclick = () => { $('#driveKeyBox').hidden = false; $('#driveKeySaved').hidden = true; $('#driveKey').focus(); };
 
@@ -914,6 +932,7 @@ async function refreshUsage() {
 
 function renderStorage() {
   if (!data) return;
+  renderKeys();
   const on = !!cfg.r2;
   $('#storeNow').innerHTML = on
     ? `หนังสือใหม่จะเก็บไฟล์ PDF ที่ <strong>Cloudflare R2</strong> (${esc(new URL(cfg.r2.base).host)})`
@@ -940,6 +959,51 @@ function renderStorage() {
 }
 let r2Editing = false;
 $('#r2Edit').onclick = () => { r2Editing = true; renderStorage(); $('#r2Base').focus(); };
+/* ---------- รหัสที่บันทึกไว้ในเครื่องนี้ ---------- */
+const mask = v => '•'.repeat(12) + v.slice(-4);
+function renderKeys() {
+  const rows = [
+    ['GitHub token', cfg.token],
+    ['รหัสอัปโหลด R2', cfg.r2 && cfg.r2.token],
+    ['ที่อยู่ Worker ของ R2', cfg.r2 && cfg.r2.base, true],
+    ['Google API key', cfg.driveKey]
+  ].filter(r => r[1]);
+  const box = $('#keyRows');
+  box.innerHTML = '';
+  rows.forEach(([label, value, plain]) => {
+    const row = document.createElement('div');
+    row.className = 'key-row';
+    row.innerHTML = `<span class="k">${esc(label)}</span><code></code>
+      ${plain ? '<span></span>' : '<button class="kpi-view-all" aria-pressed="false">แสดง</button>'}
+      <button class="kpi-view-all">คัดลอก</button>`;
+    const code = row.querySelector('code'), [show, copy] = plain ? [null, row.querySelector('button')] : row.querySelectorAll('button');
+    let timer;
+    const hide = () => { clearTimeout(timer); code.textContent = mask(value); code.classList.remove('shown'); show.textContent = 'แสดง'; show.setAttribute('aria-pressed', 'false'); };
+    if (plain) code.textContent = value;
+    else {
+      hide();
+      show.onclick = () => {
+        if (code.classList.contains('shown')) return hide();
+        code.textContent = value; code.classList.add('shown');
+        show.textContent = 'ซ่อน'; show.setAttribute('aria-pressed', 'true');
+        timer = setTimeout(hide, 30000);
+      };
+    }
+    copy.onclick = () => copyText(copy, value, 'คัดลอก');
+    box.appendChild(row);
+  });
+  $('#keysPanel').hidden = !rows.length;
+}
+
+// ปุ่มแสดง/ซ่อนในช่องกรอกรหัส
+document.querySelectorAll('.pw-btn').forEach(b => b.onclick = () => {
+  const inp = $('#' + b.dataset.for), show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  b.textContent = show ? 'ซ่อน' : 'แสดง';
+  b.setAttribute('aria-pressed', String(show));
+  b.setAttribute('aria-label', show ? 'ซ่อนรหัส' : 'แสดงรหัส');
+});
+
 $('#r2Off').onclick = () => {
   if (!confirm('หนังสือที่เพิ่มต่อจากนี้จะเก็บบน GitHub ส่วนหนังสือที่อยู่บน R2 แล้วยังอยู่ที่เดิมและเปิดอ่านได้ตามปกติ ดำเนินการต่อไหม')) return;
   cfg.r2 = null; saveCfg(); status('#r2Status', ''); renderStorage();
