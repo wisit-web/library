@@ -344,7 +344,10 @@
       "cover": "covers/59-5.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1jjB8wtE8M1i3OCiVCFTE9MkXy4lar2Co/view",
-      "size": 18818870
+      "size": 18818870,
+      "text": "text/59-5.json",
+      "textChars": 133440,
+      "pages": 106
     },
     {
       "id": "60-5",
