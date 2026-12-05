@@ -12,15 +12,15 @@
 <script src="assets/textsearch.js"></script>
 <style>
 html,body{height:100%}
-body{display:flex;flex-direction:column}
+body{display:flex;flex-direction:column;height:100dvh}
 .top{border-bottom:1px solid var(--kpi-mint);background:var(--surface)}
 .top .kpi-container{display:flex;align-items:center;gap:var(--space-md);padding-top:var(--space-sm);padding-bottom:var(--space-sm);max-width:none}
 .top img{height:44px;width:auto}
 .top .titles{flex:1;min-width:0}
 .top h1{margin:0;font-size:1.125rem;line-height:1.5;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top .au{font-size:.875rem;color:var(--ink-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:var(--space-lg);overflow:hidden;background:var(--kpi-mint)}
-#book{width:100%}
+.stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:var(--space-lg);overflow:hidden;background:var(--kpi-mint)}
+#book{touch-action:none}
 .page{background:#fff;overflow:hidden}
 .page img{width:100%;height:100%;object-fit:contain;display:block}
 .page .wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-muted);font-size:.875rem}
@@ -50,7 +50,34 @@ body{display:flex;flex-direction:column}
   .main{position:relative}
   .search{position:absolute;inset:0;width:auto;z-index:20;border-left:0}
 }
-@media (max-width:600px){.hide-sm{display:none}.top img{height:36px}}
+/* ซูม: แสดงหน้าที่เปิดอยู่เป็นภาพความละเอียดสูง เลื่อนดูได้ */
+.zoomer{position:absolute;inset:0;z-index:10;overflow:auto;background:var(--kpi-mint);touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.zoomer[hidden]{display:none}
+.zc{display:flex;background:#fff}
+.zp{position:relative;flex:1;height:100%}
+.zp img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.zbar{position:absolute;top:var(--space-sm);right:var(--space-sm);z-index:11;display:flex;gap:var(--space-xs);align-items:center}
+.zbar[hidden]{display:none}
+.zbar .kpi-btn{padding:var(--space-sm) var(--space-md);min-width:44px;min-height:44px}
+.zbar span{background:var(--surface);border:1px solid var(--kpi-mint);font-size:.875rem;font-weight:700;padding:0 var(--space-sm);min-height:44px;display:inline-flex;align-items:center}
+.zhint{position:absolute;left:50%;bottom:var(--space-lg);transform:translateX(-50%);z-index:11;background:rgba(0,59,23,.88);color:#fff;font-size:.875rem;padding:var(--space-sm) var(--space-md);max-width:calc(100% - 32px);text-align:center;pointer-events:none;transition:opacity .4s}
+.zhint.out{opacity:0}
+#zoomBtn[aria-pressed="true"],#fs[aria-pressed="true"]{background:var(--kpi-green-deep);border-color:var(--kpi-green-deep);color:var(--on-green)}
+/* เต็มจอ: ซ่อนแถบหัว ขยายพื้นที่หนังสือ (iPhone ใช้แบบนี้แทนโหมดเต็มจอจริง) */
+html.immersive .top{display:none}
+html.immersive .stage{padding:var(--space-sm)}
+html.immersive #share,html.immersive #dl{display:none}
+.brk{display:none}
+@media (max-width:600px){
+  .hide-sm{display:none}.top img{height:36px}
+  .stage{padding:var(--space-sm)}
+  .bottom .kpi-container{gap:var(--space-xs);padding-left:var(--space-sm);padding-right:var(--space-sm)}
+  .bottom .kpi-btn{padding:var(--space-sm) var(--space-md);min-height:44px}
+  #ind{min-width:0;padding:0 var(--space-sm)}
+  .brk{display:block;flex-basis:100%;height:0}
+  .lg{display:none}
+}
+@media (prefers-reduced-motion:reduce){.zhint{transition:none}}
 </style>
 </head>
 <body>
@@ -72,11 +99,13 @@ body{display:flex;flex-direction:column}
   </aside>
 </div>
 <div class="bottom"><div class="kpi-container">
-  <button class="kpi-btn" id="prev" disabled>หน้าก่อนหน้า</button>
+  <button class="kpi-btn" id="prev" disabled><span class="lg">หน้า</span>ก่อนหน้า</button>
   <span id="ind" aria-live="polite"></span>
-  <button class="kpi-btn" id="next" disabled>หน้าถัดไป</button>
-  <button class="kpi-btn" id="searchBtn" aria-pressed="false" aria-controls="search" disabled>ค้นหาในเล่ม</button>
-  <button class="kpi-btn hide-sm" id="fs">เต็มจอ</button>
+  <button class="kpi-btn" id="next" disabled><span class="lg">หน้า</span>ถัดไป</button>
+  <span class="brk"></span>
+  <button class="kpi-btn" id="searchBtn" aria-pressed="false" aria-controls="search" disabled>ค้นหา<span class="lg">ในเล่ม</span></button>
+  <button class="kpi-btn" id="zoomBtn" aria-pressed="false" disabled>ซูม</button>
+  <button class="kpi-btn" id="fs" aria-pressed="false">เต็มจอ</button>
   <button class="kpi-btn" id="share">คัดลอกลิงก์</button>
   <a class="kpi-btn hide-sm" id="dl" download>ดาวน์โหลด PDF</a>
 </div></div>
@@ -88,7 +117,7 @@ const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
 const $ = s => document.querySelector(s);
 const status = t => { $('#status').textContent = t; };
-let pdf, flip, total, rendered = new Set();
+let pdf, flip, total, ratio, rendered = new Set(), renderedW = 0;
 
 async function init() {
   const id = new URLSearchParams(location.search).get('id');
@@ -122,15 +151,17 @@ async function init() {
   total = pdf.numPages;
   const first = await pdf.getPage(1);
   const v = first.getViewport({ scale: 1 });
-  const ratio = v.height / v.width;
+  ratio = v.height / v.width;
 
-  // คำนวณขนาดให้พอดีพื้นที่จอ
   const stage = $('#stage');
-  const availH = stage.clientHeight - 40; // padding 20px บนล่าง
-  const pageH = Math.max(300, availH);
-  const pageW = Math.round(pageH / ratio);
-
-  stage.innerHTML = '<div id="book"></div>';
+  stage.innerHTML = `<div id="book"></div>
+    <div class="zoomer" id="zoomer" hidden><div class="zc" id="zc"></div></div>
+    <div class="zbar" id="zbar" hidden>
+      <button class="kpi-btn" id="zOut" aria-label="ย่อ">−</button><span id="zPct">100%</span>
+      <button class="kpi-btn" id="zIn" aria-label="ขยาย">+</button>
+      <button class="kpi-btn" id="zClose">ปิดซูม</button>
+    </div>
+    <div class="zhint out" id="zhint" aria-hidden="true"></div>`;
   const bookEl = $('#book');
   for (let i = 1; i <= total; i++) {
     const d = document.createElement('div');
@@ -141,17 +172,22 @@ async function init() {
     bookEl.appendChild(d);
   }
 
+  // ขนาดจริงของหนังสือคำนวณใน fitBook() ให้พอดีพื้นที่ ค่า width/height ตรงนี้ใช้กำหนดสัดส่วนเท่านั้น
   flip = new St.PageFlip(bookEl, {
-    width: pageW, height: pageH, size: 'stretch',
-    minWidth: 200, maxWidth: pageW, minHeight: Math.round(200 * ratio), maxHeight: pageH,
+    width: 1000, height: Math.round(1000 * ratio), size: 'stretch',
+    minWidth: 100, maxWidth: 6000, minHeight: 100, maxHeight: 9000,
     showCover: true, usePortrait: true, mobileScrollSupport: false,
     maxShadowOpacity: 0.45, flippingTime: 650
   });
   flip.loadFromHTML(bookEl.querySelectorAll('.page'));
   flip.on('flip', e => { renderAround(e.data); update(); });
+  fitBook();
+  new ResizeObserver(() => requestAnimationFrame(fitBook)).observe(stage);
+  setupZoom();
   renderAround(0);
   update();
   $('#searchBtn').disabled = false;
+  $('#zoomBtn').disabled = false;
   // เปิดจากลิงก์ที่มี ?q= (เช่น ค้นหาจากหน้ารวมในอนาคต) ให้ค้นหาทันที
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0) {
@@ -175,6 +211,7 @@ async function renderPage(n) {
   const page = await pdf.getPage(n);
   const el = document.querySelector('.page[data-n="' + n + '"]');
   const target = Math.min(1600, (el.clientWidth || 600) * Math.min(2, devicePixelRatio || 1));
+  renderedW = Math.max(renderedW, el.clientWidth || 0);
   const vp = page.getViewport({ scale: target / page.getViewport({ scale: 1 }).width });
   const c = document.createElement('canvas');
   c.width = vp.width; c.height = vp.height;
@@ -196,20 +233,80 @@ function update() {
   $('#next').disabled = i >= total - 1;
 }
 
-$('#prev').onclick = () => flip && flip.flipPrev();
-$('#next').onclick = () => flip && flip.flipNext();
+$('#prev').onclick = () => { if (!flip) return; zoomOpen ? zoomStep(-1) : flip.flipPrev(); };
+$('#next').onclick = () => { if (!flip) return; zoomOpen ? zoomStep(1) : flip.flipNext(); };
 document.addEventListener('keydown', e => {
   if (!flip) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); openSearch(); return; }
+  if (zoomOpen && e.key === 'Escape') { closeZoom(); return; }   // Esc ปิดซูมก่อนเสมอ
   if (e.target.closest('input, textarea')) {
     if (e.key === 'Escape') closeSearch();
     if (e.key === 'Enter') { e.preventDefault(); stepResult(e.shiftKey ? -1 : 1); }
     return;
   }
+  if (zoomOpen) {
+    if (e.key === 'Escape') closeZoom();
+    if (e.key === '+' || e.key === '=') zoomBy(1.25);
+    if (e.key === '-') zoomBy(0.8);
+    if (e.key === 'ArrowLeft' && zoom <= 1.02) zoomStep(-1);
+    if (e.key === 'ArrowRight' && zoom <= 1.02) zoomStep(1);
+    return;
+  }
   if (e.key === 'ArrowLeft') flip.flipPrev();
   if (e.key === 'ArrowRight') flip.flipNext();
 });
-$('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+
+/* ---------- ขนาดหนังสือ: พอดีพื้นที่ทั้งกว้างและสูง ----------
+   page-flip คิดความสูงจากความกว้างของกล่อง จึงกำหนดความกว้างของ #book เอง
+   และเลือกแบบหน้าเดียว/สองหน้าให้หน้ากระดาษใหญ่ที่สุด (แท็บเล็ตแนวตั้งได้หน้าเดียวขนาดใหญ่) */
+function fitBook() {
+  if (!flip) return;
+  const st = $('#stage'), cs = getComputedStyle(st);
+  const W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (W <= 0 || H <= 0) return;
+  const wL = Math.min(W, 2 * H / ratio), wP = Math.min(W, H / ratio);
+  const landscape = wL / 2 >= wP * 0.9 && wL / 2 >= 120;
+  const set = flip.getSettings();
+  set.minWidth = landscape ? Math.max(1, Math.min(200, Math.floor(wL / 2) - 1)) : Math.ceil(wP / 2) + 1;
+  const bw = Math.floor(landscape ? wL : wP);
+  const el = $('#book');
+  el.style.minWidth = '0'; el.style.minHeight = '0';
+  if (el.style.width === bw + 'px' && (flip.getOrientation() === 'landscape') === landscape) return;
+  el.style.width = bw + 'px';
+  flip.update();
+  // หนังสือใหญ่ขึ้นมาก (เช่น เข้าโหมดเต็มจอ) ให้วาดหน้าใหม่ให้คมชัด
+  const pw = landscape ? bw / 2 : bw;
+  if (renderedW && pw > renderedW * 1.3) { rendered.clear(); renderedW = 0; renderAround(flip.getCurrentPageIndex()); }
+  update();
+  if (zoomOpen) relayoutZoom();
+}
+
+/* ---------- เต็มจอ ----------
+   ใช้โหมดเต็มจอของเบราว์เซอร์ถ้าทำได้ (คอมพิวเตอร์ Android iPad)
+   iPhone ไม่รองรับ จึงซ่อนแถบหัวเว็บและขยายหนังสือแทน */
+const fsApi = document.documentElement.requestFullscreen ? 'std' : document.documentElement.webkitRequestFullscreen ? 'webkit' : '';
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function syncFs() {
+  const on = document.documentElement.classList.contains('immersive');
+  $('#fs').textContent = on ? 'ออกจากเต็มจอ' : 'เต็มจอ';
+  $('#fs').setAttribute('aria-pressed', String(on));
+}
+$('#fs').onclick = async () => {
+  const root = document.documentElement;
+  if (root.classList.contains('immersive')) {
+    root.classList.remove('immersive');
+    try { if (document.fullscreenElement) await document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (e) {}
+  } else {
+    root.classList.add('immersive');
+    try { if (fsApi === 'std') await root.requestFullscreen(); else if (fsApi === 'webkit') root.webkitRequestFullscreen(); } catch (e) { /* ใช้แบบซ่อนแถบหัวต่อไป */ }
+  }
+  syncFs();
+};
+// ออกจากเต็มจอด้วยปุ่ม Esc หรือปุ่มย้อนกลับของมือถือ
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => {
+  if (!fsEl()) { document.documentElement.classList.remove('immersive'); syncFs(); }
+}));
 $('#share').onclick = async () => {
   const u = new URL(location.href); ['embed', 'q', 'p'].forEach(k => u.searchParams.delete(k));
   try { await navigator.clipboard.writeText(u.href); $('#share').textContent = 'คัดลอกแล้ว'; }
@@ -313,6 +410,7 @@ function renderResults() {
 
 function goHit(i) {
   if (!hits.length) return;
+  if (zoomOpen) closeZoom();
   activeHit = (i + hits.length) % hits.length;
   hits.forEach((h, k) => h.btn && h.btn.classList.toggle('is-active', k === activeHit));
   hits[activeHit].btn?.scrollIntoView({ block: 'nearest' });
@@ -372,6 +470,194 @@ function paintHighlights(n) {
     }
   }
   el.appendChild(layer);
+}
+
+/* ---------- ซูม ----------
+   มือถือ: ใช้สองนิ้วถ่างบนหนังสือ แตะสองครั้งเพื่อซูมเข้า/ออก ปัดซ้าย-ขวาเพื่อเปลี่ยนหน้าเมื่อไม่ได้ขยาย บีบนิ้วเข้าเพื่อปิด
+   คอมพิวเตอร์: ปุ่มซูม ปุ่ม + − Ctrl + ลูกกลิ้งเมาส์ ดับเบิลคลิก */
+const ZMAX = 4;
+let zoomOpen = false, zoom = 1, baseW = 0, baseH = 0, zPages = [], zUrls = [], pinch = null, tap = null, lastTap = null, hintTimer;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+function shownPages() {
+  const cur = flip.getCurrentPageIndex();
+  const spread = flip.getOrientation() === 'landscape' && cur > 0 && cur + 1 < total;
+  return spread ? [cur + 1, cur + 2] : [cur + 1];
+}
+
+function openZoom(anchor) {
+  if (zoomOpen || !flip) return;
+  zoomOpen = true;
+  $('#zoomer').hidden = false; $('#zbar').hidden = false;
+  $('#zoomBtn').setAttribute('aria-pressed', 'true'); $('#zoomBtn').textContent = 'ปิดซูม';
+  buildZoom();
+  showHint();
+}
+function buildZoom() {
+  zPages = shownPages();
+  zUrls.forEach(u => URL.revokeObjectURL(u)); zUrls = [];
+  const zc = $('#zc');
+  zc.innerHTML = '';
+  zPages.forEach(n => {
+    const d = document.createElement('div');
+    d.className = 'zp';
+    const low = document.querySelector('.page[data-n="' + n + '"] img');   // ภาพเดิมแสดงทันที ระหว่างรอภาพคมชัด
+    const img = new Image(); img.alt = 'หน้า ' + n; img.draggable = false;
+    if (low) img.src = low.src;
+    d.appendChild(img);
+    const hl = document.querySelector('.page[data-n="' + n + '"] .hl');
+    if (hl) d.appendChild(hl.cloneNode(true));
+    zc.appendChild(d);
+    renderSharp(n, img);
+  });
+  zoom = 1;
+  relayoutZoom(true);
+  $('#zoomer').scrollTo(0, 0);
+}
+async function renderSharp(n, img) {
+  try {
+    const page = await pdf.getPage(n);
+    const w1 = page.getViewport({ scale: 1 }).width;
+    const want = Math.min(2400, Math.sqrt(16e6 / ratio), (baseW / zPages.length) * Math.min(3, devicePixelRatio || 1) * 2.5);
+    const vp = page.getViewport({ scale: want / w1 });
+    const c = document.createElement('canvas');
+    c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+    if (!zoomOpen || !img.isConnected || !blob) return;
+    const u = URL.createObjectURL(blob); zUrls.push(u); img.src = u;
+  } catch (e) { console.warn('วาดหน้าซูมไม่ได้', e); }
+}
+function closeZoom() {
+  if (!zoomOpen) return;
+  zoomOpen = false; pinch = null;
+  $('#zoomer').hidden = true; $('#zbar').hidden = true;
+  $('#zc').innerHTML = '';
+  zUrls.forEach(u => URL.revokeObjectURL(u)); zUrls = [];
+  $('#zoomBtn').setAttribute('aria-pressed', 'false'); $('#zoomBtn').textContent = 'ซูม';
+  $('#zhint').classList.add('out');
+}
+// ขนาดพื้นฐาน (100%) = พอดีกรอบ
+function relayoutZoom(reset) {
+  const zr = $('#zoomer'), n = zPages.length || 1, r = ratio / n;
+  const W = zr.clientWidth - 16, H = zr.clientHeight - 16;
+  const keep = reset ? null : { x: zr.clientWidth / 2, y: zr.clientHeight / 2 };
+  const p = keep ? contentPoint(keep) : null;
+  baseW = Math.max(50, Math.min(W, H / r)); baseH = baseW * r;
+  setZoom(zoom, p, keep || { x: 0, y: 0 });
+}
+// จุดบนเนื้อหา (หน่วยของขนาด 100%) ที่อยู่ใต้ตำแหน่ง pt ของกรอบ
+function contentPoint(pt) {
+  const zr = $('#zoomer'), zc = $('#zc');
+  return { x: (zr.scrollLeft + pt.x - (parseFloat(zc.style.marginLeft) || 0)) / zoom,
+           y: (zr.scrollTop + pt.y - (parseFloat(zc.style.marginTop) || 0)) / zoom };
+}
+// ตั้งระดับซูม แล้วเลื่อนให้จุด p ของเนื้อหาอยู่ใต้ตำแหน่ง pt
+function setZoom(z, p, pt) {
+  const zr = $('#zoomer'), zc = $('#zc');
+  zoom = clamp(z, 1, ZMAX);
+  const w = baseW * zoom, h = baseH * zoom;
+  const ml = Math.max(8, (zr.clientWidth - w) / 2), mt = Math.max(8, (zr.clientHeight - h) / 2);
+  zc.style.width = w + 'px'; zc.style.height = h + 'px';
+  zc.style.margin = `${mt}px ${ml}px`;
+  if (p) { zr.scrollLeft = p.x * zoom + ml - pt.x; zr.scrollTop = p.y * zoom + mt - pt.y; }
+  $('#zPct').textContent = Math.round(zoom * 100) + '%';
+  $('#zOut').disabled = zoom <= 1.001; $('#zIn').disabled = zoom >= ZMAX - 0.001;
+}
+function zoomBy(f, pt) {
+  const zr = $('#zoomer');
+  pt = pt || { x: zr.clientWidth / 2, y: zr.clientHeight / 2 };
+  setZoom(zoom * f, contentPoint(pt), pt);
+}
+// เปลี่ยนหน้าระหว่างซูม
+function zoomStep(d) {
+  const cur = flip.getCurrentPageIndex(), step = flip.getOrientation() === 'landscape' ? (d > 0 ? (cur === 0 ? 1 : 2) : (cur <= 1 ? 1 : 2)) : 1;
+  const next = clamp(cur + d * step, 0, total - 1);
+  if (next === cur) return;
+  flip.turnToPage(next); renderAround(next); update();
+  buildZoom();
+}
+function showHint() {
+  let n = 0; try { n = +localStorage.getItem('zoomHint') || 0; localStorage.setItem('zoomHint', n + 1); } catch (e) {}
+  if (n >= 3) return;
+  const h = $('#zhint');
+  h.textContent = matchMedia('(pointer: coarse)').matches
+    ? 'ใช้สองนิ้วถ่างเพื่อขยาย แตะสองครั้งเพื่อซูม บีบนิ้วเข้าเพื่อปิด'
+    : 'ใช้ปุ่ม + − หรือ Ctrl + ลูกกลิ้งเมาส์ ดับเบิลคลิกเพื่อซูม กด Esc เพื่อปิด';
+  h.classList.remove('out');
+  clearTimeout(hintTimer); hintTimer = setTimeout(() => h.classList.add('out'), 3500);
+}
+
+function setupZoom() {
+  const stage = $('#stage'), zr = $('#zoomer');
+  const rel = t => { const b = zr.getBoundingClientRect(); return { x: t.clientX - b.left, y: t.clientY - b.top }; };
+  const mid = ts => { const a = rel(ts[0]), b = rel(ts[1]); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  const dist = ts => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY) || 1;
+
+  $('#zoomBtn').onclick = () => zoomOpen ? closeZoom() : openZoom();
+  $('#zClose').onclick = closeZoom;
+  $('#zIn').onclick = () => zoomBy(1.5);
+  $('#zOut').onclick = () => zoomBy(1 / 1.5);
+
+  // สองนิ้ว: ทั้งบนหนังสือ (เปิดซูมทันที) และในหน้าซูม
+  stage.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) {
+      e.preventDefault(); e.stopPropagation();
+      if (!zoomOpen) openZoom();
+      const m = mid(e.touches);
+      pinch = { d0: dist(e.touches), z0: zoom, p: contentPoint(m), raw: 1 };
+      tap = null;
+    } else if (e.touches.length === 1 && zoomOpen) {
+      const t = e.touches[0];
+      tap = { x: t.clientX, y: t.clientY, t: Date.now(), moved: false };
+    }
+  }, { capture: true, passive: false });
+  stage.addEventListener('touchmove', e => {
+    if (pinch && e.touches.length >= 2) {
+      e.preventDefault(); e.stopPropagation();
+      pinch.raw = pinch.z0 * dist(e.touches) / pinch.d0;
+      setZoom(pinch.raw, pinch.p, mid(e.touches));
+    } else if (tap && e.touches.length === 1) {
+      const t = e.touches[0];
+      if (Math.hypot(t.clientX - tap.x, t.clientY - tap.y) > 12) tap.moved = true;
+    }
+  }, { capture: true, passive: false });
+  stage.addEventListener('touchend', e => {
+    if (pinch) {
+      if (e.touches.length < 2) {
+        const closing = pinch.raw < 0.8 && pinch.z0 <= 1.05;   // บีบนิ้วเข้าตอนไม่ได้ขยาย = ปิดซูม
+        pinch = null;
+        if (closing) closeZoom();
+      }
+      tap = null;
+      return;
+    }
+    if (!zoomOpen || !tap || e.touches.length) return;
+    const t = e.changedTouches[0], dx = t.clientX - tap.x, dy = t.clientY - tap.y, dt = Date.now() - tap.t;
+    // ปัดซ้าย-ขวาเมื่อไม่ได้ขยาย = เปลี่ยนหน้า
+    if (zoom <= 1.02 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && dt < 700) { zoomStep(dx < 0 ? 1 : -1); tap = null; return; }
+    if (!tap.moved && dt < 300) {
+      const pt = rel(t);
+      if (lastTap && Date.now() - lastTap.t < 320 && Math.hypot(pt.x - lastTap.x, pt.y - lastTap.y) < 40) {
+        e.preventDefault();
+        zoom > 1.05 ? setZoom(1, contentPoint(pt), pt) : setZoom(2.5, contentPoint(pt), pt);
+        lastTap = null;
+      } else lastTap = { ...pt, t: Date.now() };
+    }
+    tap = null;
+  }, { capture: true, passive: false });
+
+  // คอมพิวเตอร์: Ctrl + ลูกกลิ้ง (รวมการถ่างนิ้วบนทัชแพด) บนหนังสือหรือในหน้าซูม
+  stage.addEventListener('wheel', e => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    if (!zoomOpen) openZoom();
+    zoomBy(Math.exp(-e.deltaY * 0.01), rel(e));
+  }, { passive: false });
+  zr.addEventListener('dblclick', e => {
+    const pt = rel(e);
+    zoom > 1.05 ? setZoom(1, contentPoint(pt), pt) : setZoom(2.5, contentPoint(pt), pt);
+  });
 }
 
 init();
