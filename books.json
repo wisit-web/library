@@ -320,10 +320,11 @@
       "title": "วิจัยชุมชน 58   รถไฟรางคู่",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/58-7.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/58-7.pdf",
       "cover": "covers/58-7.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/1YPI6BzcXogfkpLSGfPDOGosll2zguffW/view"
+      "source": "https://drive.google.com/file/d/1YPI6BzcXogfkpLSGfPDOGosll2zguffW/view",
+      "size": 5217623
     },
     {
       "id": "62-4",
