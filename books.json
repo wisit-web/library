@@ -361,10 +361,11 @@
       "title": "วิจัยชุมชน 62   เหลื่่อมล้ำในการใช้ทรัพยากรชุมชน",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/62-5.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/62-5.pdf",
       "cover": "covers/62-5.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/1VRdC0Ch02NDpkXyje_qG9cWROSpS4mYY/view"
+      "source": "https://drive.google.com/file/d/1VRdC0Ch02NDpkXyje_qG9cWROSpS4mYY/view",
+      "size": 3865490
     }
   ]
 }
