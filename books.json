@@ -41,7 +41,9 @@
       "file": "https://library-files.wisit.workers.dev/books/sample-1.pdf",
       "cover": "",
       "description": "ลบรายการนี้แล้วใส่หนังสือของคุณแทน",
-      "size": 9355
+      "size": 9355,
+      "text": "text/sample-1.json",
+      "textChars": 11184
     },
     {
       "id": "sample-2",
