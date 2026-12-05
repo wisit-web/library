@@ -270,10 +270,11 @@
       "title": "วิจัยชุมชน 58   ทุ่งยางแดงโมเดล",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/58-6.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/58-6.pdf",
       "cover": "covers/58-6.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/1Y7p7914JAsQG2VNQsP1MDIYuroGM0z_f/view"
+      "source": "https://drive.google.com/file/d/1Y7p7914JAsQG2VNQsP1MDIYuroGM0z_f/view",
+      "size": 1237787
     },
     {
       "id": "59-5",
