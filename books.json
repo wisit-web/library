@@ -195,7 +195,9 @@
       "cover": "covers/59-2.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1ETA-jklAylLsH_X_n706ZPxXKNO7jwef/view",
-      "size": 8951171
+      "size": 8951171,
+      "text": "text/59-2.json",
+      "textChars": 164702
     },
     {
       "id": "59-3",
