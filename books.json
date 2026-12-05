@@ -8,28 +8,37 @@
     "phone": "02-141-9600",
     "email": "",
     "website": "https://kpi.ac.th/",
-    "filesBase": "https://library-files.wisit.workers.dev"
+    "filesBase": "https://library-files.wisit.workers.dev",
+    "theme": {
+      "color": "teak",
+      "size": "s",
+      "preview": 12
+    }
   },
   "shelves": [
     {
       "id": "general",
       "name": "หนังสือทั่วไป",
-      "description": "หนังสือและสิ่งพิมพ์เผยแพร่สำหรับบุคคลทั่วไป"
+      "description": "หนังสือและสิ่งพิมพ์เผยแพร่สำหรับบุคคลทั่วไป",
+      "color": "green"
     },
     {
       "id": "notes",
       "name": "เอกสารและบันทึก",
-      "description": "เอกสารประกอบการบรรยายและบันทึกการประชุม"
+      "description": "เอกสารประกอบการบรรยายและบันทึกการประชุม",
+      "color": "teal"
     },
     {
       "id": "shelf-mx1qubai",
       "name": "งานวิจัย",
-      "description": ""
+      "description": "",
+      "color": "forest"
     },
     {
       "id": "shelf-mx9rtcn5",
       "name": "วิจัยชุมชน",
-      "description": ""
+      "description": "",
+      "color": "graphite"
     }
   ],
   "books": [
