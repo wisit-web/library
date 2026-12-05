@@ -79,10 +79,11 @@
       "title": "การใช้สิทธิและมีส่วนร่วมของประชาชนในการเสนอร่างกฎหมาย",
       "author": "นิตยา โพธิ์นอก อริย์ธัช บุญถึง และ ดวงจันทร์ศิริรักษ์โสภณ",
       "shelf": "shelf-mx1qubai",
-      "file": "books/in-single.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/in-single.pdf",
       "cover": "covers/in-single.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/16zTvGgzyprFWGPngi9IOx875ku9TpiXW/view"
+      "source": "https://drive.google.com/file/d/16zTvGgzyprFWGPngi9IOx875ku9TpiXW/view",
+      "size": 2679339
     },
     {
       "id": "book-mx9ruogl",
