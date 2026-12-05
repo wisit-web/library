@@ -10,33 +10,84 @@
 <link rel="stylesheet" href="assets/kpi.css">
 <script src="assets/kpi.js"></script>
 <script src="assets/textsearch.js"></script>
+<script src="assets/theme.js"></script>
 <style>
-.search{width:min(340px,100%)}
-.intro{background:var(--kpi-mint)}
-.intro .kpi-container{padding-top:var(--space-xl);padding-bottom:var(--space-xl)}
-.intro h1{margin:0;font-size:2rem;line-height:1.3;font-weight:700;color:var(--ink)}
-.intro p{margin:var(--space-sm) 0 0;max-width:62ch;font-size:1.125rem;line-height:1.6;color:var(--ink-muted)}
-.intro .count{font-size:.875rem;margin-top:var(--space-md)}
+/* ===== ห้องสมุดแบบตู้หนังสือ =====
+   ตู้ทาสีเขียวประจำสถาบัน: กรอบ kpi-green-deep, แผ่นหลังตู้ kpi-mint, แผ่นชั้น kpi-green
+   เรียบ มุมเหลี่ยม ไม่มีเงา ความลึกมาจากสีที่ซ้อนกัน (ตาม KPI Design System) */
+:root{
+  /* สีตู้และขนาดหนังสือ ตั้งค่าได้ในหน้าแอดมิน (assets/theme.js) */
+  --frame:#003b17; --back:#e8f3ee; --board:#005f25; --lip:#00451b; --edge:#cfdcd6;
+  --bw:var(--bw-d,120px); /* ความกว้างปก */
+  --ch:var(--ch-d,166px); /* ความสูงปก (ใกล้สัดส่วน A4/A5) */
+  --top:24px;             /* ช่องเหนือหนังสือในชั้น */
+  --board-h:10px; --lip-h:4px;/* ความหนาแผ่นชั้นและขอบหน้า */
+  --lab:4.6rem;           /* ป้ายชื่อใต้ชั้น (rem เพื่อขยายตามปุ่ม A A A) */
+  --after:20px;
+  --row:calc(var(--top) + var(--ch) + var(--board-h) + var(--lip-h) + var(--lab) + var(--after));
+}
+/* โต๊ะบริการ: ชื่อห้องสมุดและช่องค้นหาแค็ตตาล็อก */
+.desk{background:var(--kpi-mint);border-top:1px solid #d3e6dc}
+.desk .kpi-container{padding-top:var(--space-xl);padding-bottom:var(--space-xl)}
+.desk h1{margin:0;font-size:2.5rem;line-height:1.2;font-weight:700;color:var(--kpi-green-deep)}
+.desk .lead{margin:var(--space-sm) 0 0;max-width:72ch;font-size:1.125rem;line-height:1.6;color:var(--ink-muted)}
+.catalog{position:relative;display:block;max-width:680px;margin-top:var(--space-lg)}
+.catalog svg{position:absolute;left:16px;top:50%;width:22px;height:22px;transform:translateY(-50%);color:var(--kpi-green);pointer-events:none}
+.catalog input{width:100%;height:3.5rem;padding:0 var(--space-lg) 0 52px;font:inherit;font-size:1.125rem;color:var(--ink);background:var(--surface);border:2px solid var(--kpi-green);border-radius:0}
+.catalog input::placeholder{color:#6b7a75}
+.catalog input:focus{outline:3px solid var(--kpi-teal);outline-offset:2px}
+.desk .count{margin:var(--space-md) 0 0;font-size:.9375rem;color:var(--ink-muted)}
+.crumb{margin:0 0 var(--space-xs);font-size:.875rem}
+.crumb a{font-weight:700}
 .filters{margin-top:var(--space-xl)}
-.shelf{margin-top:var(--space-xl)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-xl) var(--space-lg)}
-.book{display:flex;flex-direction:column;gap:var(--space-sm);text-decoration:none;color:var(--ink)}
-.cover{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--kpi-mint);border:1px solid var(--surface-muted);border-radius:var(--radius-sm)}
-.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cover .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:var(--space-md);color:var(--kpi-green);font-weight:700;font-size:.875rem;line-height:1.5;border-top:6px solid var(--kpi-green)}
-.book:hover .cover{border-color:var(--kpi-green)}
-.book .t{margin:0;font-size:1rem;line-height:1.5;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.book:hover .t{color:var(--kpi-teal);text-decoration:underline}
-.book .au{font-size:.875rem;line-height:1.5;color:var(--ink-muted)}
-.book .kpi-tag{align-self:flex-start}
-.more{text-align:center;margin-top:var(--space-md)}
 .msg{color:var(--ink-muted);text-align:center;padding:var(--space-xl) 0}
+
+/* ตู้ */
+.case{margin-top:var(--space-xl);background:var(--frame);padding:0 14px 18px}
+.case-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-sm) var(--space-md);padding:14px 4px}
+.plaque{margin:0;padding:6px 16px;background:var(--back);color:var(--frame);font-size:1.25rem;line-height:1.4;font-weight:700}
+.case-count{color:var(--on-green-muted);font-size:.9375rem}
+.case-acts{margin-left:auto;display:flex;gap:var(--space-lg);flex-wrap:wrap}
+.case-acts button{border:0;background:none;padding:var(--space-xs) 0;font:inherit;font-size:.9375rem;font-weight:700;color:var(--on-green);cursor:pointer}
+.case-acts button:hover{text-decoration:underline}
+.case-acts button:focus-visible{outline:2px solid var(--on-green);outline-offset:2px}
+.case-desc{margin:0 4px 12px;max-width:70ch;color:var(--on-green-muted);font-size:.9375rem;line-height:1.6}
+.case-body{background:var(--back);padding:0 10px}
+.case-body .msg{padding:var(--space-xl) var(--space-md)}
+/* ชั้น: วาดแผ่นชั้นทุกแถวด้วยแถบสีเรียบ (ไม่ใช่ไล่สี) */
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--bw) + 28px),1fr));grid-auto-rows:var(--row);
+  background:linear-gradient(to bottom,
+    transparent calc(var(--top) + var(--ch)),
+    var(--board) calc(var(--top) + var(--ch)) calc(var(--top) + var(--ch) + var(--board-h)),
+    var(--lip) calc(var(--top) + var(--ch) + var(--board-h)) calc(var(--top) + var(--ch) + var(--board-h) + var(--lip-h)),
+    transparent 0) 0 0/100% var(--row) repeat-y}
+/* หนังสือหนึ่งเล่ม: ปกยืนบนชั้น ป้ายชื่อแขวนที่ขอบชั้น */
+.vol{display:grid;grid-template-rows:var(--top) var(--ch) calc(var(--board-h) + var(--lip-h)) var(--lab);justify-items:center;text-decoration:none;color:var(--ink);min-width:0}
+.vol .cover{grid-row:2;width:var(--bw);height:var(--ch);align-self:end}
+.vol .label{grid-row:4;width:calc(100% - 8px);height:calc(var(--lab) - 6px);padding:6px 8px;background:var(--surface);border:1px solid var(--edge);border-top:0;overflow:hidden}
+.vol .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.8125rem;line-height:1.45;font-weight:700}
+.vol .au{display:block;margin-top:2px;font-size:.75rem;line-height:1.4;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vol:hover .t{color:var(--kpi-teal);text-decoration:underline}
+.vol .cover{transition:transform .15s ease}
+.vol:hover .cover{transform:translateY(-6px)}
+.vol:focus-visible{outline:none}
+.vol:focus-visible .cover{transform:translateY(-6px);outline:3px solid var(--kpi-teal);outline-offset:3px}
+.vol:focus-visible .label{outline:3px solid var(--kpi-teal);outline-offset:-3px}
+
+/* ปก: แถบสันด้านซ้ายบอกว่าเป็นหนังสือ ปกที่ยังไม่มีภาพเป็นปกผ้าสีเขียวพร้อมเส้นทอง */
+.cover{position:relative;overflow:hidden;background:var(--kpi-green)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover::before{content:"";position:absolute;z-index:2;inset:0 auto 0 0;width:7%;background:rgba(0,0,0,.22);border-right:1px solid rgba(255,255,255,.28)}
+.cover .ph{position:absolute;inset:0;padding:14px 10px 10px 14%;color:#fff;font-weight:700;font-size:.8125rem;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical}
+.cover .ph::after{content:"";position:absolute;left:14%;right:10%;bottom:16%;height:5px;border-top:1px solid rgba(214,190,120,.85);border-bottom:1px solid rgba(214,190,120,.85)}
+
 /* ผลค้นหาในเนื้อหา: จัดกลุ่มตามเล่ม */
+.ft{margin-top:var(--space-xl)}
 .ft-status{padding:0 0 var(--space-lg)}
 .ft-list{display:flex;flex-direction:column;gap:var(--space-lg);max-width:900px;margin:0 auto}
 .ft-book{display:grid;grid-template-columns:88px 1fr;gap:var(--space-lg);padding-bottom:var(--space-lg);border-bottom:1px solid var(--kpi-mint)}
-.ft-book .cover{aspect-ratio:3/4}
-.ft-book .cover .ph{font-size:.75rem;padding:var(--space-sm)}
+.ft-book .cover{width:88px;height:122px;display:block}
+.ft-book .cover .ph{font-size:.6875rem;padding:8px 6px 6px 14%}
 .ft-book h3{margin:0;font-size:1.125rem;line-height:1.5;font-weight:700}
 .ft-book h3 a{color:var(--ink);text-decoration:none}
 .ft-book h3 a:hover{color:var(--kpi-teal);text-decoration:underline}
@@ -46,15 +97,25 @@
 .ft-hits a:hover{background:var(--kpi-mint)}
 .ft-hits strong{color:var(--kpi-green);margin-right:var(--space-sm);white-space:nowrap}
 .ft-hits mark{background:#ffe58a;color:inherit}
-@media (max-width:700px){.ft-book{grid-template-columns:64px 1fr;gap:var(--space-md)}}
-.crumb{margin:0 0 var(--space-xs);font-size:.875rem}
-.crumb a{font-weight:700}
-.case-link{text-align:center;margin-top:var(--space-sm)}
-/* โหมดฝังในเว็บอื่น (?embed=1): ซ่อนส่วนหัว แนะนำ และส่วนท้าย */
-html.embed .kpi-utility,html.embed .kpi-header,html.embed .intro,html.embed .kpi-footer{display:none}
-html.embed .shelf:first-child{margin-top:var(--space-lg)}
+
+/* โหมดฝังในเว็บอื่น (?embed=1): ซ่อนส่วนหัว โต๊ะบริการ และส่วนท้าย */
+html.embed .kpi-utility,html.embed .kpi-header,html.embed .desk,html.embed .kpi-footer{display:none}
+html.embed .case:first-child{margin-top:var(--space-lg)}
 html.embed main{padding-bottom:var(--space-xl)}
-@media (max-width:700px){.kpi-tabs{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-lg)}}
+
+@media (max-width:700px){
+  :root{--bw:var(--bw-m,92px);--ch:var(--ch-m,127px);--top:16px;--board-h:8px;--lip-h:3px;--lab:4.3rem;--after:14px}
+  .kpi-tabs{grid-template-columns:repeat(2,1fr)}
+  .desk h1{font-size:1.875rem}
+  .case{padding:0 8px 12px}
+  .case-body{padding:0 4px}
+  .rows{grid-template-columns:repeat(auto-fill,minmax(calc(var(--bw) + 12px),1fr))}
+  .plaque{font-size:1.0625rem;padding:5px 12px}
+  .case-acts{margin-left:0;width:100%}
+  .ft-book{grid-template-columns:64px 1fr;gap:var(--space-md)}
+  .ft-book .cover{width:64px;height:89px}
+}
+@media (prefers-reduced-motion:reduce){.vol .cover{transition:none}}
 </style>
 </head>
 <body>
@@ -72,14 +133,15 @@ html.embed main{padding-bottom:var(--space-xl)}
     <img src="assets/kpi-emblem.webp" alt="ตราสถาบันพระปกเกล้า" width="37" height="72">
     <span><strong id="orgName">สถาบันพระปกเกล้า</strong><small id="orgEn">King Prajadhipok's Institute</small></span>
   </a>
-  <label class="search"><span class="kpi-visually-hidden">ค้นหาหนังสือ</span>
-    <input id="q" class="kpi-input" type="search" placeholder="ค้นหาชื่อหนังสือ ผู้แต่ง หรือคำในเนื้อหา"></label>
 </div></header>
 
-<section class="intro"><div class="kpi-container">
+<section class="desk"><div class="kpi-container">
   <p class="crumb" id="crumb" hidden></p>
   <h1 id="libName">ห้องสมุดออนไลน์</h1>
-  <p id="libDesc"></p>
+  <p class="lead" id="libDesc"></p>
+  <label class="catalog"><span class="kpi-visually-hidden">ค้นหาหนังสือ</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5" stroke-linecap="square"/></svg>
+    <input id="q" type="search" placeholder="ค้นหาชื่อหนังสือ ผู้แต่ง หรือคำในเนื้อหา" autocomplete="off"></label>
   <p class="count" id="libCount"></p>
 </div></section>
 
@@ -96,7 +158,7 @@ html.embed main{padding-bottom:var(--space-xl)}
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const $ = s => document.querySelector(s);
 const esc = window.kpiEsc;
-const PREVIEW = 10;              // จำนวนเล่มที่แสดงต่อตู้ในแท็บ "ทั้งหมด"
+let PREVIEW = 12;               // จำนวนเล่มต่อตู้ในแท็บ "ทั้งหมด" (ตั้งค่าได้ในหน้าแอดมิน)
 const params = new URLSearchParams(location.search);
 const EMBED = params.get('embed') === '1';
 const CASE = params.get('shelf');          // ถ้ามี = เปิดเฉพาะตู้นี้ (ลิงก์ของตู้)
@@ -124,6 +186,11 @@ async function init() {
   }
   data.shelves = data.shelves || []; data.books = data.books || [];
   const lib = data.library || {};
+  // หน้าตาที่ตั้งไว้ในหน้าแอดมิน
+  const theme = KpiTheme.get(lib);
+  KpiTheme.applyColor(document.documentElement, theme.color);
+  KpiTheme.applySize(document.documentElement, theme.size);
+  PREVIEW = theme.preview;
   const libName = lib.name || 'ห้องสมุดออนไลน์';
   if (lib.org) $('#orgName').textContent = lib.org;
   if (lib.orgEn) $('#orgEn').textContent = lib.orgEn;
@@ -281,7 +348,7 @@ function render() {
     const hits = pool.filter(b => [b.title, b.author, b.description].join(' ').toLowerCase().includes(q));
     if (hits.length) wrap.appendChild(section('ชื่อหนังสือที่ตรงกัน', hits, { tag: !lockedShelf }));
     const ft = document.createElement('section');
-    ft.className = 'shelf';
+    ft.className = 'ft';
     wrap.appendChild(ft);
     fullText($('#q').value.trim(), pool, ft, hits.length);
     return;
@@ -289,7 +356,7 @@ function render() {
   ftToken++;   // ยกเลิกการค้นในเนื้อหาที่ค้างอยู่
   if (lockedShelf) {
     // หน้าของตู้: หัวข้ออยู่ในส่วนแนะนำแล้ว ยกเว้นโหมดฝังที่ซ่อนส่วนแนะนำ
-    wrap.appendChild(section(lockedShelf.name, pool, { noTitle: !EMBED, empty: 'ยังไม่มีหนังสือในตู้นี้' }));
+    wrap.appendChild(section(EMBED ? lockedShelf.name : 'หนังสือในตู้นี้', pool, { shelfId: lockedShelf.id, empty: 'ยังไม่มีหนังสือในตู้นี้' }));
     return;
   }
   const shelves = current === 'all' ? data.shelves : data.shelves.filter(s => s.id === current);
@@ -307,47 +374,58 @@ function render() {
   if (current === 'all' && other.length) wrap.appendChild(section('อื่น ๆ', other, {}));
 }
 
-function section(title, books, { limit = 0, shelfId, tag = false, empty = '', noTitle = false, desc = '', caseLink = false }) {
+// ตู้หนังสือหนึ่งตู้: ป้ายชื่อบนกรอบ แผ่นหลัง และชั้นที่วางหนังสือ
+function section(title, books, { limit = 0, shelfId, tag = false, empty = '', desc = '', caseLink = false }) {
   const sec = document.createElement('section');
-  sec.className = 'shelf';
-  if (!noTitle) sec.innerHTML = `<div class="kpi-section-title-wrap"><h2 class="kpi-section-title">${esc(title)}</h2></div>`;
-  if (desc) sec.insertAdjacentHTML('beforeend', `<p class="msg" style="padding:0 0 var(--space-lg)">${esc(desc)}</p>`);
-  if (!books.length) { sec.insertAdjacentHTML('beforeend', `<p class="msg">${esc(empty)}</p>`); return sec; }
-  const grid = document.createElement('div');
-  grid.className = 'grid';
-  (limit ? books.slice(0, limit) : books).forEach(b => grid.appendChild(bookEl(b, tag)));
-  sec.appendChild(grid);
+  sec.className = 'case';
+  const shelf = shelfId && data.shelves.find(x => x.id === shelfId);
+  if (shelf && shelf.color) KpiTheme.applyColor(sec, KpiTheme.shelfColor(data.library, shelf));
+  const shown = limit ? books.slice(0, limit) : books;
+  sec.innerHTML = `<div class="case-top">
+      <h2 class="plaque">${esc(title)}</h2>
+      <span class="case-count">${books.length} เล่ม</span>
+      <span class="case-acts"></span>
+    </div>
+    ${desc ? `<p class="case-desc">${esc(desc)}</p>` : ''}
+    <div class="case-body"></div>`;
+  const acts = sec.querySelector('.case-acts'), body = sec.querySelector('.case-body');
   if (limit && books.length > limit) {
-    const more = document.createElement('div');
-    more.className = 'more';
-    more.innerHTML = `<button class="kpi-view-all">ดูหนังสือทั้งหมดในตู้นี้ (${books.length} เล่ม)</button>`;
-    more.firstChild.onclick = () => select(shelfId);
-    sec.appendChild(more);
+    const more = document.createElement('button');
+    more.textContent = `ดูทั้งตู้ (${books.length} เล่ม)`;
+    more.onclick = () => select(shelfId);
+    acts.appendChild(more);
   }
   if (caseLink) {
-    const row = document.createElement('div');
-    row.className = 'case-link';
-    row.innerHTML = '<button class="kpi-view-all">คัดลอกลิงก์ของตู้นี้</button>';
-    const btn = row.firstChild;
+    const btn = document.createElement('button');
+    btn.textContent = 'คัดลอกลิงก์ตู้นี้';
     btn.onclick = async () => {
       const url = caseUrl(shelfId);
       try { await navigator.clipboard.writeText(url); btn.textContent = 'คัดลอกลิงก์แล้ว'; }
       catch (e) { prompt('คัดลอกลิงก์นี้', url); }
-      setTimeout(() => btn.textContent = 'คัดลอกลิงก์ของตู้นี้', 1800);
+      setTimeout(() => btn.textContent = 'คัดลอกลิงก์ตู้นี้', 1800);
     };
-    sec.appendChild(row);
+    acts.appendChild(btn);
   }
+  if (!books.length) { body.innerHTML = `<p class="msg">${esc(empty)}</p>`; return sec; }
+  const rows = document.createElement('div');
+  rows.className = 'rows';
+  shown.forEach(b => rows.appendChild(bookEl(b, tag)));
+  body.appendChild(rows);
   return sec;
 }
 
-function bookEl(b, showTag) {
+// สีปกผ้าสำหรับเล่มที่ยังไม่มีภาพปก (โทนเขียวของสถาบัน เลือกตามชื่อเล่ม ให้ชั้นดูมีหลายเล่มจริง)
+const CLOTH = ['#005f25', '#00695c', '#1a543b', '#034138', '#2c6e49'];
+const cloth = s => CLOTH[[...String(s)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % CLOTH.length];
+
+function bookEl(b, showShelf) {
   const a = document.createElement('a');
-  a.className = 'book';
+  a.className = 'vol';
   a.href = 'reader.html?' + keepParams({ id: b.id });
   const shelf = data.shelves.find(s => s.id === b.shelf);
-  a.innerHTML = `<div class="cover"><span class="ph">${esc(b.title)}</span></div>
-    ${showTag && shelf ? `<span class="kpi-tag">${esc(shelf.name)}</span>` : ''}
-    <h3 class="t">${esc(b.title)}</h3>${b.author ? `<span class="au">${esc(b.author)}</span>` : ''}`;
+  const sub = showShelf && shelf ? 'ตู้ ' + shelf.name : b.author;
+  a.innerHTML = `<span class="cover" style="background:${cloth(b.title)}"><span class="ph" aria-hidden="true">${esc(b.title)}</span></span>
+    <span class="label"><span class="t">${esc(b.title)}</span>${sub ? `<span class="au">${esc(sub)}</span>` : ''}</span>`;
   const cover = a.querySelector('.cover');
   const src = b.cover || coverCache.get(b.file);
   if (src) addImg(cover, src);

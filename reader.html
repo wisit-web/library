@@ -10,27 +10,41 @@
 <link rel="stylesheet" href="assets/kpi.css">
 <script src="assets/kpi.js"></script>
 <script src="assets/textsearch.js"></script>
+<script src="assets/theme.js"></script>
 <style>
 html,body{height:100%}
 body{display:flex;flex-direction:column;height:100dvh}
-.top{border-bottom:1px solid var(--kpi-mint);background:var(--surface)}
-.top .kpi-container{display:flex;align-items:center;gap:var(--space-md);padding-top:var(--space-sm);padding-bottom:var(--space-sm);max-width:none}
-.top img{height:44px;width:auto}
-.top .titles{flex:1;min-width:0}
-.top h1{margin:0;font-size:1.125rem;line-height:1.5;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.top .au{font-size:.875rem;color:var(--ink-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:var(--space-lg);overflow:hidden;background:var(--kpi-mint)}
+/* หน้าอ่านเข้าชุดกับตู้: กรอบและแถบควบคุมเป็นสีตู้ ชื่อเล่มอยู่บนป้ายชื่อ หนังสือวางบนแผ่นชั้น
+   สีมาจากตู้ที่หนังสือเล่มนี้อยู่ (ตั้งค่าในหน้าแอดมิน) */
+:root{--frame:#003b17;--back:#e8f3ee;--board:#005f25;--lip:#00451b;--edge:#cfdcd6;--shelf:14px}
+.top{background:var(--frame)}
+.top .kpi-container{display:flex;align-items:center;gap:var(--space-md);padding-top:10px;padding-bottom:10px;max-width:none}
+.plate{display:flex;align-items:center;gap:10px;min-width:0;margin-right:auto;padding:6px 16px 6px 10px;background:var(--back)}
+.plate img{height:40px;width:auto;flex:none}
+.plate .titles{min-width:0}
+.top h1{margin:0;font-size:1.125rem;line-height:1.45;font-weight:700;color:var(--frame);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .au{font-size:.8125rem;color:var(--ink-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .kpi-view-all{color:#fff;flex:none}
+.top .kpi-view-all:hover{color:#fff}
+.top :focus-visible,.bottom :focus-visible{outline-color:#fff}
+.stage{position:relative;flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;padding:var(--space-lg) var(--space-lg) var(--shelf);overflow:hidden;background:var(--back);border:solid var(--frame);border-width:0 12px}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--shelf);box-sizing:border-box;background:var(--board);border-bottom:4px solid var(--lip);z-index:1}
+.stage .msg{align-self:center}
 #book{touch-action:none}
 .page{background:#fff;overflow:hidden}
 .page img{width:100%;height:100%;object-fit:contain;display:block}
 .page .wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-muted);font-size:.875rem}
-.bottom{border-top:1px solid var(--kpi-mint);background:var(--surface)}
+.bottom{background:var(--frame)}
+.bottom .kpi-btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.bottom .kpi-btn:hover{background:rgba(255,255,255,.12);color:#fff}
+.bottom .kpi-btn:disabled{opacity:.4}
+.bottom .kpi-btn:disabled:hover{background:transparent}
 .bottom .kpi-container{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--space-sm);padding-top:var(--space-sm);padding-bottom:var(--space-sm);max-width:none}
-#ind{min-width:120px;text-align:center;font-size:.875rem;font-weight:700}
+#ind{min-width:120px;text-align:center;font-size:.875rem;font-weight:700;color:#fff}
 .msg{color:var(--ink-muted);text-align:center;max-width:46ch}
 .main{flex:1;min-height:0;display:flex}
 /* แผงค้นหาในเล่ม */
-.search{width:340px;flex:none;display:flex;flex-direction:column;border-left:1px solid var(--kpi-mint);background:var(--surface)}
+.search{width:340px;flex:none;display:flex;flex-direction:column;border-left:1px solid var(--edge);background:var(--surface)}
 .search[hidden]{display:none}
 .search .head{display:flex;gap:var(--space-sm);align-items:center;padding:var(--space-md)}
 .search .head input{flex:1;min-width:0}
@@ -45,13 +59,13 @@ body{display:flex;flex-direction:column;height:100dvh}
 /* ไฮไลต์บนหน้ากระดาษ */
 .hl{position:absolute;inset:0;pointer-events:none}
 .hl i{position:absolute;background:rgba(255,213,0,.42);mix-blend-mode:multiply;border-radius:2px}
-#searchBtn[aria-pressed="true"]{background:var(--kpi-green-deep);border-color:var(--kpi-green-deep);color:var(--on-green)}
+.bottom .kpi-btn[aria-pressed="true"]{background:var(--back);border-color:var(--back);color:var(--frame)}
 @media (max-width:760px){
   .main{position:relative}
   .search{position:absolute;inset:0;width:auto;z-index:20;border-left:0}
 }
 /* ซูม: แสดงหน้าที่เปิดอยู่เป็นภาพความละเอียดสูง เลื่อนดูได้ */
-.zoomer{position:absolute;inset:0;z-index:10;overflow:auto;background:var(--kpi-mint);touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.zoomer{position:absolute;inset:0;z-index:10;overflow:auto;background:var(--back);touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .zoomer[hidden]{display:none}
 .zc{display:flex;background:#fff}
 .zp{position:relative;flex:1;height:100%}
@@ -62,15 +76,17 @@ body{display:flex;flex-direction:column;height:100dvh}
 .zbar span{background:var(--surface);border:1px solid var(--kpi-mint);font-size:.875rem;font-weight:700;padding:0 var(--space-sm);min-height:44px;display:inline-flex;align-items:center}
 .zhint{position:absolute;left:50%;bottom:var(--space-lg);transform:translateX(-50%);z-index:11;background:rgba(0,59,23,.88);color:#fff;font-size:.875rem;padding:var(--space-sm) var(--space-md);max-width:calc(100% - 32px);text-align:center;pointer-events:none;transition:opacity .4s}
 .zhint.out{opacity:0}
-#zoomBtn[aria-pressed="true"],#fs[aria-pressed="true"]{background:var(--kpi-green-deep);border-color:var(--kpi-green-deep);color:var(--on-green)}
 /* เต็มจอ: ซ่อนแถบหัว ขยายพื้นที่หนังสือ (iPhone ใช้แบบนี้แทนโหมดเต็มจอจริง) */
 html.immersive .top{display:none}
-html.immersive .stage{padding:var(--space-sm)}
+html.immersive .stage{padding:var(--space-sm) var(--space-sm) var(--shelf)}
 html.immersive #share,html.immersive #dl{display:none}
 .brk{display:none}
 @media (max-width:600px){
-  .hide-sm{display:none}.top img{height:36px}
-  .stage{padding:var(--space-sm)}
+  .hide-sm{display:none}
+  .stage{padding:var(--space-sm) var(--space-sm) var(--shelf);border-width:0 4px}
+  :root{--shelf:11px}
+  .plate{padding:5px 10px 5px 8px}
+  .plate img{height:32px}
   .bottom .kpi-container{gap:var(--space-xs);padding-left:var(--space-sm);padding-right:var(--space-sm)}
   .bottom .kpi-btn{padding:var(--space-sm) var(--space-md);min-height:44px}
   #ind{min-width:0;padding:0 var(--space-sm)}
@@ -82,8 +98,10 @@ html.immersive #share,html.immersive #dl{display:none}
 </head>
 <body>
 <div class="top"><div class="kpi-container">
-  <img src="assets/kpi-emblem.webp" alt="ตราสถาบันพระปกเกล้า" width="23" height="44">
-  <div class="titles"><h1 id="title">กำลังเปิดหนังสือ</h1><div class="au" id="author"></div></div>
+  <div class="plate">
+    <img src="assets/kpi-emblem.webp" alt="ตราสถาบันพระปกเกล้า" width="21" height="40">
+    <div class="titles"><h1 id="title">กำลังเปิดหนังสือ</h1><div class="au" id="author"></div></div>
+  </div>
   <a class="kpi-view-all" id="back" href="./">กลับห้องสมุด</a>
 </div></div>
 <div class="main">
@@ -130,6 +148,9 @@ async function init() {
   if (!book) return status('ไม่พบหนังสือรหัสนี้ กลับไปเลือกจากห้องสมุด');
 
   document.title = book.title + ' – ' + (data.library?.name || 'ห้องสมุดออนไลน์');
+  // ใช้สีของตู้ที่หนังสือเล่มนี้อยู่
+  const shelf = (data.shelves || []).find(s => s.id === book.shelf);
+  KpiTheme.applyColor(document.documentElement, KpiTheme.shelfColor(data.library, shelf));
   $('#title').textContent = book.title;
   $('#author').textContent = book.author || '';
   // ไฟล์บน R2: ขอให้ Worker ส่งแบบดาวน์โหลด (ลิงก์ข้ามโดเมนใช้คำสั่ง download ของเบราว์เซอร์ไม่ได้)
