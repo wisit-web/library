@@ -130,10 +130,11 @@
       "title": "วิจัยชุมชน 58   เหมืองข้อมูลเครือข่ายท่องเที่ยวชุมชน",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/58-4.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/58-4.pdf",
       "cover": "covers/58-4.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/1ERiUgg2s3nxuDCW0uElrmEKoo8OyKi6O/view"
+      "source": "https://drive.google.com/file/d/1ERiUgg2s3nxuDCW0uElrmEKoo8OyKi6O/view",
+      "size": 8799402
     },
     {
       "id": "58-5",
