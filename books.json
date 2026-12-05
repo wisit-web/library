@@ -53,7 +53,9 @@
       "file": "https://library-files.wisit.workers.dev/books/sample-2.pdf",
       "cover": "",
       "description": "",
-      "size": 6532
+      "size": 6532,
+      "text": "text/sample-2.json",
+      "textChars": 7121
     },
     {
       "id": "1",
