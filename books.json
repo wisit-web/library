@@ -243,10 +243,11 @@
       "title": "วิจัยชุมชน 62   ความมั่นคงชุมชนชายแดนศรีสะเกษ",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/62.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/62.pdf",
       "cover": "covers/62.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/1v0xB9RckLwo3dVx-CiFfxz8DfNmtCCD_/view"
+      "source": "https://drive.google.com/file/d/1v0xB9RckLwo3dVx-CiFfxz8DfNmtCCD_/view",
+      "size": 6138002
     },
     {
       "id": "62-2",
