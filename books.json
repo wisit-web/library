@@ -67,10 +67,11 @@
       "title": "แผ่นพับแนะนำการใช้แอปพลิเคชัน KPI ebooks update QR code 69",
       "author": "สถาบันพระปกเกล้า",
       "shelf": "notes",
-      "file": "books/kpi-ebooks-update-qr-code-69.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/kpi-ebooks-update-qr-code-69.pdf",
       "cover": "covers/kpi-ebooks-update-qr-code-69.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/1Psbwef9AlYdAlB7tLf1F8yDWkBiFbbsR/view"
+      "source": "https://drive.google.com/file/d/1Psbwef9AlYdAlB7tLf1F8yDWkBiFbbsR/view",
+      "size": 2016869
     },
     {
       "id": "in-single",
