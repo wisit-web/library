@@ -257,10 +257,11 @@
       "title": "วิจัยชุมชน 63   ความเหลื่อมล้ำในการเข้าถึงผ้าอนามัย",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/63.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/63.pdf",
       "cover": "covers/63.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/1GKYgjSp4OKp7-ccZfZvokZB6t18yImlH/view"
+      "source": "https://drive.google.com/file/d/1GKYgjSp4OKp7-ccZfZvokZB6t18yImlH/view",
+      "size": 4111780
     },
     {
       "id": "58-6",
