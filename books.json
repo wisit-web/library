@@ -273,10 +273,11 @@
       "title": "วิจัยชุมชน 59   การจัดสภาพแวดล้อมในมหิดล",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/59-5.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/59-5.pdf",
       "cover": "covers/59-5.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/1jjB8wtE8M1i3OCiVCFTE9MkXy4lar2Co/view"
+      "source": "https://drive.google.com/file/d/1jjB8wtE8M1i3OCiVCFTE9MkXy4lar2Co/view",
+      "size": 18818870
     },
     {
       "id": "60-5",
