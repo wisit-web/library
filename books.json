@@ -449,6 +449,19 @@
       "size": 3865490,
       "text": "text/62-5.json",
       "textChars": 150064
+    },
+    {
+      "id": "book-mxadylfw",
+      "title": "ธรรมาภิบาลที่วัดได้",
+      "author": "สถาบันสิ่งแวดล้อมไทย สถาบันพระปกเกล้า สำนักงานคณะกรรมการประสานงานองค์กรพัฒนาเอกชน",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/book-mxadylfw.pdf",
+      "size": 4241547,
+      "cover": "covers/book-mxadylfw.jpg",
+      "description": "2545",
+      "text": "text/book-mxadylfw.json",
+      "textChars": 496731,
+      "pages": 227
     }
   ]
 }
