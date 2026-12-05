@@ -91,7 +91,9 @@
       "cover": "covers/in-single.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/16zTvGgzyprFWGPngi9IOx875ku9TpiXW/view",
-      "size": 2679339
+      "size": 2679339,
+      "text": "text/in-single.json",
+      "textChars": 370133
     },
     {
       "id": "book-mx9ruogl",
