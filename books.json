@@ -48,9 +48,10 @@
       "title": "บันทึกภาคสนาม",
       "author": "ผู้แต่งตัวอย่าง",
       "shelf": "notes",
-      "file": "books/sample-2.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/sample-2.pdf",
       "cover": "",
-      "description": ""
+      "description": "",
+      "size": 6532
     },
     {
       "id": "1",
