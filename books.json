@@ -80,7 +80,11 @@
       "source": "https://drive.google.com/file/d/1Psbwef9AlYdAlB7tLf1F8yDWkBiFbbsR/view",
       "size": 2016869,
       "text": "text/kpi-ebooks-update-qr-code-69.json",
-      "textChars": 0
+      "textChars": 1336,
+      "pages": 2,
+      "ocr": "ocr/kpi-ebooks-update-qr-code-69.json",
+      "ocrEngine": "tesseract",
+      "ocrAt": "2026-12-05"
     },
     {
       "id": "in-single",
