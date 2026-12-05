@@ -118,10 +118,11 @@
       "title": "วิจัยชุมชน 58   เกตเวย์ซิตี้",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/58-3.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/58-3.pdf",
       "cover": "covers/58-3.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/126EJMyb3Zh0kZcIgqlFMr1mit6OrUAut/view"
+      "source": "https://drive.google.com/file/d/126EJMyb3Zh0kZcIgqlFMr1mit6OrUAut/view",
+      "size": 11238272
     },
     {
       "id": "58-4",
