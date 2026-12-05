@@ -117,7 +117,9 @@
       "cover": "covers/58.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1Ko1deU6EAdvvPac1r6B2S7o5LO_32QGM/view",
-      "size": 3817145
+      "size": 3817145,
+      "text": "text/58.json",
+      "textChars": 258380
     },
     {
       "id": "58-2",
