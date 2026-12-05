@@ -58,7 +58,16 @@ td a{font-weight:700;white-space:nowrap}
 .savebar .note{flex:1;color:var(--ink-muted);font-size:.875rem}
 .mt{margin-top:var(--space-lg)}
 #driveLinks{min-height:96px;font-size:.875rem}
-#driveRows td{font-size:.875rem}
+#driveRows td,#linkRows td{font-size:.875rem}
+#linkRows .st{min-width:170px}
+#linkRows .st.ok{color:var(--kpi-green);font-weight:700}
+#linkRows .st.err{color:var(--danger)}
+#linkRows tr.off td{opacity:.5}
+#linkRows td input[type=text]{min-width:140px}
+#linkPanel th:first-child,#linkRows td:first-child{width:1%;white-space:nowrap;padding-right:var(--space-md)}
+#linkRows td:nth-child(2) input{min-width:260px}
+#linkStatus{white-space:pre-line}
+#linkList{min-height:96px;font-size:.875rem}
 #driveRows .st{min-width:180px}
 #driveRows .st.ok{color:var(--kpi-green);font-weight:700}
 #driveRows .st.err{color:var(--danger)}
@@ -275,6 +284,31 @@ td a{font-weight:700;white-space:nowrap}
         </div>
         <div class="mt"><button class="kpi-btn is-primary" id="driveImport">นำเข้าเล่มที่เลือก</button></div>
         <p class="hint">ระหว่างนำเข้าอย่าปิดหน้านี้ ระบบบันทึกทีละเล่ม ถ้าหยุดกลางทาง เล่มที่เสร็จแล้วจะอยู่บนเว็บแล้ว และกดนำเข้าใหม่เพื่อทำเล่มที่เหลือต่อได้</p>
+      </div>
+    </div>
+
+    <!-- นำเข้าจากลิงก์ -->
+    <div class="panel mt" id="linkPanel">
+      <h2>นำเข้าจากลิงก์</h2>
+      <p class="hint" style="margin-top:0">วางลิงก์บรรทัดละหนึ่งลิงก์ ใช้ได้กับลิงก์ไฟล์ PDF หน้าเว็บที่มีไฟล์ PDF และลิงก์ห้องสมุดระบบ ELIB เช่น kpi-lib.com ซึ่งดึงชื่อเรื่อง ผู้แต่ง และปกให้อัตโนมัติ (ลิงก์หน้ารายการที่มีหลายเล่มจะได้ทุกเล่ม)</p>
+      <p class="status err" id="linkNeedR2" hidden>การนำเข้าจากลิงก์ต้องใช้ Worker ของ R2 เป็นตัวกลาง เพราะเว็บส่วนใหญ่ไม่อนุญาตให้เบราว์เซอร์ดาวน์โหลดไฟล์ข้ามเว็บ ตั้งค่าในกล่อง “ที่เก็บไฟล์ PDF” ก่อน</p>
+      <label for="linkList" class="kpi-visually-hidden">ลิงก์ที่ต้องการนำเข้า</label>
+      <textarea id="linkList" placeholder="https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=17393&bid=3894"></textarea>
+      <div class="mt"><button class="kpi-btn" id="linkCheck">ตรวจลิงก์</button></div>
+      <div class="status" id="linkStatus" aria-live="polite"></div>
+      <div id="linkQueue" hidden>
+        <div class="row2">
+          <div><label for="lShelf">ใส่ในตู้</label><select id="lShelf"></select></div>
+          <div><label class="check" style="margin-top:2.1em"><input id="lCover" type="checkbox" checked> ใช้ปกจากห้องสมุดต้นทาง (ถ้าไม่มี จะสร้างจากหน้าแรกของ PDF)</label></div>
+        </div>
+        <div class="table-wrap mt">
+          <table>
+            <thead><tr><th><input type="checkbox" id="lAll" checked aria-label="เลือกทั้งหมด"></th><th>ชื่อหนังสือ</th><th>ผู้แต่ง</th><th>ที่มา</th><th>ขนาด</th><th>สถานะ</th></tr></thead>
+            <tbody id="linkRows"></tbody>
+          </table>
+        </div>
+        <div class="mt"><button class="kpi-btn is-primary" id="linkImport">นำเข้าเล่มที่เลือก</button></div>
+        <p class="hint">นำเข้าเฉพาะเอกสารที่หน่วยงานมีสิทธิ์เผยแพร่ ระหว่างนำเข้าอย่าปิดหน้านี้ ระบบบันทึกทีละเล่ม</p>
       </div>
     </div>
 
@@ -517,7 +551,8 @@ function shelfOptions(selected) {
 }
 function renderAll() {
   LIB_FIELDS.forEach(([sel, key]) => $(sel).value = data.library[key] || '');
-  ['#bShelf', '#dShelf'].forEach(sel => { const cur = $(sel).value; $(sel).innerHTML = shelfOptions(cur); });
+  ['#bShelf', '#dShelf', '#lShelf'].forEach(sel => { const cur = $(sel).value; $(sel).innerHTML = shelfOptions(cur); });
+  $('#linkNeedR2').hidden = !!cfg.r2;
   showDriveKey();
   renderTextIndex();
   renderStorage();
@@ -565,7 +600,7 @@ function renderShelves() {
       </div>
       <code>${esc(caseLink(s.id))}</code>`;
     const [inp, , up, down, del] = card.querySelector('.shelf-item').children;
-    inp.oninput = () => { s.name = inp.value; setDirty(); ['#bShelf', '#dShelf'].forEach(sel => $(sel).innerHTML = shelfOptions($(sel).value)); renderBooks(); };
+    inp.oninput = () => { s.name = inp.value; setDirty(); ['#bShelf', '#dShelf', '#lShelf'].forEach(sel => $(sel).innerHTML = shelfOptions($(sel).value)); renderBooks(); };
     card.querySelector('.desc').oninput = e => { s.description = e.target.value; setDirty(); };
     card.querySelector('.shelf-color select').onchange = e => { if (e.target.value) s.color = e.target.value; else delete s.color; setDirty(); };
     up.onclick = () => { [data.shelves[i - 1], data.shelves[i]] = [data.shelves[i], data.shelves[i - 1]]; setDirty(); renderAll(); };
@@ -633,14 +668,16 @@ drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); pick(e.dataTransfer.files[0]); };
 
 function status(sel, text, kind) { const el = $(sel); el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = text; }
-function setBusy(v) { busy = v; ['#upload', '#driveCheck', '#driveImport', '#tiBuild', '#r2Connect', '#r2MoveBtn', '#ocrStart'].forEach(s => $(s).disabled = v); $('#save').disabled = v || !dirty; }
+function setBusy(v) { busy = v; ['#upload', '#driveCheck', '#driveImport', '#tiBuild', '#r2Connect', '#r2MoveBtn', '#ocrStart', '#linkCheck', '#linkImport'].forEach(s => $(s).disabled = v); $('#save').disabled = v || !dirty; }
 
 /* ---------- เพิ่มหนังสือหนึ่งเล่ม (ใช้ทั้งไฟล์จากเครื่องและจาก Google Drive) ---------- */
-async function addBook({ blob, fileName, title, author = '', shelf, description = '', source = '', makeCover = true }, onStep = () => {}) {
-  const id = uniqueId(slug(String(fileName).replace(/\.pdf$/i, '')) || 'book-' + Date.now().toString(36), data.books);
+async function addBook({ blob, fileName, title, author = '', shelf, description = '', source = '', makeCover = true, id: fixedId, preKey, coverBlob, sourcePage }, onStep = () => {}) {
+  const id = fixedId || uniqueId(slug(String(fileName).replace(/\.pdf$/i, '')) || 'book-' + Date.now().toString(36), data.books);
   const changes = [];
   let file = `books/${id}.pdf`;
-  if (cfg.r2) {
+  if (cfg.r2 && preKey) {
+    file = r2Url(preKey);   // Worker เก็บไฟล์ลง R2 ไว้แล้ว (นำเข้าจากลิงก์)
+  } else if (cfg.r2) {
     // เก็บ PDF ที่ R2 ส่วนรูปปก ดัชนีข้อความ และรายการหนังสือยังอยู่บน GitHub (ไฟล์เล็ก)
     await r2Put(`books/${id}.pdf`, blob, (a, b) => onStep(`กำลังอัปโหลด PDF ไป R2 ${MB(a)} / ${MB(b)}`));
     file = r2Url(`books/${id}.pdf`);
@@ -649,7 +686,11 @@ async function addBook({ blob, fileName, title, author = '', shelf, description 
     changes.push({ path: file, content: await blobToB64(blob), label: `กำลังอัปโหลด PDF (${MB(blob.size)}) อาจใช้เวลาสักครู่…` });
   }
   let cover = '';
-  if (makeCover && window.pdfjsLib) {
+  if (coverBlob) {   // ปกจริงจากห้องสมุดต้นทาง
+    const ext = /png/i.test(coverBlob.type) ? 'png' : /webp/i.test(coverBlob.type) ? 'webp' : 'jpg';
+    changes.push({ path: `covers/${id}.${ext}`, content: await blobToB64(coverBlob), label: 'กำลังอัปโหลดรูปปก…' });
+    cover = `covers/${id}.${ext}`;
+  } else if (makeCover && window.pdfjsLib) {
     try {
       onStep('กำลังสร้างรูปปก…');
       changes.push({ path: `covers/${id}.jpg`, content: await coverFromPdf(blob), label: 'กำลังอัปโหลดรูปปก…' });
@@ -668,6 +709,7 @@ async function addBook({ blob, fileName, title, author = '', shelf, description 
   if (cfg.r2) next.library.filesBase = cfg.r2.base;
   if (text) { book.text = `text/${id}.json`; book.textChars = text.chars; book.pages = text.pages; }
   if (source) book.source = source;
+  if (sourcePage) book.sourcePage = sourcePage;
   next.books.push(book);
   changes.push({ path: 'books.json', content: jsonB64(next) });
   await commitFiles(changes, `เพิ่มหนังสือ: ${title}`, onStep);
@@ -921,6 +963,263 @@ $('#driveImport').onclick = async () => {
     fail ? 'err' : 'ok');
 };
 
+/* ---------- นำเข้าจากลิงก์ ----------
+   ใช้ Worker ของ R2 ดาวน์โหลดแทนเบราว์เซอร์ (/__probe /__fetch /__import ต้องใช้รหัสอัปโหลด)
+   ห้องสมุดระบบ ELIB (เช่น kpi-lib.com): อ่านข้อมูลบรรณานุกรมจากหน้ารายการ (m_res และ MARC) */
+let linkItems = [];
+async function workerError(r) {
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  const e = j.error, st = j.status;
+  return new Error(
+      e === 'bad-token' ? 'รหัสอัปโหลด R2 ไม่ถูกต้อง'
+    : e === 'not-found' || e === 'method-not-allowed' || r.status === 404 ? 'Worker ยังเป็นรุ่นเก่า ให้วางโค้ดจาก worker.js รุ่นใหม่ใน Cloudflare แล้วกด Deploy'
+    : e === 'upstream' ? `เว็บต้นทางตอบกลับรหัส ${st}` + (st === 401 || st === 403 ? ' (อาจต้องเข้าสู่ระบบ หรือเว็บไม่อนุญาตให้ดาวน์โหลด)' : st === 404 ? ' (ไม่พบไฟล์ ลิงก์อาจเปลี่ยนแล้ว)' : '')
+    : e === 'upstream-unreachable' ? 'ติดต่อเว็บต้นทางไม่ได้'
+    : e === 'too-large' ? `ไฟล์ใหญ่เกิน 100 MB (${MB(j.size || 0)})`
+    : e === 'bad-url' ? 'ลิงก์ไม่ถูกต้อง (ต้องขึ้นต้นด้วย http:// หรือ https://)'
+    : 'Worker ตอบกลับว่า ' + (e || r.status));
+}
+async function wk(op, params) {
+  const u = new URL(cfg.r2.base + '/__' + op);
+  Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
+  let r;
+  try { r = await fetch(u, { headers: { 'Authorization': 'Bearer ' + cfg.r2.token } }); }
+  catch (e) { throw new Error('ติดต่อ Worker ไม่ได้ ตรวจการเชื่อมต่ออินเทอร์เน็ต'); }
+  if (!r.ok) throw await workerError(r);
+  return r;
+}
+// หน้าเว็บ: ถอดรหัสภาษาตาม charset ของหน้า (ห้องสมุดไทยหลายแห่งยังใช้ windows-874)
+async function fetchPage(url) {
+  const r = await wk('fetch', { url });
+  const buf = await r.arrayBuffer(), type = r.headers.get('X-Upstream-Type') || '';
+  let cs = (type.match(/charset=["']?([\w-]+)/i) || [])[1];
+  if (!cs) cs = (new TextDecoder('latin1').decode(buf.slice(0, 8192)).match(/<meta[^>]+charset=["']?([\w-]+)/i) || [])[1];
+  cs = (cs || 'utf-8').toLowerCase();
+  if (cs === 'tis-620' || cs === 'iso-8859-11' || cs === 'x-windows-874') cs = 'windows-874';
+  let text; try { text = new TextDecoder(cs).decode(buf); } catch (e) { text = new TextDecoder().decode(buf); }
+  return { text, url: r.headers.get('X-Final-Url') || url, type };
+}
+
+// MARC ในหน้า ELIB: {tag:"245", ind:"10", raw:"\\aชื่อเรื่อง : \\bชื่อเรื่องรอง / \\cผู้รับผิดชอบ"}
+function marcFields(html) {
+  const out = {};
+  for (const m of html.matchAll(/\{\s*tag:\s*"(\d{3})"\s*,\s*ind:\s*"[^"]*"\s*,\s*raw:\s*"((?:[^"\\]|\\.)*)"/g)) {
+    let raw; try { raw = JSON.parse('"' + m[2] + '"'); } catch (e) { raw = m[2].replace(/\\\\/g, '\\'); }
+    const sub = {};
+    raw.split(/\\(?=[a-z0-9])/).forEach(part => { const v = part.slice(1).trim(); if (part && v) (sub[part[0]] = sub[part[0]] || []).push(v); });
+    (out[m[1]] = out[m[1]] || []).push(sub);
+  }
+  return out;
+}
+const marcClean = v => String(v || '').replace(/\s+/g, ' ').replace(/[\s\/:;,.=]+$/, '').trim();
+function parseElib(html) {
+  if (!/\bm_res\s*=\s*\{/.test(html)) return null;
+  const res = html.slice(html.search(/\bm_res\s*=\s*\{/));
+  const bid = (res.match(/\bbid\s*:\s*"?(\d+)/) || [])[1];
+  const cvr = (res.match(/\bcvrUrl\s*:\s*"([^"]*)"/) || [])[1] || '';
+  const mmBlock = (res.match(/\bmm\s*:\s*\[([\s\S]*?)\]/) || [])[1] || '';
+  const files = [...mmBlock.matchAll(/\{([^}]*)\}/g)].map(m => ({
+    mmid: (m[1].match(/mmid\s*:\s*"?(\d+)/) || [])[1],
+    grp: (m[1].match(/mmgrp\s*:\s*"([^"]*)"/) || [])[1] || '',
+    fn: (m[1].match(/mmfn\s*:\s*"([^"]*)"/) || [])[1] || ''
+  })).filter(f => f.mmid);
+  const f = marcFields(html), first = (tag, code) => f[tag] && f[tag][0][code] ? f[tag][0][code][0] : '';
+  let title = marcClean(first('245', 'a'));
+  if (first('245', 'b')) title += ' : ' + marcClean(first('245', 'b'));
+  if (first('245', 'n')) title += ' ' + marcClean(first('245', 'n'));
+  const author = marcClean(first('100', 'a') || first('110', 'a') || first('111', 'a') || first('245', 'c').replace(/^(จัดทำโดย|โดย|เขียนโดย|เรียบเรียงโดย|by)\s*/i, ''));
+  const pub = marcClean(first('260', 'b') || first('264', 'b'));
+  const year = ((first('260', 'c') || first('264', 'c')).match(/\d{4}/) || [])[0] || '';
+  const series = marcClean(first('490', 'a') || first('830', 'a'));
+  const description = [[pub, year].filter(Boolean).join(' '), series].filter(Boolean).join(' | ');
+  return { bid, cover: /DefaultCover/i.test(cvr) ? '' : cvr, files, title, author, description };
+}
+function volumeLabel(fn, i, total) {
+  if (total <= 1) return '';
+  const m = fn.match(/(?:ล\.|เล่ม\s*|vol\.?\s*)(\d+)/i);
+  return m ? ` เล่ม ${m[1]}` : ` (ไฟล์ ${i + 1})`;
+}
+function nameFromUrl(u) {
+  try {
+    const last = decodeURIComponent(new URL(u).pathname.split('/').pop() || '');
+    return last.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ').trim();
+  } catch (e) { return ''; }
+}
+const hostSlug = u => { try { return slug(new URL(u).hostname.replace(/^www\./, '').split('.')[0]); } catch (e) { return 'link'; } };
+
+// ตรวจลิงก์หนึ่งลิงก์ คืนรายการเล่มที่นำเข้าได้
+async function inspectLink(raw) {
+  let u;
+  try { u = new URL(raw); } catch (e) { throw new Error('ไม่ใช่ลิงก์'); }
+  if (!/^https?:$/.test(u.protocol)) throw new Error('ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://');
+  if (/(^|\.)drive\.google\.com$|(^|\.)docs\.google\.com$/.test(u.hostname)) throw new Error('ลิงก์ Google Drive ให้ใช้กล่อง “นำเข้าจาก Google Drive”');
+  const q = u.searchParams;
+  // ห้องสมุด ELIB: .../opac?op=mmvw&mmid=..&bid=.. หรือ .../opac?op=dsp&bid=..
+  if (/\/opac$/i.test(u.pathname) && q.get('bid')) {
+    const db = q.get('db') || 'Main', bid = q.get('bid'), skin = q.get('skin') || 'S';
+    const record = new URL(`opac?op=dsp&db=${encodeURIComponent(db)}&bid=${encodeURIComponent(bid)}&skin=${encodeURIComponent(skin)}`, u).href;
+    let info = null;
+    try { info = parseElib((await fetchPage(record)).text); } catch (e) { if (/Worker|รหัสอัปโหลด/.test(e.message)) throw e; }
+    if (info && info.title) {
+      const all = info.files.filter(f => /^ft$/i.test(f.grp) || /\.pdf$/i.test(f.fn));
+      let pick = all;
+      if (q.get('mmid')) {
+        pick = all.filter(f => f.mmid === q.get('mmid'));
+        if (!pick.length) pick = [{ mmid: q.get('mmid'), fn: '' }];
+      }
+      if (!pick.length) throw new Error('รายการนี้ไม่มีไฟล์ฉบับเต็ม (Fulltext)');
+      return pick.map(f => ({
+        url: new URL(`opac?op=mmvw&db=${encodeURIComponent(db)}&skin=${encodeURIComponent(skin)}&mmid=${f.mmid}&bid=${encodeURIComponent(bid)}`, u).href,
+        title: info.title + volumeLabel(f.fn, all.indexOf(f), all.length),
+        author: info.author, description: info.description,
+        cover: info.cover ? new URL(info.cover, u).href : '', sourcePage: record,
+        idHint: `${hostSlug(u.href)}-${f.mmid}`, origin: 'ห้องสมุด ' + u.hostname.replace(/^www\./, '')
+      }));
+    }
+  }
+  const p = await (await wk('probe', { url: u.href })).json();
+  if (p.pdf) return [{ url: p.finalUrl || u.href, title: nameFromUrl(p.finalUrl || u.href) || 'หนังสือจากลิงก์', author: '', size: p.size, origin: u.hostname.replace(/^www\./, '') }];
+  if (/html|xml|text/i.test(p.type)) {
+    const page = await fetchPage(u.href);
+    const doc = new DOMParser().parseFromString(page.text, 'text/html');
+    const pageTitle = (doc.querySelector('meta[property="og:title"]')?.content || doc.title || '').trim();
+    const seen = new Set(), found = [];
+    doc.querySelectorAll('a[href], iframe[src], embed[src], object[data]').forEach(el => {
+      const h = el.getAttribute('href') || el.getAttribute('src') || el.getAttribute('data') || '';
+      if (!/\.pdf($|[?#])/i.test(h)) return;
+      let abs; try { abs = new URL(h, page.url).href; } catch (e) { return; }
+      if (seen.has(abs)) return;
+      seen.add(abs);
+      const label = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      found.push({ abs, label: /^(ดาวน์โหลด|download|pdf|คลิก|click|อ่าน)/i.test(label) || label.length < 4 ? '' : label });
+    });
+    if (!found.length) throw new Error('ไม่พบไฟล์ PDF ในหน้านี้ ลองเปิดหน้าเว็บแล้วคัดลอกลิงก์ของไฟล์ PDF โดยตรง');
+    return found.slice(0, 30).map(f => ({
+      url: f.abs, title: (found.length === 1 ? pageTitle : f.label) || nameFromUrl(f.abs) || pageTitle || 'หนังสือจากลิงก์',
+      author: '', sourcePage: page.url, origin: u.hostname.replace(/^www\./, '')
+    }));
+  }
+  throw new Error('ลิงก์นี้ไม่ใช่ไฟล์ PDF หรือหน้าเว็บ');
+}
+
+$('#linkCheck').onclick = async () => {
+  if (!cfg.r2) return status('#linkStatus', 'ตั้งค่า R2 ในกล่อง “ที่เก็บไฟล์ PDF” ก่อน', 'err');
+  const links = [...new Set($('#linkList').value.split(/\s+/).map(x => x.trim()).filter(Boolean))];
+  if (!links.length) return status('#linkStatus', 'วางลิงก์อย่างน้อยหนึ่งลิงก์', 'err');
+  setBusy(true);
+  const items = [], problems = [];
+  for (const [i, l] of links.entries()) {
+    status('#linkStatus', `กำลังตรวจลิงก์ ${i + 1} / ${links.length}…`);
+    try { items.push(...await inspectLink(l)); }
+    catch (e) { problems.push(`${l.length > 70 ? l.slice(0, 70) + '…' : l}: ${e.message}`); if (/Worker|รหัสอัปโหลด/.test(e.message)) break; }
+  }
+  // ขนาดและการเข้าถึงของไฟล์จากห้องสมุด
+  for (const it of items) {
+    if (it.size) continue;
+    try { const p = await (await wk('probe', { url: it.url })).json(); it.size = p.size; if (!p.pdf) it.warn = 'ต้นทางไม่ได้ส่งไฟล์ PDF (อาจต้องเข้าสู่ระบบ)'; }
+    catch (e) { it.warn = e.message; }
+  }
+  const uniq = new Map(); items.forEach(it => { if (!uniq.has(it.url)) uniq.set(it.url, it); });   // ลิงก์ซ้ำ: เก็บรายการแรก (มักมีชื่อจากหน้าเว็บ)
+  linkItems = [...uniq.values()].map(it => {
+    const done = data.books.some(b => b.source === it.url), big = it.size > 100 * 1048576;
+    return { ...it, include: !done && !big && !it.warn, state: big || it.warn ? 'error' : 'ready',
+      note: big ? `ใหญ่ ${MB(it.size)} เกินขีดจำกัด 100 MB` : it.warn || (done ? 'เคยนำเข้าแล้ว (ติ๊กเพื่อนำเข้าซ้ำ)' : '') };
+  });
+  setBusy(false);
+  renderLinks();
+  $('#linkQueue').hidden = !linkItems.length;
+  status('#linkStatus', (linkItems.length ? `พบ ${linkItems.length} เล่ม ตรวจชื่อหนังสือและผู้แต่ง เลือกตู้ แล้วกดนำเข้า` : 'ไม่พบหนังสือที่นำเข้าได้') +
+    (problems.length ? `\nลิงก์ที่ใช้ไม่ได้:\n• ${problems.join('\n• ')}` : ''), problems.length && !linkItems.length ? 'err' : problems.length ? '' : 'ok');
+};
+
+function renderLinks() {
+  const tb = $('#linkRows');
+  tb.innerHTML = '';
+  linkItems.forEach(it => {
+    const tr = document.createElement('tr');
+    tr.className = it.include ? '' : 'off';
+    tr.innerHTML = `<td><input type="checkbox" ${it.include ? 'checked' : ''} aria-label="เลือก"></td>
+      <td><input type="text" value="${esc(it.title)}" aria-label="ชื่อหนังสือ"></td>
+      <td><input type="text" value="${esc(it.author || '')}" aria-label="ผู้แต่ง"></td>
+      <td><a href="${esc(it.sourcePage || it.url)}" target="_blank" rel="noopener">${esc(it.origin || 'ลิงก์')}</a>${it.cover ? '<br><span class="hint">มีปก</span>' : ''}</td>
+      <td>${it.size ? MB(it.size) : '–'}</td>
+      <td class="st ${it.state === 'done' ? 'ok' : it.state === 'error' ? 'err' : ''}">${esc(it.note || '')}</td>`;
+    const [chk, title, author] = tr.querySelectorAll('input');
+    chk.onchange = () => { it.include = chk.checked; tr.className = it.include ? '' : 'off'; syncLinkBtn(); };
+    title.oninput = () => { it.title = title.value; };
+    author.oninput = () => { it.author = author.value; };
+    it.row = tr;
+    tb.appendChild(tr);
+  });
+  syncLinkBtn();
+}
+function syncLinkBtn() {
+  const open = linkItems.filter(it => it.state !== 'done');
+  $('#lAll').checked = open.length > 0 && open.every(it => it.include);
+  const n = linkItems.filter(it => it.include && it.state !== 'done').length;
+  $('#linkImport').textContent = n ? `นำเข้า ${n} เล่มที่เลือก` : 'นำเข้าเล่มที่เลือก';
+}
+$('#lAll').onchange = e => { linkItems.forEach(it => { if (it.state !== 'done') it.include = e.target.checked; }); renderLinks(); };
+function setLinkRow(it, text, kind = '') {
+  it.note = text;
+  const c = it.row && it.row.querySelector('.st');
+  if (c) { c.textContent = text; c.className = 'st' + (kind ? ' ' + kind : ''); }
+}
+
+$('#linkImport').onclick = async () => {
+  const todo = linkItems.filter(it => it.include && it.state !== 'done');
+  if (!todo.length) return status('#linkStatus', 'ยังไม่ได้เลือกเล่มที่จะนำเข้า', 'err');
+  if (!cfg.r2) return status('#linkStatus', 'ตั้งค่า R2 ในกล่อง “ที่เก็บไฟล์ PDF” ก่อน', 'err');
+  if (!data.shelves.length) return status('#linkStatus', 'เพิ่มตู้หนังสืออย่างน้อยหนึ่งตู้ก่อน', 'err');
+  const empty = todo.find(it => !it.title.trim());
+  if (empty) return status('#linkStatus', 'มีรายการที่ยังไม่มีชื่อหนังสือ', 'err');
+  const shelf = $('#lShelf').value, useCover = $('#lCover').checked;
+  setBusy(true);
+  let ok = 0, fail = 0;
+  for (const [i, it] of todo.entries()) {
+    status('#linkStatus', `กำลังนำเข้าเล่มที่ ${i + 1} จาก ${todo.length}…`);
+    it.row?.scrollIntoView({ block: 'nearest' });
+    const id = uniqueId(slug(it.idHint || '') || slug(nameFromUrl(it.url)) || 'book-' + Date.now().toString(36), data.books);
+    const key = `books/${id}.pdf`;
+    try {
+      setLinkRow(it, `กำลังให้ Worker ดาวน์โหลดจากต้นทาง${it.size ? ' (' + MB(it.size) + ')' : ''}…`);
+      await wk('import', { url: it.url, key });
+      setLinkRow(it, 'กำลังอ่านไฟล์…');
+      const r = await fetch(r2Url(key), { cache: 'no-store' });
+      if (!r.ok) throw new Error('อ่านไฟล์จาก R2 ไม่ได้ (' + r.status + ')');
+      const blob = await r.blob();
+      const head = new Uint8Array(await blob.slice(0, 5).arrayBuffer());
+      if (String.fromCharCode(...head) !== '%PDF-') {
+        try { await r2Delete(r2Url(key)); } catch (e) {}
+        throw new Error('ต้นทางไม่ได้ส่งไฟล์ PDF (อาจต้องเข้าสู่ระบบก่อน)');
+      }
+      let coverBlob = null;
+      if (useCover && it.cover) {
+        try {
+          const cr = await wk('fetch', { url: it.cover });
+          const cb = new Blob([await cr.arrayBuffer()], { type: cr.headers.get('X-Upstream-Type') || 'image/jpeg' });
+          if (/^image\//.test(cb.type) && cb.size > 2000) coverBlob = cb;
+        } catch (e) { console.warn('ดึงปกไม่ได้', e); }
+      }
+      const added = await withRetry(() => addBook({
+        blob, fileName: id + '.pdf', id, preKey: key, coverBlob, title: it.title.trim(), author: (it.author || '').trim(),
+        shelf, description: it.description || '', source: it.url, sourcePage: it.sourcePage || '', makeCover: true
+      }, t => setLinkRow(it, t)), sec => setLinkRow(it, `GitHub ขอให้รอสักครู่ จะลองใหม่ใน ${sec} วินาที`));
+      it.state = 'done'; it.include = false;
+      if (isScanned(added)) { ocrPick.add(added.id); renderOcr(); setLinkRow(it, 'นำเข้าแล้ว เป็นไฟล์สแกน ทำ OCR ได้ในกล่อง “OCR สำหรับไฟล์สแกน”', 'ok'); }
+      else setLinkRow(it, 'นำเข้าแล้ว', 'ok');
+      ok++;
+    } catch (e) {
+      it.state = 'error';
+      setLinkRow(it, e.message, 'err');
+      fail++;
+    }
+  }
+  setBusy(false);
+  syncLinkBtn();
+  status('#linkStatus', `นำเข้าสำเร็จ ${ok} เล่ม` + (fail ? ` ไม่สำเร็จ ${fail} เล่ม (ดูสาเหตุในคอลัมน์สถานะ แก้แล้วกดนำเข้าอีกครั้งได้)` : ' หนังสือจะขึ้นบนเว็บภายใน 1–2 นาที'), fail ? 'err' : 'ok');
+};
+
 /* ---------- ดัชนีค้นหาข้อความสำหรับเล่มเดิม ---------- */
 const needsIndex = b => !b.text;
 function renderTextIndex() {
@@ -1028,6 +1327,7 @@ async function refreshUsage() {
 function renderStorage() {
   if (!data) return;
   renderKeys();
+  $('#linkNeedR2').hidden = !!cfg.r2;
   const on = !!cfg.r2;
   $('#storeNow').innerHTML = on
     ? `หนังสือใหม่จะเก็บไฟล์ PDF ที่ <strong>Cloudflare R2</strong> (${esc(new URL(cfg.r2.base).host)})`
