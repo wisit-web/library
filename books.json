@@ -228,7 +228,9 @@
       "cover": "covers/60.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1kz2TEmHChWSzerBBVr1Z4Xnx-EWvxTUp/view",
-      "size": 10987190
+      "size": 10987190,
+      "text": "text/60.json",
+      "textChars": 287114
     },
     {
       "id": "60-2",
