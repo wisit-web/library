@@ -117,7 +117,7 @@ const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
 const $ = s => document.querySelector(s);
 const status = t => { $('#status').textContent = t; };
-let pdf, flip, total, ratio, rendered = new Set(), renderedW = 0;
+let pdf, flip, total, ratio, rendered = new Set(), renderedW = 0, bookInfo = null;
 
 async function init() {
   const id = new URLSearchParams(location.search).get('id');
@@ -126,6 +126,7 @@ async function init() {
   catch (e) { return status('โหลด books.json ไม่ได้ ตรวจว่าเปิดผ่านเว็บเซิร์ฟเวอร์'); }
   if (!window.pdfjsLib || !window.St) return status('โหลดตัวอ่าน PDF ไม่ได้ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วลองรีเฟรชหน้า');
   book = (data.books || []).find(b => b.id === id);
+  bookInfo = book;
   if (!book) return status('ไม่พบหนังสือรหัสนี้ กลับไปเลือกจากห้องสมุด');
 
   document.title = book.title + ' – ' + (data.library?.name || 'ห้องสมุดออนไลน์');
@@ -323,11 +324,27 @@ let textIndex = null, indexing = null, query = '', hits = [], activeHit = -1;
 // อ่านข้อความทุกหน้า: แต่ละหน้าเก็บ raw, ตำแหน่งของแต่ละ item และข้อมูลตำแหน่งบนกระดาษ
 async function buildIndex(onProgress) {
   const pages = [];
+  // ไฟล์สแกนที่ทำ OCR แล้ว: ใช้ข้อความและตำแหน่งจาก ocr/<id>.json แทนข้อความใน PDF
+  let ocr = null;
+  if (bookInfo && bookInfo.ocr) {
+    try { const r = await fetch(bookInfo.ocr); if (r.ok) ocr = await r.json(); } catch (e) {}
+  }
   for (let n = 1; n <= total; n++) {
     let raw = '', items = [];
     try {
       const page = await pdf.getPage(n);
       const vp = page.getViewport({ scale: 1 });
+      const op = ocr && ocr.pages && ocr.pages[n - 1];
+      if (op && op.w && op.w.length) {
+        // w = [ข้อความ, x0, y0, x1, y1, ตัวคั่น] ตำแหน่งเป็นสัดส่วน 0–10000 ของหน้า
+        for (const [t, x0, y0, x1, y1, sep] of op.w) {
+          items.push({ start: raw.length, str: t, box: [x0 / 1e4, y0 / 1e4, x1 / 1e4, y1 / 1e4] });
+          raw += t + (sep === 1 ? ' ' : sep === 2 ? '\n' : '');
+        }
+        pages.push({ n, raw, items, vp, ...normalize(raw) });
+        if (n % 5 === 0 || n === total) onProgress(n);
+        continue;
+      }
       const tc = await page.getTextContent();
       for (const it of tc.items) {
         if (typeof it.str !== 'string') continue;
@@ -449,6 +466,11 @@ function paintHighlights(n) {
       const is = it.start, ie = it.start + it.str.length;
       if (ie <= rs || is >= re) continue;
       const a = Math.max(rs, is) - is, b = Math.min(re, ie) - is, len = it.str.length || 1;
+      if (it.box) {   // จาก OCR: กรอบเป็นสัดส่วนของหน้า แบ่งตามจำนวนตัวอักษร
+        const [bx0, by0, bx1, by1] = it.box, bw = bx1 - bx0;
+        rects.push({ L: (bx0 + bw * a / len) * W, T: by0 * H, R: (bx0 + bw * b / len) * W, B: by1 * H });
+        continue;
+      }
       const [ta, tb, tcc, td, te, tf] = it.t;
       const fh = Math.hypot(tcc, td) || Math.hypot(ta, tb) || 10;
       const x0 = te + it.w * (a / len), x1 = te + it.w * (b / len);

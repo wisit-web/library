@@ -76,6 +76,14 @@ td a{font-weight:700;white-space:nowrap}
 .key-row code.shown{color:var(--ink);background:var(--kpi-mint);padding:2px var(--space-xs);user-select:all}
 .key-row .kpi-view-all{font-size:.875rem;padding:var(--space-xs) 0}
 @media (max-width:600px){.key-row{grid-template-columns:1fr auto auto}.key-row .k{grid-column:1/-1}}
+#ocrRows td{font-size:.875rem}
+#ocrRows .st{min-width:200px;color:var(--ink-muted)}
+#ocrRows .st.ok{color:var(--kpi-green);font-weight:700}
+#ocrRows .st.err{color:var(--danger)}
+#ocrRows .st.run{color:var(--ink);font-weight:700}
+.eng{display:grid;gap:var(--space-xs);margin:var(--space-md) 0}
+.eng .check{font-size:.9375rem}
+.eng small{color:var(--ink-muted)}
 .keyline{display:flex;gap:var(--space-sm);align-items:center;flex-wrap:wrap;font-size:.875rem;color:var(--ink-muted)}
 @media (max-width:860px){.grid{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
 </style>
@@ -230,6 +238,35 @@ td a{font-weight:700;white-space:nowrap}
       <div class="status" id="tiStatus"></div>
     </div>
 
+    <!-- OCR -->
+    <div class="panel mt" id="ocrPanel">
+      <h2>OCR สำหรับไฟล์สแกน</h2>
+      <p class="hint" style="margin-top:0">แปลงภาพในไฟล์สแกนเป็นข้อความ ผู้อ่านจึงค้นหาคำและเห็นไฮไลต์บนหน้ากระดาษได้ ไฟล์ PDF ต้นฉบับไม่ถูกแก้ไข</p>
+      <div class="eng" role="radiogroup" aria-label="ตัวอ่าน OCR">
+        <label class="check"><input type="radio" name="ocrEng" value="tesseract" checked>
+          <span>Tesseract <small>ฟรี ทำงานในเครื่องนี้ ประมาณ 2–6 วินาทีต่อหน้า เหมาะกับงานพิมพ์ที่สแกนชัด</small></span></label>
+        <label class="check"><input type="radio" name="ocrEng" value="vision">
+          <span>Google Cloud Vision <small>แม่นยำกว่ามาก ประมาณ 1 วินาทีต่อหน้า ฟรี 1,000 หน้าแรกต่อเดือน เกินคิด $1.50 ต่อ 1,000 หน้า</small></span></label>
+      </div>
+      <div id="visionBox" hidden>
+        <p id="visionKeyInfo" class="hint" style="margin:0"></p>
+        <div id="visionKeyForm" hidden>
+          <label for="visionKey">Google API key (ตัวเดียวกับที่ใช้นำเข้าจาก Google Drive)</label>
+          <div class="pw"><input id="visionKey" type="password" autocomplete="off"><button type="button" class="kpi-btn pw-btn" data-for="visionKey" aria-pressed="false" aria-label="แสดงรหัส">แสดง</button></div>
+        </div>
+        <p class="hint" id="visionUsage"></p>
+      </div>
+      <label class="check"><input type="checkbox" id="ocrAll"> แสดงทุกเล่ม (รวมเล่มที่มีข้อความในไฟล์แล้ว)</label>
+      <div class="table-wrap mt">
+        <table>
+          <thead><tr><th><input type="checkbox" id="ocrPickAll" aria-label="เลือกทั้งหมด"></th><th>ชื่อหนังสือ</th><th>สถานะ</th></tr></thead>
+          <tbody id="ocrRows"></tbody>
+        </table>
+      </div>
+      <div class="mt"><button class="kpi-btn is-primary" id="ocrStart">เริ่ม OCR</button> <button class="kpi-btn" id="ocrStop" hidden>หยุด</button></div>
+      <div class="status" id="ocrStatus" aria-live="polite"></div>
+    </div>
+
     <!-- รหัสที่บันทึกไว้ -->
     <div class="panel mt" id="keysPanel">
       <h2>รหัสที่บันทึกไว้ในเครื่องนี้</h2>
@@ -355,7 +392,7 @@ async function textIndexFromPdf(blob, onProgress) {
   }).promise;
   try {
     const pages = await KpiText.extractPages(pdf, onProgress);
-    return { content: textToB64(JSON.stringify({ v: 1, pages })), chars: pages.reduce((n, p) => n + p.length, 0) };
+    return { content: textToB64(JSON.stringify({ v: 1, pages })), chars: pages.reduce((n, p) => n + p.length, 0), pages: pages.length };
   } finally { pdf.destroy(); }
 }
 
@@ -541,7 +578,7 @@ drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); pick(e.dataTransfer.files[0]); };
 
 function status(sel, text, kind) { const el = $(sel); el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = text; }
-function setBusy(v) { busy = v; ['#upload', '#driveCheck', '#driveImport', '#tiBuild', '#r2Connect', '#r2MoveBtn'].forEach(s => $(s).disabled = v); $('#save').disabled = v || !dirty; }
+function setBusy(v) { busy = v; ['#upload', '#driveCheck', '#driveImport', '#tiBuild', '#r2Connect', '#r2MoveBtn', '#ocrStart'].forEach(s => $(s).disabled = v); $('#save').disabled = v || !dirty; }
 
 /* ---------- เพิ่มหนังสือหนึ่งเล่ม (ใช้ทั้งไฟล์จากเครื่องและจาก Google Drive) ---------- */
 async function addBook({ blob, fileName, title, author = '', shelf, description = '', source = '', makeCover = true }, onStep = () => {}) {
@@ -574,7 +611,7 @@ async function addBook({ blob, fileName, title, author = '', shelf, description 
   const next = structuredClone(data);
   const book = { id, title, author, shelf, file, size: blob.size, cover, description };
   if (cfg.r2) next.library.filesBase = cfg.r2.base;
-  if (text) { book.text = `text/${id}.json`; book.textChars = text.chars; }
+  if (text) { book.text = `text/${id}.json`; book.textChars = text.chars; book.pages = text.pages; }
   if (source) book.source = source;
   next.books.push(book);
   changes.push({ path: 'books.json', content: jsonB64(next) });
@@ -592,14 +629,16 @@ $('#upload').onclick = async () => {
   if (!data.shelves.length) return status('#upStatus', 'เพิ่มตู้หนังสืออย่างน้อยหนึ่งตู้ก่อน', 'err');
   setBusy(true);
   try {
-    await addBook({
+    const added = await addBook({
       blob: pickedFile, fileName: pickedFile.name, title, author: $('#bAuthor').value.trim(),
       shelf: $('#bShelf').value, description: $('#bDesc').value.trim(), makeCover: $('#autoCover').checked
     }, t => status('#upStatus', t));
     pickedFile = null; $('#pdf').value = '';
     drop.textContent = 'ลากไฟล์ PDF มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์';
     ['#bTitle', '#bAuthor', '#bDesc'].forEach(s => $(s).value = '');
-    status('#upStatus', `เพิ่ม “${title}” แล้ว หนังสือจะขึ้นบนเว็บภายใน 1–2 นาที`, 'ok');
+    if (isScanned(added)) { ocrPick.add(added.id); renderOcr(); }
+    status('#upStatus', `เพิ่ม “${title}” แล้ว หนังสือจะขึ้นบนเว็บภายใน 1–2 นาที` +
+      (isScanned(added) ? ' เล่มนี้เป็นไฟล์สแกน ทำ OCR ได้ในกล่อง “OCR สำหรับไฟล์สแกน” เพื่อให้ค้นหาคำได้' : ''), 'ok');
   } catch (e) {
     status('#upStatus', 'อัปโหลดไม่สำเร็จ: ' + e.message + ' (ยังไม่มีอะไรถูกเปลี่ยนบนเว็บ ลองอีกครั้งได้)', 'err');
   } finally { setBusy(false); }
@@ -831,9 +870,10 @@ $('#driveImport').onclick = async () => {
 const needsIndex = b => !b.text;
 function renderTextIndex() {
   const all = data.books.length, done = data.books.filter(b => b.text).length;
-  const scanned = data.books.filter(b => b.text && b.textChars === 0).length;
+  const scanned = data.books.filter(isScanned).length;
   $('#tiSummary').textContent = `ค้นหาในเนื้อหาได้ ${done - scanned} จาก ${all} เล่ม` +
-    (scanned ? ` (อีก ${scanned} เล่มไม่มีข้อความ น่าจะเป็นไฟล์สแกนเป็นภาพ ต้องทำ OCR ก่อน)` : '');
+    (scanned ? ` (อีก ${scanned} เล่มเป็นไฟล์สแกน ทำ OCR ได้ในกล่อง “OCR สำหรับไฟล์สแกน”)` : '');
+  renderOcr();
   const left = data.books.filter(needsIndex).length;
   $('#tiBuild').hidden = !left;
   $('#tiBuild').textContent = `สร้างดัชนีให้ ${left} เล่มที่ยังไม่มี`;
@@ -875,7 +915,7 @@ $('#tiBuild').onclick = async () => {
         const text = await textIndexFromPdf(await fetchBookPdf(b), (n, t) => status('#tiStatus', `${head} อ่านหน้า ${n} / ${t}`));
         const next = structuredClone(data);
         const nb = next.books.find(x => x.id === b.id);
-        nb.text = `text/${b.id}.json`; nb.textChars = text.chars;
+        nb.text = `text/${b.id}.json`; nb.textChars = text.chars; nb.pages = text.pages;
         await commitFiles([{ path: nb.text, content: text.content }, { path: 'books.json', content: jsonB64(next) }],
           `สร้างดัชนีข้อความ: ${b.title}`, () => status('#tiStatus', head + ' กำลังบันทึก…'));
         data = next; setDirty(false); renderTextIndex();
@@ -1084,6 +1124,307 @@ $('#r2MoveBtn').onclick = async () => {
   status('#r2MoveStatus', `ย้ายสำเร็จ ${ok} เล่ม` + (failed.length ? ` ไม่สำเร็จ ${failed.length} เล่ม: ${failed.join(', ')} กดปุ่มอีกครั้งเพื่อลองใหม่` : ' ผู้อ่านเปิดได้ตามปกติภายใน 1–2 นาที'), failed.length ? 'err' : 'ok');
 };
 
+/* ---------- OCR สำหรับไฟล์สแกน ----------
+   ผลลัพธ์ต่อเล่ม: text/<id>.json (ข้อความแต่ละหน้า ใช้ค้นหาข้ามทุกเล่ม)
+                  ocr/<id>.json  (ข้อความพร้อมตำแหน่งบนหน้า ใช้ไฮไลต์ในหน้าอ่าน)
+   ตำแหน่งเก็บเป็นจำนวนเต็ม 0–10000 (สัดส่วนของความกว้าง/สูงหน้า) ช่องสุดท้ายคือตัวคั่นหลังคำ 0=ไม่มี 1=เว้นวรรค 2=ขึ้นบรรทัด */
+const isScanned = b => !!b && !!b.text && !b.ocr && (b.textChars === 0 || (b.pages > 0 && b.textChars / b.pages < 30));
+const TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const VISION_URL = 'https://vision.googleapis.com/v1/images:annotate';
+let ocrRunning = false, ocrStopReq = false, ocrPick = new Set(), ocrPickInit = false, ocrShowAll = false, ocrNotes = {};
+const engine = () => document.querySelector('input[name="ocrEng"]:checked').value;
+const ENG_NAME = { tesseract: 'Tesseract', vision: 'Google Vision' };
+
+function bookState(b) {
+  if (ocrNotes[b.id]) return ocrNotes[b.id];
+  if (b.ocr) return { t: `OCR แล้ว (${ENG_NAME[b.ocrEngine] || b.ocrEngine})`, k: 'ok' };
+  if (!b.text) return { t: 'ยังไม่มีดัชนี (OCR จะสร้างให้)', k: '' };
+  if (isScanned(b)) return { t: 'ไฟล์สแกน ยังค้นหาไม่ได้', k: 'err' };
+  return { t: 'มีข้อความในไฟล์แล้ว', k: '' };
+}
+function renderOcr() {
+  if (!data) return;
+  const list = data.books.filter(b => ocrShowAll || isScanned(b) || b.ocr || !b.text || ocrNotes[b.id]);
+  if (!ocrPickInit) { list.filter(isScanned).forEach(b => ocrPick.add(b.id)); ocrPickInit = true; }   // เลือกไฟล์สแกนไว้ให้ครั้งแรก
+  [...ocrPick].forEach(id => { if (!data.books.some(b => b.id === id)) ocrPick.delete(id); });
+  const tb = $('#ocrRows');
+  tb.innerHTML = '';
+  if (!list.length) tb.innerHTML = '<tr><td colspan="3" style="color:var(--ink-muted)">ไม่มีไฟล์สแกนที่ต้องทำ OCR ติ๊ก “แสดงทุกเล่ม” ถ้าต้องการทำ OCR เล่มอื่น</td></tr>';
+  list.forEach(b => {
+    const st = bookState(b), tr = document.createElement('tr');
+    tr.innerHTML = `<td><input type="checkbox" ${ocrPick.has(b.id) ? 'checked' : ''} ${ocrRunning ? 'disabled' : ''} aria-label="เลือก"></td>
+      <td>${esc(b.title)}${b.pages ? ` <span class="hint">(${b.pages} หน้า)</span>` : ''}</td><td class="st ${st.k}">${esc(st.t)}</td>`;
+    tr.querySelector('input').onchange = e => { e.target.checked ? ocrPick.add(b.id) : ocrPick.delete(b.id); syncOcrBtn(); };
+    tr.dataset.id = b.id;
+    tb.appendChild(tr);
+  });
+  $('#ocrPickAll').checked = list.length > 0 && list.every(b => ocrPick.has(b.id));
+  $('#ocrPickAll').disabled = ocrRunning;
+  syncOcrBtn();
+  renderVisionBox();
+}
+function syncOcrBtn() {
+  const n = data.books.filter(b => ocrPick.has(b.id)).length;
+  $('#ocrStart').textContent = n ? `เริ่ม OCR ${n} เล่ม` : 'เริ่ม OCR';
+}
+function setRowState(id, t, k = '') {
+  ocrNotes[id] = { t, k };
+  const cell = document.querySelector(`#ocrRows tr[data-id="${CSS.escape(id)}"] .st`);
+  if (cell) { cell.textContent = t; cell.className = 'st ' + k; }
+}
+$('#ocrAll').onchange = e => { ocrShowAll = e.target.checked; renderOcr(); };
+$('#ocrPickAll').onchange = e => {
+  data.books.filter(b => ocrShowAll || isScanned(b) || b.ocr || !b.text || ocrNotes[b.id]).forEach(b => e.target.checked ? ocrPick.add(b.id) : ocrPick.delete(b.id));
+  renderOcr();
+};
+document.querySelectorAll('input[name="ocrEng"]').forEach(r => r.onchange = renderVisionBox);
+
+// จำนวนหน้าที่ส่งไป Google Vision เดือนนี้ (นับเฉพาะเครื่องนี้)
+const monthKey = () => 'visionPages-' + new Date().toISOString().slice(0, 7);
+function visionUsed() { try { return +localStorage.getItem(monthKey()) || 0; } catch (e) { return 0; } }
+function addVisionUsed(n) { try { localStorage.setItem(monthKey(), visionUsed() + n); } catch (e) {} }
+function renderVisionBox() {
+  const on = engine() === 'vision';
+  $('#visionBox').hidden = !on;
+  if (!on) return;
+  $('#visionKeyInfo').textContent = cfg.driveKey ? 'ใช้ Google API key ที่บันทึกไว้ (ต้องเปิด Cloud Vision API และการเรียกเก็บเงินในโปรเจกต์ก่อน ดูขั้นตอนใน README)' : '';
+  $('#visionKeyForm').hidden = !!cfg.driveKey;
+  $('#visionUsage').textContent = `เดือนนี้ส่งไป Google Vision แล้วประมาณ ${visionUsed().toLocaleString()} หน้า (นับเฉพาะเครื่องนี้ ยอดจริงดูได้ที่ Google Cloud)`;
+}
+
+let tessScheduler = null, tessWorkers = 0;
+function loadScript(src) {
+  return new Promise((ok, bad) => {
+    if ([...document.scripts].some(x => x.src === src)) return ok();
+    const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => bad(new Error('โหลดตัวอ่าน OCR ไม่ได้ ตรวจการเชื่อมต่ออินเทอร์เน็ต'));
+    document.head.appendChild(el);
+  });
+}
+async function getTesseract(onStep) {
+  if (tessScheduler) return tessScheduler;
+  await loadScript(TESS_URL);
+  onStep('กำลังโหลดตัวอ่าน OCR ภาษาไทยและอังกฤษ (ครั้งแรกประมาณ 5 MB)…');
+  const sch = Tesseract.createScheduler();
+  const n = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
+  for (let i = 0; i < n; i++) sch.addWorker(await Tesseract.createWorker(['tha', 'eng'], 1));
+  tessWorkers = n; tessScheduler = sch;
+  return sch;
+}
+
+// ความกว้างที่เหมาะกับ OCR: ใช้ความละเอียดเดิมของภาพสแกนในหน้า (ขยายเกินความละเอียดจริงทำให้สระและวรรณยุกต์ไทยเบลอ อ่านผิด)
+// ถ้าหาภาพไม่เจอ ใช้ประมาณ 200 dpi
+async function nativeWidth(page) {
+  const w1 = page.getViewport({ scale: 1 }).width;
+  let best = 0;
+  try {
+    const ops = await page.getOperatorList();
+    const ids = [];
+    ops.fnArray.forEach((fn, i) => { if (fn === pdfjsLib.OPS.paintImageXObject) ids.push(ops.argsArray[i][0]); });
+    for (const id of ids.slice(0, 6)) {
+      const img = await Promise.race([
+        new Promise(r => { try { (page.objs.has(id) ? r(page.objs.get(id)) : page.objs.get(id, r)); } catch (e) { r(null); } }),
+        new Promise(r => setTimeout(() => r(null), 3000))
+      ]);
+      if (img && img.width > best) best = img.width;
+    }
+  } catch (e) {}
+  return best || Math.round(w1 / 72 * 200);
+}
+// วาดหน้า PDF เป็นภาพสำหรับ OCR (min/max = ช่วงความกว้างที่ยอมให้)
+async function pageCanvas(pdf, n, min, max) {
+  const page = await pdf.getPage(n);
+  const w1 = page.getViewport({ scale: 1 }).width;
+  const width = Math.max(min, Math.min(max, await nativeWidth(page)));
+  const vp = page.getViewport({ scale: width / w1 });
+  const c = document.createElement('canvas');
+  c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  page.cleanup();
+  return c;
+}
+
+// รวมคำที่ติดกัน (ไม่มีช่องว่าง) ในบรรทัดเดียวกันเป็นกลุ่มเดียว ภาษาไทยจาก Tesseract มาเป็นทีละตัวอักษร
+function mergeTokens(tokens) {
+  const out = [];
+  for (const t of tokens) {
+    const p = out[out.length - 1];
+    const sameLine = p && Math.min(p.y1, t.y1) - Math.max(p.y0, t.y0) > 0.4 * Math.min(p.y1 - p.y0, t.y1 - t.y0);
+    if (p && p.sep === 0 && sameLine) {
+      p.t += t.t; p.x0 = Math.min(p.x0, t.x0); p.y0 = Math.min(p.y0, t.y0); p.x1 = Math.max(p.x1, t.x1); p.y1 = Math.max(p.y1, t.y1); p.sep = t.sep;
+    } else out.push({ ...t });
+  }
+  return out;
+}
+function packPage(tokens, W, H) {
+  const q = (v, d) => Math.max(0, Math.min(10000, Math.round(v / d * 10000)));
+  const words = mergeTokens(tokens).filter(t => t.t.trim()).map(t => [t.t, q(t.x0, W), q(t.y0, H), q(t.x1, W), q(t.y1, H), t.sep]);
+  const text = words.map(w => w[0] + (w[5] === 1 ? ' ' : w[5] === 2 ? '\n' : '')).join('');
+  return { words, text: Array.from(text).map(KpiText.fixChar).join('').replace(/\s+/g, ' ').trim() };
+}
+
+// Tesseract: บรรทัด > คำ ภาษาไทยมาทีละตัวอักษร จึงต่อกันโดยไม่เว้นวรรค เว้นแต่ช่องห่างกว้างชัดเจน
+// คำภาษาอังกฤษหรือตัวเลขเว้นวรรคเสมอ (เหมือนข้อความที่ Tesseract ส่งออกเอง)
+const TH_CHAR = /[\u0E00-\u0E7F]/;
+function tessTokens(d) {
+  const tokens = [];
+  (d.blocks || []).forEach(bl => bl.paragraphs.forEach(pa => pa.lines.forEach(li => {
+    const lh = (li.bbox.y1 - li.bbox.y0) || 20;
+    li.words.forEach((w, i) => {
+      const nx = li.words[i + 1];
+      const thai = nx && TH_CHAR.test(w.text.slice(-1)) && TH_CHAR.test(nx.text[0]);
+      const sep = !nx ? 2 : !thai ? 1 : (nx.bbox.x0 - w.bbox.x1 > 0.6 * lh ? 1 : 0);
+      tokens.push({ t: w.text, x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1, sep });
+    });
+  })));
+  return tokens;
+}
+// Google Vision: หน้า > บล็อก > ย่อหน้า > คำ > ตัวอักษร (ตัวคั่นอยู่ที่ตัวอักษรสุดท้ายของคำ)
+function visionTokens(fta) {
+  const tokens = [];
+  ((fta && fta.pages) || []).forEach(pg => (pg.blocks || []).forEach(bl => (bl.paragraphs || []).forEach(pa => {
+    (pa.words || []).forEach(w => {
+      const v = (w.boundingBox && w.boundingBox.vertices) || [];
+      const xs = v.map(p => p.x || 0), ys = v.map(p => p.y || 0);
+      const syms = w.symbols || [];
+      const br = syms.length && syms[syms.length - 1].property && syms[syms.length - 1].property.detectedBreak;
+      const ty = br && br.type;
+      const sep = ty === 'SPACE' || ty === 'SURE_SPACE' ? 1 : ty === 'EOL_SURE_SPACE' || ty === 'LINE_BREAK' || ty === 'HYPHEN' ? 2 : 0;
+      tokens.push({ t: syms.map(s => s.text).join(''), x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), sep });
+    });
+    if (tokens.length) tokens[tokens.length - 1].sep = 2;
+  })));
+  return tokens;
+}
+function visionError(status, err) {
+  const msg = (err && err.message) || ('รหัส ' + status), all = JSON.stringify(err || {});
+  return new Error(
+      /billing/i.test(all) ? 'ยังไม่ได้เปิดการเรียกเก็บเงิน (Billing) ในโปรเจกต์ Google Cloud ซึ่ง Vision ต้องเปิดก่อน แม้ใช้ไม่เกินโควตาฟรี'
+    : /SERVICE_DISABLED|has not been used|is disabled/i.test(all) ? 'ยังไม่ได้เปิดใช้ Cloud Vision API ในโปรเจกต์ของ API key นี้'
+    : /API_KEY_SERVICE_BLOCKED|are blocked/i.test(all) ? 'API key นี้จำกัดไว้เฉพาะบาง API ให้เพิ่ม Cloud Vision API ในช่อง API restrictions ของ key'
+    : /REFERRER|referer/i.test(all) ? 'API key นี้ถูกจำกัดให้ใช้กับเว็บอื่น ตรวจช่อง Website restrictions ของ key'
+    : /API_KEY_INVALID|API key not valid/i.test(all) ? 'API key ไม่ถูกต้อง ตรวจว่าคัดลอกมาครบทุกตัวอักษร'
+    : status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(all) ? 'ใช้ Google Vision ถี่เกินโควตาชั่วคราว รอสักครู่แล้วลองใหม่'
+    : 'Google Vision: ' + msg);
+}
+async function visionBatch(canvases) {
+  const jpeg = c => c.toDataURL('image/jpeg', 0.82).split(',')[1];
+  const body = { requests: canvases.map(c => ({ image: { content: jpeg(c) }, features: [{ type: 'DOCUMENT_TEXT_DETECTION' }], imageContext: { languageHints: ['th', 'en'] } })) };
+  let r;
+  try { r = await fetch(`${VISION_URL}?key=${encodeURIComponent(cfg.driveKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error('ติดต่อ Google Vision ไม่ได้ ตรวจการเชื่อมต่ออินเทอร์เน็ต'); }
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw visionError(r.status, j.error);
+  addVisionUsed(canvases.length);
+  return (j.responses || []).map(res => { if (res.error) throw visionError(400, res.error); return res.fullTextAnnotation || null; });
+}
+
+// OCR หนึ่งเล่ม คืนข้อความและตำแหน่งของทุกหน้า
+async function ocrBook(b, eng, onStep) {
+  onStep('กำลังดาวน์โหลด PDF…');
+  const blob = await fetchBookPdf(b);
+  const pdf = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+  try {
+    const N = pdf.numPages, out = new Array(N);
+    let done = 0; const t0 = Date.now();
+    const tick = () => {
+      done++;
+      const per = (Date.now() - t0) / done, left = Math.round(per * (N - done) / 1000);
+      onStep(`หน้า ${done} / ${N}` + (done < N && done >= 2 ? ` (เหลือประมาณ ${left >= 90 ? Math.round(left / 60) + ' นาที' : left + ' วินาที'})` : ''));
+    };
+    const stopCheck = () => { if (ocrStopReq) throw Object.assign(new Error('หยุดแล้ว'), { stopped: true }); };
+    if (eng === 'tesseract') {
+      const sch = await getTesseract(onStep);
+      onStep(`หน้า 0 / ${N}`);
+      let next = 1;
+      const lane = async () => {
+        while (next <= N) {
+          stopCheck();
+          const n = next++;
+          const c = await pageCanvas(pdf, n, 1000, 2400);
+          const { data: d } = await sch.addJob('recognize', c, {}, { text: false, blocks: true });
+          out[n - 1] = packPage(tessTokens(d), c.width, c.height);
+          c.width = c.height = 0;
+          tick();
+        }
+      };
+      await Promise.all(Array.from({ length: tessWorkers }, lane));
+    } else {
+      onStep(`หน้า 0 / ${N}`);
+      for (let n = 1; n <= N; n += 4) {
+        stopCheck();
+        const nums = []; for (let k = n; k < Math.min(N + 1, n + 4); k++) nums.push(k);
+        const canvases = [];
+        for (const k of nums) canvases.push(await pageCanvas(pdf, k, 1200, 2000));
+        const res = await visionBatch(canvases);
+        nums.forEach((k, i) => { const c = canvases[i]; out[k - 1] = packPage(visionTokens(res[i]), c.width, c.height); c.width = c.height = 0; tick(); });
+      }
+    }
+    return out;
+  } finally { pdf.destroy(); }
+}
+
+$('#ocrStop').onclick = () => { ocrStopReq = true; $('#ocrStop').disabled = true; status('#ocrStatus', 'กำลังหยุดหลังหน้าปัจจุบัน…'); };
+$('#ocrStart').onclick = async () => {
+  const todo = data.books.filter(b => ocrPick.has(b.id));
+  if (!todo.length) return status('#ocrStatus', 'เลือกหนังสืออย่างน้อยหนึ่งเล่มก่อน', 'err');
+  if (!window.pdfjsLib) return status('#ocrStatus', 'โหลดตัวอ่าน PDF ไม่ได้ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้า', 'err');
+  const eng = engine();
+  if (eng === 'vision') {
+    if (!cfg.driveKey) {
+      const k = $('#visionKey').value.trim();
+      if (!k) return status('#ocrStatus', 'ใส่ Google API key ก่อน', 'err');
+      cfg.driveKey = k; saveCfg(); showDriveKey();
+    }
+    const pages = todo.reduce((n, b) => n + (b.pages || 0), 0), unknown = todo.some(b => !b.pages);
+    const used = visionUsed(), free = Math.max(0, 1000 - used), paid = Math.max(0, pages - free);
+    if (!confirm(`จะส่ง ${pages.toLocaleString()}${unknown ? '+' : ''} หน้าไป Google Vision\n` +
+      `เดือนนี้เครื่องนี้ใช้ไปแล้วประมาณ ${used.toLocaleString()} หน้า (ฟรี 1,000 หน้าแรกต่อเดือน)\n` +
+      (paid ? `ส่วนที่เกินโควตาฟรีประมาณ ${paid.toLocaleString()} หน้า คิดเป็นเงินราว $${(paid / 1000 * 1.5).toFixed(2)}\n` : 'น่าจะอยู่ในโควตาฟรี\n') +
+      'ดำเนินการต่อไหม')) return;
+  }
+  ocrRunning = true; ocrStopReq = false; ocrNotes = {};
+  setBusy(true); $('#ocrStop').hidden = false; $('#ocrStop').disabled = false;
+  let wake = null; try { wake = await navigator.wakeLock.request('screen'); } catch (e) {}   // กันหน้าจอดับระหว่างทำงาน
+  renderOcr();
+  let ok = 0; const failed = [];
+  for (const [i, b] of todo.entries()) {
+    if (ocrStopReq) break;
+    const head = `เล่มที่ ${i + 1} จาก ${todo.length}: ${b.title}`;
+    try {
+      const pages = await ocrBook(b, eng, t => { setRowState(b.id, t, 'run'); status('#ocrStatus', head + ' ' + t); });
+      const chars = pages.reduce((n, p) => n + p.text.length, 0);
+      setRowState(b.id, 'กำลังบันทึก…', 'run');
+      await withRetry(async () => {
+        const next = structuredClone(data);
+        const nb = next.books.find(x => x.id === b.id);
+        nb.text = `text/${b.id}.json`; nb.textChars = chars; nb.pages = pages.length;
+        nb.ocr = `ocr/${b.id}.json`; nb.ocrEngine = eng; nb.ocrAt = new Date().toISOString().slice(0, 10);
+        await commitFiles([
+          { path: nb.text, content: textToB64(JSON.stringify({ v: 1, ocr: eng, pages: pages.map(p => p.text) })) },
+          { path: nb.ocr, content: textToB64(JSON.stringify({ v: 1, engine: eng, pages: pages.map(p => ({ w: p.words })) })) },
+          { path: 'books.json', content: jsonB64(next) }
+        ], `OCR (${ENG_NAME[eng]}): ${b.title}`);
+        data = next; setDirty(false);
+      }, sec => setRowState(b.id, `GitHub ขอให้รอสักครู่ จะลองใหม่ใน ${sec} วินาที`, 'run'));
+      ocrPick.delete(b.id);
+      setRowState(b.id, chars ? `OCR แล้ว (${ENG_NAME[eng]}) อ่านได้ ${chars.toLocaleString()} ตัวอักษร` : 'OCR แล้ว แต่ไม่พบข้อความ (ภาพอาจไม่ชัด)', chars ? 'ok' : 'err');
+      ok++;
+    } catch (e) {
+      setRowState(b.id, e.stopped ? 'หยุดก่อนเสร็จ ยังไม่ได้บันทึกเล่มนี้' : e.message, 'err');
+      if (!e.stopped) failed.push(b.title);
+    }
+  }
+  try { wake && wake.release(); } catch (e) {}
+  ocrRunning = false; $('#ocrStop').hidden = true;
+  setBusy(false); renderAll();
+  status('#ocrStatus',
+    (ocrStopReq ? 'หยุดแล้ว ' : '') + `ทำ OCR สำเร็จ ${ok} เล่ม` +
+    (failed.length ? ` ไม่สำเร็จ ${failed.length} เล่ม (ดูสาเหตุในตาราง)` : '') + (ok ? ' ผู้อ่านค้นหาได้ภายใน 1–2 นาที' : ''),
+    failed.length ? 'err' : 'ok');
+};
+
 /* ---------- ลบหนังสือ ---------- */
 async function deleteBook(b) {
   if (busy) return;
@@ -1092,10 +1433,11 @@ async function deleteBook(b) {
   const next = structuredClone(data);
   next.books = next.books.filter(x => x.id !== b.id);
   const changes = [{ path: 'books.json', content: jsonB64(next) }];
-  const stillUsed = p => next.books.some(x => x.file === p || x.cover === p || x.text === p);
+  const stillUsed = p => next.books.some(x => x.file === p || x.cover === p || x.text === p || x.ocr === p);
   if (b.file && !/^https?:/i.test(b.file) && !stillUsed(b.file)) changes.push({ path: b.file, content: null });
   if (b.cover && !/^https?:/i.test(b.cover) && !stillUsed(b.cover)) changes.push({ path: b.cover, content: null });
   if (b.text && !stillUsed(b.text)) changes.push({ path: b.text, content: null });
+  if (b.ocr && !stillUsed(b.ocr)) changes.push({ path: b.ocr, content: null });
   status('#upStatus', `กำลังลบ “${b.title}”…`);
   try {
     await commitFiles(changes, `ลบหนังสือ: ${b.title}`);
@@ -1125,7 +1467,7 @@ $('#save').onclick = async () => {
     $('#saveNote').textContent = 'บันทึกไม่สำเร็จ: ' + e.message;
   } finally { setBusy(false); }
 };
-window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (dirty || ocrRunning) { e.preventDefault(); e.returnValue = ''; } });
 
 if (loadSaved()) connect();
 </script>
