@@ -139,10 +139,11 @@
       "title": "วิจัยชุมชน 58   โรงไฟฟ้าชีวมวลรากไม้ยางพารา",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/58-5.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/58-5.pdf",
       "cover": "covers/58-5.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/1Fi5mes-Wfa1v9pqDiam7-JnGC_N2j3a4/view"
+      "source": "https://drive.google.com/file/d/1Fi5mes-Wfa1v9pqDiam7-JnGC_N2j3a4/view",
+      "size": 6946957
     },
     {
       "id": "59",
