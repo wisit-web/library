@@ -335,10 +335,11 @@
       "title": "วิจัยชุมชน 60   การเมืองเรื่องข้าว",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/60-6.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/60-6.pdf",
       "cover": "covers/60-6.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/19X9ZcOsEpIi-LA-YMU9Iryl3_aq_RTS8/view"
+      "source": "https://drive.google.com/file/d/19X9ZcOsEpIi-LA-YMU9Iryl3_aq_RTS8/view",
+      "size": 4168471
     },
     {
       "id": "62-5",
