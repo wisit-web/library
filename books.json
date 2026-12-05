@@ -480,6 +480,19 @@
       "ocr": "ocr/kpi-lib-17393.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-05"
+    },
+    {
+      "id": "c-2-combined",
+      "title": "Report on Environmental Education in Thailand",
+      "author": "Compiled by Thawilwadee Bureekul, Ph.D., Leader Gordon Brown Assistants: Omsin Permsukmesup and Aroon Aukaravarothai",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/c-2-combined.pdf",
+      "size": 5965347,
+      "cover": "covers/c-2-combined.jpg",
+      "description": "King Prajadhipok's Institute\nResearch and Development Office\nSubmitted to\nThe Japan Environmental Education Forum\n27 February 2003",
+      "text": "text/c-2-combined.json",
+      "textChars": 0,
+      "pages": 60
     }
   ]
 }
