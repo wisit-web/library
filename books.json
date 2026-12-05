@@ -407,7 +407,9 @@
       "cover": "covers/62-5.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1VRdC0Ch02NDpkXyje_qG9cWROSpS4mYY/view",
-      "size": 3865490
+      "size": 3865490,
+      "text": "text/62-5.json",
+      "textChars": 150064
     }
   ]
 }
