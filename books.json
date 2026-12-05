@@ -310,10 +310,11 @@
       "title": "วิจัยชุมชน 62   เหลื่อมล้ำการศึกษา นครศรีธรรมราช",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/62-3.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/62-3.pdf",
       "cover": "covers/62-3.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/1GZCs5vn9odEXZABZNivxCzezbBsKpuVc/view"
+      "source": "https://drive.google.com/file/d/1GZCs5vn9odEXZABZNivxCzezbBsKpuVc/view",
+      "size": 2141572
     },
     {
       "id": "63-2",
