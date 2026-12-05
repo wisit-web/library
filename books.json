@@ -24,6 +24,11 @@
       "id": "shelf-mx1qubai",
       "name": "งานวิจัย",
       "description": ""
+    },
+    {
+      "id": "shelf-mx9rtcn5",
+      "name": "วิจัยชุมชน",
+      "description": ""
     }
   ],
   "books": [
@@ -73,6 +78,16 @@
       "cover": "covers/in-single.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/16zTvGgzyprFWGPngi9IOx875ku9TpiXW/view"
+    },
+    {
+      "id": "book-mx9ruogl",
+      "title": "วิจัยชุมชน   ก้าวย่างอย่างพลเมือง  โรงไฟฟ้าแม่เมาะ",
+      "author": "",
+      "shelf": "shelf-mx9rtcn5",
+      "file": "books/book-mx9ruogl.pdf",
+      "cover": "covers/book-mx9ruogl.jpg",
+      "description": "",
+      "source": "https://drive.google.com/file/d/1fEup7NIA4qh0pu59eHhdOn_AqhhuWtC4/view"
     }
   ]
 }
