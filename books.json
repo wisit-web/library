@@ -255,10 +255,11 @@
       "title": "วิจัยชุมชน 62   ปัจจัยที่มีอิทธิพลต่อการกระจายรายได้",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/62-2.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/62-2.pdf",
       "cover": "covers/62-2.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/1VHFf4wSUYMc8NNR9zHoZTCC_5ogODo7L/view"
+      "source": "https://drive.google.com/file/d/1VHFf4wSUYMc8NNR9zHoZTCC_5ogODo7L/view",
+      "size": 1948227
     },
     {
       "id": "63",
