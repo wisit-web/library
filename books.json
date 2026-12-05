@@ -462,6 +462,21 @@
       "text": "text/book-mxadylfw.json",
       "textChars": 496731,
       "pages": 227
+    },
+    {
+      "id": "kpi-lib-17393",
+      "title": "แนวทางการเสริมสร้างประชาธิปไตยแบบมีส่วนร่วมตามรัฐธรรมนูญแห่งราชอาณาจักรไทย พ.ศ.2540 : ปัญหา อุปสรรค และทางออก : รายงานการวิจัย เล่ม 1",
+      "author": "คนึงนิจ ศรีบัวเอี่ยม ถวัลย์รัฐ วรเทพพุฒิพงษ์ พิสิฐ ศุกรียพงศ์ พัชรี สิโรรส ถวิลวดี บุรีกุล โสภารัตน์ จารุสมบัติ",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/kpi-lib-17393.pdf",
+      "size": 33721650,
+      "cover": "covers/kpi-lib-17393.jpg",
+      "description": "สถาบันพระปกเกล้า 2545 | ชุดผลงานวิจัยเด่น 10 ปี สำนักวิจัยและพัฒนา สถาบันพระปกเกล้า",
+      "text": "text/kpi-lib-17393.json",
+      "textChars": 0,
+      "pages": 280,
+      "source": "https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=17393&bid=3894",
+      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=3894&skin=S"
     }
   ]
 }
