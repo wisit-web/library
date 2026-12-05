@@ -473,10 +473,13 @@
       "cover": "covers/kpi-lib-17393.jpg",
       "description": "สถาบันพระปกเกล้า 2545 | ชุดผลงานวิจัยเด่น 10 ปี สำนักวิจัยและพัฒนา สถาบันพระปกเกล้า",
       "text": "text/kpi-lib-17393.json",
-      "textChars": 0,
+      "textChars": 580449,
       "pages": 280,
       "source": "https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=17393&bid=3894",
-      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=3894&skin=S"
+      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=3894&skin=S",
+      "ocr": "ocr/kpi-lib-17393.json",
+      "ocrEngine": "tesseract",
+      "ocrAt": "2026-12-05"
     }
   ]
 }
