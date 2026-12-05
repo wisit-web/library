@@ -294,10 +294,11 @@
       "title": "วิจัยชุมชน 60   ผู้นำทางการของกลุ่มชาติพันธุ์ชาวไทยภูเขา",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "books/60-5.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/60-5.pdf",
       "cover": "covers/60-5.jpg",
       "description": "",
-      "source": "https://drive.google.com/file/d/1U3zLzt8Y8jOXRWjoQPot1RJMJjgDnhqB/view"
+      "source": "https://drive.google.com/file/d/1U3zLzt8Y8jOXRWjoQPot1RJMJjgDnhqB/view",
+      "size": 7691803
     },
     {
       "id": "62-3",
