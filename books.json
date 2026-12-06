@@ -548,7 +548,11 @@
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-05",
       "page": "b/kpi-lib-17393/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "keywords": [
+        "ประชาธิปไตย",
+        "รัฐธรรมนูญ"
+      ]
     },
     {
       "id": "c-2-combined",
@@ -566,7 +570,10 @@
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-06",
       "page": "b/c-2-combined/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "keywords": [
+        "สิ่งแวดล้อม"
+      ]
     },
     {
       "id": "kpi-lib-8332",
