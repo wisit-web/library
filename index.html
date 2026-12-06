@@ -47,6 +47,10 @@
 .kw .kpi-tag.is-active small{color:var(--on-green-muted)}
 .kw .kw-more{border:0;background:none;padding:0 var(--space-xs);font:inherit;font-size:.875rem;font-weight:700;color:var(--kpi-teal);cursor:pointer}
 .kw .kw-more:hover{text-decoration:underline}
+.yr{gap:var(--space-sm) var(--space-lg)}
+.yr label{display:flex;align-items:center;gap:var(--space-sm);font-size:.875rem;font-weight:700;color:var(--ink)}
+.yr select{font:inherit;font-size:.875rem;font-weight:400;color:var(--ink);background:var(--surface);border:1px solid var(--surface-muted);border-radius:0;padding:4px 8px;min-height:32px}
+.yr select:focus-visible{outline:2px solid var(--kpi-teal);outline-offset:0}
 .crumb{margin:0 0 var(--space-xs);font-size:.875rem}
 .crumb a{font-weight:700}
 .filters{margin-top:var(--space-xl)}
@@ -154,6 +158,11 @@ html.embed main{padding-bottom:var(--space-xl)}
     <input id="q" type="search" placeholder="ค้นหาชื่อหนังสือ ผู้แต่ง หรือคำในเนื้อหา" autocomplete="off"></label>
   <p class="count" id="libCount"></p>
   <div class="kw" id="kwBar" hidden></div>
+  <div class="kw yr" id="yrBar" hidden>
+    <label>ปีที่พิมพ์ <select id="yrSel"></select></label>
+    <label>เรียงตาม <select id="sortSel">
+      <option value="">ลำดับที่จัดไว้</option><option value="new">ปีที่พิมพ์ ใหม่ไปเก่า</option><option value="old">ปีที่พิมพ์ เก่าไปใหม่</option><option value="title">ชื่อหนังสือ ก–ฮ</option></select></label>
+  </div>
 </div></section>
 
 <main class="kpi-container">
@@ -176,6 +185,7 @@ const CASE = params.get('shelf');          // ถ้ามี = เปิดเ�
 if (EMBED) document.documentElement.classList.add('embed');
 const coverCache = new Map();
 let data, current = 'all', lockedShelf = null, kw = params.get('kw') || '', kwAll = false;
+let yr = params.get('year') || '', sortBy = params.get('sort') || '';
 const KW_TOP = 12;   // จำนวนคำสำคัญยอดนิยมที่แสดงก่อนกด "ดูทั้งหมด"
 
 // ลิงก์ของหน้าในโหมดเดียวกัน (คงพารามิเตอร์ shelf และ embed ไว้)
@@ -234,7 +244,7 @@ async function init() {
     $('#libCount').textContent = `หนังสือ ${data.books.length} เล่ม ใน ${data.shelves.length} ตู้`;
     renderTabs();
   }
-  renderKeywords();
+  renderKeywords(); renderYears();
   render();
   let typing;
   $('#q').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(render, 350); });
@@ -249,7 +259,7 @@ function renderTabs() {
   $('#tabs').querySelectorAll('.kpi-tab').forEach(b => b.onclick = () => select(b.dataset.id));
 }
 function select(id) {
-  current = id; $('#q').value = ''; kw = ''; renderKeywords();
+  current = id; $('#q').value = ''; kw = ''; yr = ''; renderKeywords(); renderYears();
   renderTabs(); render();
   $('#tabs').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
@@ -259,6 +269,8 @@ function syncUrl(q) {
   const u = new URL(location.href);
   if (q) u.searchParams.set('q', $('#q').value.trim()); else u.searchParams.delete('q');
   if (kw && !q) u.searchParams.set('kw', kw); else u.searchParams.delete('kw');
+  if (yr && !q) u.searchParams.set('year', yr); else u.searchParams.delete('year');
+  if (sortBy) u.searchParams.set('sort', sortBy); else u.searchParams.delete('sort');
   if (u.href !== location.href) history.replaceState(null, '', u);
 }
 
@@ -285,11 +297,34 @@ function renderKeywords() {
   const more = bar.querySelector('.kw-more');
   if (more) more.onclick = () => { kwAll = !kwAll; renderKeywords(); };
 }
+/* ---------- ปีที่พิมพ์ (พ.ศ.) และการเรียง ---------- */
+const yearOf = b => (b.year ? String(b.year) : '');
+function renderYears() {
+  const pool = lockedShelf ? data.books.filter(b => b.shelf === lockedShelf.id) : data.books;
+  const m = new Map();
+  pool.forEach(b => { const y = yearOf(b); if (y) m.set(y, (m.get(y) || 0) + 1); });
+  const years = [...m.entries()].sort((a, b) => b[0] - a[0]);
+  $('#yrBar').hidden = !years.length;
+  if (yr && !m.has(yr)) years.push([yr, 0]);
+  $('#yrSel').innerHTML = '<option value="">ทุกปี</option>' + years.map(([y, n]) => `<option value="${esc(y)}">พ.ศ. ${esc(y)} (${n})</option>`).join('');
+  $('#yrSel').value = yr;
+  $('#sortSel').value = sortBy;
+}
+function sortBooks(list) {
+  if (!sortBy) return list;
+  const out = list.slice(), y = b => +yearOf(b) || 0;
+  if (sortBy === 'title') out.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'th'));
+  else out.sort((a, b) => (!y(a) - !y(b)) || (sortBy === 'new' ? y(b) - y(a) : y(a) - y(b)));
+  return out;
+}
+function clearFilters() { kw = ''; yr = ''; renderKeywords(); renderYears(); render(); }
 function pickKeyword(k) {
   kw = k; $('#q').value = '';
   renderKeywords(); render();
   if (k) $('#shelves').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
+$('#yrSel').onchange = () => { yr = $('#yrSel').value; $('#q').value = ''; render(); };
+$('#sortSel').onchange = () => { sortBy = $('#sortSel').value; render(); };
 
 /* ---------- ค้นหาในเนื้อหาทุกเล่ม ----------
    แต่ละเล่มมีดัชนีข้อความ text/<id>.json ที่หน้าแอดมินสร้างไว้ โหลดทีละ 3 เล่ม เก็บไว้ในหน่วยความจำ
@@ -388,7 +423,7 @@ function render() {
   if (!data.books.length) { wrap.innerHTML = '<p class="msg">ยังไม่มีหนังสือในห้องสมุด</p>'; return; }
   syncUrl(q);
   if (q) {
-    const hits = pool.filter(b => [b.title, b.author, b.description, kwOf(b).join(' ')].join(' ').toLowerCase().includes(q));
+    const hits = pool.filter(b => [b.title, b.author, b.description, kwOf(b).join(' '), yearOf(b)].join(' ').toLowerCase().includes(q));
     if (hits.length) wrap.appendChild(section('ชื่อหนังสือที่ตรงกัน', hits, { tag: !lockedShelf }));
     const ft = document.createElement('section');
     ft.className = 'ft';
@@ -397,9 +432,10 @@ function render() {
     return;
   }
   ftToken++;   // ยกเลิกการค้นในเนื้อหาที่ค้างอยู่
-  if (kw) {
-    const books = pool.filter(b => kwOf(b).some(k => sameKw(k, kw)));
-    wrap.appendChild(section(`คำสำคัญ “${kw}”`, books, { tag: !lockedShelf, empty: 'ไม่มีหนังสือที่มีคำสำคัญนี้', actions: [{ label: 'ล้างตัวกรอง', onClick: () => pickKeyword('') }] }));
+  if (kw || yr) {
+    const books = pool.filter(b => (!kw || kwOf(b).some(k => sameKw(k, kw))) && (!yr || yearOf(b) === yr));
+    const title = [kw && `คำสำคัญ “${kw}”`, yr && `ปี พ.ศ. ${yr}`].filter(Boolean).join(' และ ');
+    wrap.appendChild(section(title, books, { tag: !lockedShelf, empty: 'ไม่มีหนังสือที่ตรงกับตัวกรองนี้', actions: [{ label: 'ล้างตัวกรอง', onClick: clearFilters }] }));
     return;
   }
   if (lockedShelf) {
@@ -428,6 +464,7 @@ function section(title, books, { limit = 0, shelfId, tag = false, empty = '', de
   sec.className = 'case';
   const shelf = shelfId && data.shelves.find(x => x.id === shelfId);
   if (shelf && shelf.color) KpiTheme.applyColor(sec, KpiTheme.shelfColor(data.library, shelf));
+  books = sortBooks(books);
   const shown = limit ? books.slice(0, limit) : books;
   sec.innerHTML = `<div class="case-top">
       <h2 class="plaque">${esc(title)}</h2>
@@ -472,7 +509,7 @@ function bookEl(b, showShelf) {
   a.className = 'vol';
   a.href = 'reader.html?' + keepParams({ id: b.id });
   const shelf = data.shelves.find(s => s.id === b.shelf);
-  const sub = showShelf && shelf ? 'ตู้ ' + shelf.name : b.author;
+  const sub = [yearOf(b) && 'พ.ศ. ' + yearOf(b), showShelf && shelf ? 'ตู้ ' + shelf.name : b.author].filter(Boolean).join(' · ');
   a.innerHTML = `<span class="cover" style="background:${cloth(b.title)}"><span class="ph" aria-hidden="true">${esc(b.title)}</span></span>
     <span class="label"><span class="t">${esc(b.title)}</span>${sub ? `<span class="au">${esc(sub)}</span>` : ''}</span>`;
   const cover = a.querySelector('.cover');

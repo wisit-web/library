@@ -126,6 +126,8 @@ td a{font-weight:700;white-space:nowrap}
 .kw-input{font-size:.875rem}
 #bookRows td .kw-input{min-width:200px}
 #linkRows td .kw-input{min-width:180px}
+.yr-input{width:5.5em!important;min-width:5.5em;text-align:center}
+.yr-input.bad{border-color:var(--danger,#b3261e);outline-color:var(--danger,#b3261e)}
 .bk-tools{display:grid;grid-template-columns:minmax(220px,2fr) repeat(3,minmax(140px,1fr));gap:var(--space-sm);margin:var(--space-md) 0 var(--space-sm)}
 .bk-tools label{font-size:.8125rem;font-weight:700;margin:0 0 2px;display:block}
 .bk-shown{font-size:.875rem;color:var(--ink-muted);margin:0 0 var(--space-sm)}
@@ -136,6 +138,7 @@ td a{font-weight:700;white-space:nowrap}
 #bookRows textarea{min-height:0;resize:none;overflow:hidden;line-height:1.45;padding:var(--space-sm)}
 #bookRows .book-id{display:block;font-size:.75rem;color:var(--ink-muted);margin-top:2px;word-break:break-all}
 #bookRows .au-cell{min-width:150px;width:14%}
+#bookRows select{min-width:150px}
 @media (max-width:860px){.bk-tools{grid-template-columns:1fr 1fr}.bk-tools .bk-q{grid-column:1/-1}}
 .keyline{display:flex;gap:var(--space-sm);align-items:center;flex-wrap:wrap;font-size:.875rem;color:var(--ink-muted)}
 @media (max-width:860px){.grid{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
@@ -189,7 +192,10 @@ td a{font-weight:700;white-space:nowrap}
           <div><label for="bShelf">ตู้หนังสือ</label><select id="bShelf"></select></div>
         </div>
         <label for="bDesc">คำอธิบาย</label><textarea id="bDesc"></textarea>
-        <label for="bKeywords">คำสำคัญ</label><input id="bKeywords" class="kw-input" type="text" list="kwList" autocomplete="off" placeholder="เช่น ประชาธิปไตย, การเลือกตั้ง">
+        <div class="row2">
+          <div><label for="bKeywords">คำสำคัญ</label><input id="bKeywords" class="kw-input" type="text" list="kwList" autocomplete="off" placeholder="เช่น ประชาธิปไตย, การเลือกตั้ง"></div>
+          <div><label for="bYear">ปีที่พิมพ์ (พ.ศ.)</label><input id="bYear" type="text" inputmode="numeric" maxlength="4" placeholder="เช่น 2568" autocomplete="off"></div>
+        </div>
         <label class="check"><input id="autoCover" type="checkbox" checked> สร้างรูปปกจากหน้าแรกของ PDF (หน้าห้องสมุดโหลดเร็วขึ้น)</label>
         <div class="mt"><button class="kpi-btn is-primary" id="upload">อัปโหลดหนังสือ</button></div>
         <div class="status" id="upStatus"></div>
@@ -293,6 +299,7 @@ td a{font-weight:700;white-space:nowrap}
         </div>
         <div class="row2">
           <div><label for="dKeywords">คำสำคัญ (ใช้กับทุกเล่ม เว้นว่างได้)</label><input id="dKeywords" class="kw-input" type="text" list="kwList" autocomplete="off"></div>
+          <div><label for="dYear">ปีที่พิมพ์ พ.ศ. (ใช้กับทุกเล่ม เว้นว่างได้)</label><input id="dYear" type="text" inputmode="numeric" maxlength="4" autocomplete="off"></div>
         </div>
         <label class="check"><input id="dCover" type="checkbox" checked> สร้างรูปปกจากหน้าแรกของ PDF</label>
         <div class="table-wrap mt">
@@ -322,7 +329,7 @@ td a{font-weight:700;white-space:nowrap}
         </div>
         <div class="table-wrap mt">
           <table>
-            <thead><tr><th><input type="checkbox" id="lAll" checked aria-label="เลือกทั้งหมด"></th><th>ชื่อหนังสือ</th><th>ผู้แต่ง</th><th>คำสำคัญ</th><th>ที่มา</th><th>ขนาด</th><th>สถานะ</th></tr></thead>
+            <thead><tr><th><input type="checkbox" id="lAll" checked aria-label="เลือกทั้งหมด"></th><th>ชื่อหนังสือ</th><th>ผู้แต่ง</th><th>ปีที่พิมพ์</th><th>คำสำคัญ</th><th>ที่มา</th><th>ขนาด</th><th>สถานะ</th></tr></thead>
             <tbody id="linkRows"></tbody>
           </table>
         </div>
@@ -396,22 +403,22 @@ td a{font-weight:700;white-space:nowrap}
     <div class="panel mt">
       <h2 id="bookCount">หนังสือทั้งหมด</h2>
       <p class="hint" style="margin-top:0">คำสำคัญคั่นด้วยจุลภาค (,) เช่น “ประชาธิปไตย, การเลือกตั้ง” ระหว่างพิมพ์จะมีคำที่เคยใช้แล้วให้เลือก ช่วยให้สะกดตรงกัน</p>
-      <p id="kwFillRow" hidden><button class="kpi-btn" id="kwFill">เติมคำสำคัญจากห้องสมุดต้นทาง</button> <span class="hint" id="kwFillInfo"></span></p>
+      <p id="kwFillRow" hidden><button class="kpi-btn" id="kwFill">เติมคำสำคัญและปีที่พิมพ์อัตโนมัติ</button> <span class="hint" id="kwFillInfo"></span></p>
       <div class="status" id="kwFillStatus"></div>
       <datalist id="kwList"></datalist>
       <div class="bk-tools" id="bkTools">
-        <div class="bk-q"><label for="bkFind">ค้นหาในรายการ</label><input type="text" id="bkFind" placeholder="ชื่อหนังสือ ผู้แต่ง หรือคำสำคัญ" autocomplete="off"></div>
+        <div class="bk-q"><label for="bkFind">ค้นหาในรายการ</label><input type="text" id="bkFind" placeholder="ชื่อหนังสือ ผู้แต่ง คำสำคัญ หรือปีที่พิมพ์" autocomplete="off"></div>
         <div><label for="bkShelf">ตู้</label><select id="bkShelf"></select></div>
         <div><label for="bkWhich">แสดงเฉพาะ</label><select id="bkWhich">
-          <option value="">ทุกเล่ม</option><option value="nokw">ยังไม่มีคำสำคัญ</option><option value="noau">ยังไม่มีผู้แต่ง</option>
+          <option value="">ทุกเล่ม</option><option value="nokw">ยังไม่มีคำสำคัญ</option><option value="noyear">ยังไม่มีปีที่พิมพ์</option><option value="noau">ยังไม่มีผู้แต่ง</option>
           <option value="noidx">ไม่แสดงใน Google</option><option value="scan">ไฟล์สแกนที่ยังไม่ทำ OCR</option></select></div>
         <div><label for="bkSort">เรียงตาม</label><select id="bkSort">
-          <option value="new">เพิ่มล่าสุดก่อน</option><option value="old">เพิ่มก่อนอยู่บน</option><option value="title">ชื่อหนังสือ ก–ฮ</option><option value="author">ผู้แต่ง ก–ฮ</option></select></div>
+          <option value="new">เพิ่มล่าสุดก่อน</option><option value="old">เพิ่มก่อนอยู่บน</option><option value="year-new">ปีที่พิมพ์ ใหม่ไปเก่า</option><option value="year-old">ปีที่พิมพ์ เก่าไปใหม่</option><option value="title">ชื่อหนังสือ ก–ฮ</option><option value="author">ผู้แต่ง ก–ฮ</option></select></div>
       </div>
       <p class="bk-shown" id="bkShown" aria-live="polite"></p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>ชื่อหนังสือ</th><th>ผู้แต่ง</th><th>คำสำคัญ</th><th>ตู้</th><th title="ให้ Google ค้นเจอหน้าของเล่มนี้">แสดงใน Google</th><th></th><th></th></tr></thead>
+          <thead><tr><th>ชื่อหนังสือ</th><th>ผู้แต่ง</th><th>ปีที่พิมพ์<br><small>(พ.ศ.)</small></th><th>คำสำคัญ</th><th>ตู้</th><th title="ให้ Google ค้นเจอหน้าของเล่มนี้">แสดงใน Google</th><th></th><th></th></tr></thead>
           <tbody id="bookRows"></tbody>
         </table>
       </div>
@@ -667,6 +674,27 @@ function renderShelves() {
     box.appendChild(card);
   });
 }
+/* ปีที่พิมพ์ เก็บเป็น พ.ศ. (books[].year) ถ้าพิมพ์ ค.ศ. มา (เช่น 2015) จะแปลงเป็น พ.ศ. ให้ รองรับเลขไทย */
+function normYear(v) {
+  const m = String(v == null ? '' : v).replace(/[๐-๙]/g, d => '๐๑๒๓๔๕๖๗๘๙'.indexOf(d)).match(/\d{4}/);
+  if (!m) return null;
+  let y = +m[0];
+  if (y >= 1800 && y < 2300) y += 543;
+  return y >= 2300 && y <= 2800 ? y : null;
+}
+// ช่องปีที่พิมพ์: แจ้งเมื่อพิมพ์ไม่ถูก และแสดงเป็น พ.ศ. เมื่อออกจากช่อง
+function bindYear(inp, onSet) {
+  inp.addEventListener('input', () => {
+    const v = inp.value.trim(), y = normYear(v);
+    inp.classList.toggle('bad', !!v && (v.length >= 4 && !y));
+    if (!v) onSet(null); else if (y) onSet(y);
+  });
+  inp.addEventListener('change', () => {
+    const v = inp.value.trim(), y = normYear(v);
+    if (y) { inp.value = y; inp.classList.remove('bad'); inp.title = ''; }
+    else if (v) { inp.classList.add('bad'); inp.title = 'พิมพ์ปี พ.ศ. 4 หลัก เช่น 2568'; }
+  });
+}
 const BK_PAGE = 50;
 let bkLimit = BK_PAGE;
 const bkNorm = v => (window.KpiText ? KpiText.normalize(String(v || '')).norm : String(v || '').toLowerCase().replace(/\s+/g, ''));
@@ -676,15 +704,17 @@ function bkFiltered() {
     if (sh && b.shelf !== sh) return false;
     if (w === 'nokw' && (b.keywords || []).length) return false;
     if (w === 'noau' && String(b.author || '').trim()) return false;
+    if (w === 'noyear' && b.year) return false;
     if (w === 'noidx' && !b.noindex) return false;
     if (w === 'scan' && !isScanned(b)) return false;
     if (!q) return true;
-    return [b.title, b.author, (b.keywords || []).join(' '), b.id].some(v => bkNorm(v).includes(q));
+    return [b.title, b.author, (b.keywords || []).join(' '), b.id, b.year].some(v => bkNorm(v).includes(q));
   });
   const cmp = k => (x, y) => String(x.b[k] || '￿').localeCompare(String(y.b[k] || '￿'), 'th');
   if (so === 'new') list.reverse();
   else if (so === 'title') list.sort(cmp('title'));
   else if (so === 'author') list.sort(cmp('author'));
+  else if (so === 'year-new' || so === 'year-old') list.sort((x, y) => (!x.b.year - !y.b.year) || (so === 'year-new' ? (y.b.year || 0) - (x.b.year || 0) : (x.b.year || 0) - (y.b.year || 0)));
   return list;
 }
 function bkFit(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
@@ -699,25 +729,27 @@ function renderBooks() {
   $('#bkTools').hidden = data.books.length < 2;
   const tb = $('#bookRows');
   tb.innerHTML = '';
-  if (!data.books.length) { $('#bkShown').textContent = ''; $('#bkMore').hidden = true; tb.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">ยังไม่มีหนังสือ เพิ่มเล่มแรกจากแบบฟอร์มด้านบน</td></tr>'; return; }
+  if (!data.books.length) { $('#bkShown').textContent = ''; $('#bkMore').hidden = true; tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted)">ยังไม่มีหนังสือ เพิ่มเล่มแรกจากแบบฟอร์มด้านบน</td></tr>'; return; }
   const list = bkFiltered(), show = list.slice(0, bkLimit);
   const filtering = $('#bkFind').value.trim() || $('#bkShelf').value || $('#bkWhich').value;
   $('#bkShown').textContent = filtering ? `พบ ${list.length} เล่ม จากทั้งหมด ${data.books.length} เล่ม` : (data.books.length > show.length ? `แสดง ${show.length} เล่มแรก จาก ${data.books.length} เล่ม` : '');
   const more = list.length - show.length;
   $('#bkMore').hidden = more <= 0;
   $('#bkMore').textContent = `แสดงเพิ่มอีก ${Math.min(more, BK_PAGE)} เล่ม (เหลือ ${more})`;
-  if (!list.length) { tb.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">ไม่พบหนังสือที่ตรงกับเงื่อนไข ลองพิมพ์คำอื่น หรือเปลี่ยนตัวเลือกด้านบน</td></tr>'; return; }
+  if (!list.length) { tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted)">ไม่พบหนังสือที่ตรงกับเงื่อนไข ลองพิมพ์คำอื่น หรือเปลี่ยนตัวเลือกด้านบน</td></tr>'; return; }
   show.forEach(({ b }) => {
     const tr = document.createElement('tr');
     const cover = b.cover ? `<img class="thumb" src="${esc(b.cover)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="thumb"></span>';
     tr.innerHTML = `<td class="ttl-cell"><div class="ttl-wrap">${cover}<div style="flex:1;min-width:0"><textarea rows="1" aria-label="ชื่อหนังสือ">${esc(b.title)}</textarea><span class="book-id">รหัส: ${esc(b.id)}${b.added ? ' · เพิ่มเมื่อ ' + esc(b.added) : ''}</span></div></div></td>
       <td class="au-cell"><textarea rows="1" aria-label="ผู้แต่ง">${esc(b.author)}</textarea></td>
+      <td><input type="text" class="yr-input" inputmode="numeric" maxlength="4" placeholder="พ.ศ." value="${esc(b.year || '')}" aria-label="ปีที่พิมพ์ พ.ศ."></td>
       <td><input type="text" class="kw-input" list="kwList" autocomplete="off" value="${esc((b.keywords || []).join(', '))}" aria-label="คำสำคัญ"></td>
       <td><select aria-label="ตู้หนังสือ">${shelfOptions(b.shelf)}</select></td>
       <td style="text-align:center"><input type="checkbox" class="gidx" ${b.noindex ? '' : 'checked'} aria-label="แสดงใน Google"></td>
       <td><a href="reader.html?id=${encodeURIComponent(b.id)}" target="_blank">เปิดอ่าน</a>${b.page ? `<br><a href="${esc(b.page)}" target="_blank">หน้าของเล่ม</a>` : ''}</td>
       <td><button class="danger">ลบ</button></td>`;
     const [t, a] = tr.querySelectorAll('textarea'), k = tr.querySelector('.kw-input'), s = tr.querySelector('select');
+    bindYear(tr.querySelector('.yr-input'), y => { if (y) b.year = y; else delete b.year; setDirty(); });
     [t, a].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); }));
     k.oninput = () => { const v = parseKw(k.value); if (v.length) b.keywords = v; else delete b.keywords; setDirty(); };
     k.onchange = () => { k.value = (b.keywords || []).join(', '); renderKwFill(); };
@@ -774,7 +806,7 @@ function status(sel, text, kind) { const el = $(sel); el.className = 'status' + 
 function setBusy(v) { busy = v; ['#upload', '#driveCheck', '#driveImport', '#tiBuild', '#r2Connect', '#r2MoveBtn', '#ocrStart', '#linkCheck', '#linkImport', '#seoBuild', '#gscMake', '#kwFill'].forEach(s => $(s).disabled = v); $('#save').disabled = v || !dirty; }
 
 /* ---------- เพิ่มหนังสือหนึ่งเล่ม (ใช้ทั้งไฟล์จากเครื่องและจาก Google Drive) ---------- */
-async function addBook({ blob, fileName, title, author = '', shelf, description = '', source = '', makeCover = true, id: fixedId, preKey, coverBlob, sourcePage, keywords = [] }, onStep = () => {}) {
+async function addBook({ blob, fileName, title, author = '', shelf, description = '', source = '', makeCover = true, id: fixedId, preKey, coverBlob, sourcePage, keywords = [], year }, onStep = () => {}) {
   const id = fixedId || uniqueId(slug(String(fileName).replace(/\.pdf$/i, '')) || 'book-' + Date.now().toString(36), data.books);
   const changes = [];
   let file = `books/${id}.pdf`;
@@ -810,6 +842,7 @@ async function addBook({ blob, fileName, title, author = '', shelf, description 
   const next = structuredClone(data);
   const book = { id, title, author, shelf, file, size: blob.size, cover, description };
   if (keywords && keywords.length) book.keywords = normKw(keywords);
+  if (normYear(year)) book.year = normYear(year);
   if (cfg.r2) next.library.filesBase = cfg.r2.base;
   if (text) { book.text = `text/${id}.json`; book.textChars = text.chars; book.pages = text.pages; }
   if (source) book.source = source;
@@ -835,11 +868,11 @@ $('#upload').onclick = async () => {
   try {
     const added = await addBook({
       blob: pickedFile, fileName: pickedFile.name, title, author: $('#bAuthor').value.trim(),
-      shelf: $('#bShelf').value, description: $('#bDesc').value.trim(), makeCover: $('#autoCover').checked, keywords: parseKw($('#bKeywords').value)
+      shelf: $('#bShelf').value, description: $('#bDesc').value.trim(), makeCover: $('#autoCover').checked, keywords: parseKw($('#bKeywords').value), year: $('#bYear').value
     }, t => status('#upStatus', t));
     pickedFile = null; $('#pdf').value = '';
     drop.textContent = 'ลากไฟล์ PDF มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์';
-    ['#bTitle', '#bAuthor', '#bDesc', '#bKeywords'].forEach(s => $(s).value = '');
+    ['#bTitle', '#bAuthor', '#bDesc', '#bKeywords', '#bYear'].forEach(s => $(s).value = '');
     if (isScanned(added)) { ocrPick.add(added.id); renderOcr(); }
     status('#upStatus', `เพิ่ม “${title}” แล้ว หนังสือจะขึ้นบนเว็บภายใน 1–2 นาที` +
       (isScanned(added) ? ' เล่มนี้เป็นไฟล์สแกน ทำ OCR ได้ในกล่อง “OCR สำหรับไฟล์สแกน” เพื่อให้ค้นหาคำได้' : ''), 'ok');
@@ -1030,7 +1063,7 @@ $('#driveImport').onclick = async () => {
   if (!data.shelves.length) return status('#driveStatus', 'เพิ่มตู้หนังสืออย่างน้อยหนึ่งตู้ก่อน', 'err');
   const empty = todo.find(it => !it.title.trim());
   if (empty) return status('#driveStatus', 'มีไฟล์ที่ยังไม่มีชื่อหนังสือ: ' + empty.name, 'err');
-  const shelf = $('#dShelf').value, author = $('#dAuthor').value.trim(), makeCover = $('#dCover').checked, keywords = parseKw($('#dKeywords').value);
+  const shelf = $('#dShelf').value, author = $('#dAuthor').value.trim(), makeCover = $('#dCover').checked, keywords = parseKw($('#dKeywords').value), year = $('#dYear').value;
   setBusy(true);
   let ok = 0, fail = 0;
   for (const [i, it] of todo.entries()) {
@@ -1045,7 +1078,7 @@ $('#driveImport').onclick = async () => {
           : await drive('/' + it.id, { alt: 'media' }, { blob: true, onProgress });
         const head = new Uint8Array(await blob.slice(0, 5).arrayBuffer());
         if (String.fromCharCode(...head) !== '%PDF-') throw new Error('ไฟล์ที่ได้ไม่ใช่ PDF');
-        await addBook({ blob, fileName: it.name, title: it.title.trim(), author, shelf, source: driveUrl(it.id), makeCover, keywords }, t => setRow(it, t));
+        await addBook({ blob, fileName: it.name, title: it.title.trim(), author, shelf, source: driveUrl(it.id), makeCover, keywords, year }, t => setRow(it, t));
         it.state = 'done'; it.include = false;
         setRow(it, 'นำเข้าแล้ว', 'ok');
         ok++;
@@ -1141,7 +1174,7 @@ function parseElib(html) {
   const description = [[pub, year].filter(Boolean).join(' '), series].filter(Boolean).join(' | ');
   // หัวเรื่อง (MARC 650/651/600/610/653) เป็นคำสำคัญ: ใช้หัวเรื่องหลัก ($a) เช่น "ประชาธิปไตย -- ไทย" → "ประชาธิปไตย"
   const keywords = normKw(['650', '651', '600', '610', '653'].flatMap(t => (f[t] || []).map(x => marcClean((x.a || [])[0] || ''))));
-  return { bid, cover: /DefaultCover/i.test(cvr) ? '' : cvr, files, title, author, description, keywords };
+  return { bid, cover: /DefaultCover/i.test(cvr) ? '' : cvr, files, title, author, description, keywords, year: normYear(first('260', 'c') || first('264', 'c')) };
 }
 function volumeLabel(fn, i, total) {
   if (total <= 1) return '';
@@ -1180,7 +1213,7 @@ async function inspectLink(raw) {
       return pick.map(f => ({
         url: new URL(`opac?op=mmvw&db=${encodeURIComponent(db)}&skin=${encodeURIComponent(skin)}&mmid=${f.mmid}&bid=${encodeURIComponent(bid)}`, u).href,
         title: info.title + volumeLabel(f.fn, all.indexOf(f), all.length),
-        author: info.author, description: info.description, keywords: info.keywords,
+        author: info.author, description: info.description, keywords: info.keywords, year: info.year || null,
         cover: info.cover ? new URL(info.cover, u).href : '', sourcePage: record,
         idHint: `${hostSlug(u.href)}-${f.mmid}`, origin: 'ห้องสมุด ' + u.hostname.replace(/^www\./, '')
       }));
@@ -1250,11 +1283,13 @@ function renderLinks() {
     tr.innerHTML = `<td><input type="checkbox" ${it.include ? 'checked' : ''} aria-label="เลือก"></td>
       <td><input type="text" value="${esc(it.title)}" aria-label="ชื่อหนังสือ"></td>
       <td><input type="text" value="${esc(it.author || '')}" aria-label="ผู้แต่ง"></td>
+      <td><input type="text" class="yr-input" inputmode="numeric" maxlength="4" placeholder="พ.ศ." value="${esc(it.year || '')}" aria-label="ปีที่พิมพ์ พ.ศ."></td>
       <td><input type="text" class="kw-input" list="kwList" autocomplete="off" value="${esc((it.keywords || []).join(', '))}" aria-label="คำสำคัญ"></td>
       <td><a href="${esc(it.sourcePage || it.url)}" target="_blank" rel="noopener">${esc(it.origin || 'ลิงก์')}</a>${it.cover ? '<br><span class="hint">มีปก</span>' : ''}</td>
       <td>${it.size ? MB(it.size) : '–'}</td>
       <td class="st ${it.state === 'done' ? 'ok' : it.state === 'error' ? 'err' : ''}">${esc(it.note || '')}</td>`;
-    const [chk, title, author, kwIn] = tr.querySelectorAll('input');
+    const [chk, title, author, yrIn, kwIn] = tr.querySelectorAll('input');
+    bindYear(yrIn, y => { it.year = y; });
     kwIn.oninput = () => { it.keywords = parseKw(kwIn.value); };
     chk.onchange = () => { it.include = chk.checked; tr.className = it.include ? '' : 'off'; syncLinkBtn(); };
     title.oninput = () => { it.title = title.value; };
@@ -1314,7 +1349,7 @@ $('#linkImport').onclick = async () => {
       }
       const added = await withRetry(() => addBook({
         blob, fileName: id + '.pdf', id, preKey: key, coverBlob, title: it.title.trim(), author: (it.author || '').trim(),
-        shelf, description: it.description || '', source: it.url, sourcePage: it.sourcePage || '', makeCover: true, keywords: it.keywords || []
+        shelf, description: it.description || '', source: it.url, sourcePage: it.sourcePage || '', makeCover: true, keywords: it.keywords || [], year: it.year
       }, t => setLinkRow(it, t)), sec => setLinkRow(it, `GitHub ขอให้รอสักครู่ จะลองใหม่ใน ${sec} วินาที`));
       it.state = 'done'; it.include = false;
       if (isScanned(added)) { ocrPick.add(added.id); renderOcr(); setLinkRow(it, 'นำเข้าแล้ว เป็นไฟล์สแกน ทำ OCR ได้ในกล่อง “OCR สำหรับไฟล์สแกน”', 'ok'); }
@@ -1360,30 +1395,41 @@ function suggestKw(inp) {
   $('#kwList').innerHTML = opts.map(k => `<option value="${esc(prefix + k)}"></option>`).join('');
 }
 
-// เติมคำสำคัญให้หนังสือที่นำเข้าจากห้องสมุด ELIB ไปแล้ว (จากหัวเรื่องในหน้ารายการต้นทาง)
-const kwFillCandidates = () => data.books.filter(b => !(b.keywords && b.keywords.length) && /\/opac\?[^#]*\bop=dsp\b/i.test(b.sourcePage || ''));
+// เติมคำสำคัญและปีที่พิมพ์ให้เล่มที่มีอยู่แล้ว
+// - เล่มที่นำเข้าจากห้องสมุด ELIB: อ่านหัวเรื่องและปีพิมพ์จากหน้ารายการต้นทาง (ต้องตั้งค่า R2/Worker)
+// - เล่มที่คำอธิบายมีปี เช่น "สถาบันพระปกเกล้า 2558": ใช้ปีนั้น (ไม่ต้องต่อเน็ต)
+const isElib = b => /\/opac\?[^#]*\bop=dsp\b/i.test(b.sourcePage || '');
+const descYear = b => { const m = String(b.description || '').match(/(?:^|\D)((?:25|24)\d\d|(?:19|20)\d\d)(?!\d)/); return m ? normYear(m[1]) : null; };
+const kwFillCandidates = () => data.books.filter(b =>
+  (cfg.r2 && isElib(b) && (!(b.keywords && b.keywords.length) || !b.year)) || (!b.year && descYear(b)));
 function renderKwFill() {
   if (!data) return;
-  const n = kwFillCandidates().length;
-  $('#kwFillRow').hidden = !n || !cfg.r2;
-  $('#kwFillInfo').textContent = n ? `${n} เล่มที่นำเข้าจากห้องสมุด ELIB ยังไม่มีคำสำคัญ ระบบจะใช้หัวเรื่องของห้องสมุดต้นทาง` : '';
+  const list = kwFillCandidates(), n = list.length;
+  $('#kwFillRow').hidden = !n;
+  const noKw = list.filter(b => isElib(b) && !(b.keywords && b.keywords.length)).length, noYr = list.filter(b => !b.year).length;
+  $('#kwFillInfo').textContent = n ? [noKw && `${noKw} เล่มยังไม่มีคำสำคัญ`, noYr && `${noYr} เล่มยังไม่มีปีที่พิมพ์`].filter(Boolean).join(' และ ') + ' ระบบจะดึงจากห้องสมุดต้นทางหรือคำอธิบายของเล่ม' : '';
 }
 $('#kwFill').onclick = async () => {
   const list = kwFillCandidates();
   setBusy(true);
-  let got = 0; const pages = new Map();
+  let kwGot = 0, yrGot = 0; const pages = new Map();
   for (const [i, b] of list.entries()) {
-    status('#kwFillStatus', `กำลังอ่านหัวเรื่อง ${i + 1} / ${list.length}…`);
-    try {
-      if (!pages.has(b.sourcePage)) pages.set(b.sourcePage, parseElib((await fetchPage(b.sourcePage)).text));
-      const info = pages.get(b.sourcePage);
-      if (info && info.keywords.length) { b.keywords = info.keywords; got++; }
-    } catch (e) { if (/Worker|รหัสอัปโหลด/.test(e.message)) { status('#kwFillStatus', e.message, 'err'); break; } }
+    status('#kwFillStatus', `กำลังเติมข้อมูล ${i + 1} / ${list.length}…`);
+    if (cfg.r2 && isElib(b)) {
+      try {
+        if (!pages.has(b.sourcePage)) pages.set(b.sourcePage, parseElib((await fetchPage(b.sourcePage)).text));
+        const info = pages.get(b.sourcePage);
+        if (info && info.keywords.length && !(b.keywords && b.keywords.length)) { b.keywords = info.keywords; kwGot++; }
+        if (info && info.year && !b.year) { b.year = info.year; yrGot++; }
+      } catch (e) { if (/Worker|รหัสอัปโหลด/.test(e.message)) { status('#kwFillStatus', e.message, 'err'); break; } }
+    }
+    if (!b.year && descYear(b)) { b.year = descYear(b); yrGot++; }
   }
   setBusy(false);
-  if (got) setDirty();
+  if (kwGot || yrGot) setDirty();
   renderBooks(); renderKwFill();
-  status('#kwFillStatus', got ? `เติมคำสำคัญแล้ว ${got} เล่ม ตรวจในตาราง แล้วกด “บันทึกการแก้ไข”` : 'ไม่พบหัวเรื่องในห้องสมุดต้นทาง', got ? 'ok' : 'err');
+  const parts = [kwGot && `คำสำคัญ ${kwGot} เล่ม`, yrGot && `ปีที่พิมพ์ ${yrGot} เล่ม`].filter(Boolean);
+  status('#kwFillStatus', parts.length ? `เติมแล้ว: ${parts.join(' และ ')} ตรวจในตาราง แล้วกด “บันทึกการแก้ไข”` : 'ไม่พบข้อมูลในห้องสมุดต้นทาง', parts.length ? 'ok' : 'err');
 };
 
 /* ---------- ดัชนีค้นหาข้อความสำหรับเล่มเดิม ---------- */
@@ -2010,6 +2056,7 @@ async function getExcerpt(b) {
 }
 // ปี พ.ศ. ในคำอธิบาย → ค.ศ. สำหรับข้อมูล schema.org
 function yearOf(b) {
+  if (b.year) return String(b.year - 543);
   const m = String(b.description || '').match(/(?:^|\D)((?:19|20|24|25)\d\d)(?!\d)/);
   if (!m) return '';
   const y = +m[1];
@@ -2043,6 +2090,7 @@ function bookPageHtml(b, lib, shelf, excerpt) {
   const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
   const facts = [
     shelfName && `<div><dt>ตู้</dt><dd><a href="../../index.html?shelf=${encodeURIComponent(shelf.id)}">${esc(shelfName)}</a></dd></div>`,
+    b.year && `<div><dt>ปีที่พิมพ์</dt><dd><a href="../../index.html?year=${b.year}">พ.ศ. ${b.year}</a></dd></div>`,
     b.pages && `<div><dt>จำนวนหน้า</dt><dd>${b.pages} หน้า</dd></div>`,
     `<div><dt>รูปแบบ</dt><dd>PDF${b.size ? ' ' + MB(b.size) : ''}</dd></div>`
   ].filter(Boolean).join('');
@@ -2158,7 +2206,7 @@ function pagesToRefresh(before, after) {
     const o = before.books.find(x => x.id === b.id);
     if (!o) return false;
     if (!b.page) return false;   // เล่มที่ยังไม่มีหน้า สร้างจากปุ่มในกล่อง "ค้นหาเจอจาก Google"
-    return ['title', 'author', 'description', 'shelf', 'cover', 'file'].some(k => (o[k] || '') !== (b[k] || '')) ||
+    return ['title', 'author', 'description', 'shelf', 'cover', 'file', 'year'].some(k => (o[k] || '') !== (b[k] || '')) ||
       (o.keywords || []).join('|') !== (b.keywords || []).join('|') ||
       !!o.noindex !== !!b.noindex || shelfName(before, b.shelf) !== shelfName(after, b.shelf);
   }).map(b => b.id);
