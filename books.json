@@ -496,6 +496,21 @@
       "ocr": "ocr/c-2-combined.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-06"
+    },
+    {
+      "id": "kpi-lib-8332",
+      "title": "วัดระดับการบริหารจัดการที่ดี",
+      "author": "ดร.ถวิลวดี บุรีกุล ศ.นพ.วันชัย วัฒนศัพท์ ศ.ดร.ติน ปรัชญพฤทธิ์ รศ.ดร.พัชรี สิโรรส รศ.ดร.อัมพร ธำรงลักษณ์ ผศ.ดร.มานวิภา อินทรทัต อ.วลัยภรณ์ อัตตะนันทน์ ดร.บรรเจิด สิงคะเนติ นายวิศิษฎ ชัชวาลทิพากร",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/kpi-lib-8332.pdf",
+      "size": 33589638,
+      "cover": "covers/kpi-lib-8332.jpg",
+      "description": "สถาบันพระปกเกล้า 2547 | หนังสือชุดธรรมาภิบาล",
+      "text": "text/kpi-lib-8332.json",
+      "textChars": 0,
+      "pages": 185,
+      "source": "https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=8332&bid=6517",
+      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=6517&skin=S"
     }
   ]
 }
