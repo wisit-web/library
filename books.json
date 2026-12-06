@@ -844,6 +844,30 @@
       "added": "2026-12-06",
       "page": "b/b13157/",
       "updated": "2026-12-06"
+    },
+    {
+      "id": "mic-13306",
+      "title": "คู่มือการมีส่วนร่วมของประชาชน : การตัดสินใจที่ดีกว่าโดยให้ชุมชนมีส่วนร่วม (ไฟล์ 3)",
+      "author": "เครตัน, เจมส์ แอล",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/mic-13306.pdf",
+      "size": 37706148,
+      "cover": "covers/mic-13306.jpg",
+      "description": "สถาบันพระปกเกล้า 2551",
+      "keywords": [
+        "การมีส่วนร่วมของประชาชน",
+        "การประชุมสาธารณะ",
+        "เทคนิคการมีส่วนร่วม"
+      ],
+      "year": 2551,
+      "text": "text/mic-13306.json",
+      "textChars": 629634,
+      "pages": 394,
+      "source": "https://mic.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=13306&bid=11758",
+      "sourcePage": "https://mic.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=11758&skin=S",
+      "added": "2026-12-06",
+      "page": "b/mic-13306/",
+      "updated": "2026-12-06"
     }
   ]
 }
