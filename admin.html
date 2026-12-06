@@ -257,6 +257,12 @@ td a{font-weight:700;white-space:nowrap}
       <p id="storeNow" style="margin:0"></p>
       <div class="meter" id="ghMeter" hidden><i></i></div>
       <p class="hint" id="ghUsage"></p>
+      <div id="r2UseBox" hidden style="margin-bottom:var(--space-md)">
+        <div class="meter" id="r2Meter"><i></i></div>
+        <p class="hint" id="r2Usage" style="margin:0"></p>
+        <p class="hint" id="r2UseMore" style="margin:2px 0 0"></p>
+        <button class="kpi-view-all" id="r2UseRefresh" style="font-size:.875rem;padding:0">ตรวจพื้นที่ R2 อีกครั้ง</button>
+      </div>
       <div id="r2Form">
         <div class="row2">
           <div><label for="r2Base">ที่อยู่ Worker ของ R2</label><input id="r2Base" type="text" placeholder="https://library-files.ชื่อบัญชี.workers.dev" autocomplete="off"></div>
@@ -465,6 +471,7 @@ async function gh(path, { method = 'GET', body, accept = 'application/vnd.github
 
 // รวมทุกการเปลี่ยนแปลงเป็น commit เดียว: content = base64 เพื่อเพิ่ม/แก้ไฟล์, content = null เพื่อลบไฟล์
 async function commitFiles(changes, message, onStep = () => {}) {
+  r2UseAt = 0;   // ไฟล์ใน R2 อาจเปลี่ยน ให้ตรวจพื้นที่ใหม่ครั้งถัดไป
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const ref = await gh(`${repoPath()}/git/ref/heads/${cfg.branch}`);
@@ -1554,6 +1561,8 @@ function renderStorage() {
     $('#ghUsage').textContent = `พื้นที่บน GitHub ใช้ไป ${MB(ghBytes)} จาก 1,000 MB (${pct.toFixed(0)}%)` +
       (pct >= 80 && !on ? ' ใกล้เต็มแล้ว ควรเริ่มใช้ R2' : '');
   }
+  renderR2Usage();
+  if (on) loadR2Usage();
   $('#r2Form').hidden = on && !r2Editing;
   $('#r2On').hidden = !on || r2Editing;
   if (on) { $('#r2Base').value = cfg.r2.base; $('#r2Token').value = cfg.r2.token; }
@@ -1566,6 +1575,51 @@ function renderStorage() {
     $('#r2MoveBtn').textContent = `ย้าย ${left.length} เล่มไป R2`;
   }
 }
+/* ---------- พื้นที่ที่ใช้ใน R2 (ถาม Worker ผ่าน /__usage) ----------
+   R2 ใช้ฟรีได้ 10 GB ต่อเดือน เกินจากนั้นคิดเงินตามขนาดที่เก็บ */
+const R2_FREE = 10 * 1e9;
+let r2Use = null, r2UseAt = 0, r2UseBusy = false, r2UseErr = '';
+const sizeText = n => n >= 1e9 ? (n / 1e9).toFixed(2) + ' GB' : n >= 1048576 ? MB(n) : n ? Math.max(1, Math.round(n / 1024)) + ' KB' : '0 MB';
+const groupName = { books: 'ไฟล์หนังสือ', covers: 'ปก', text: 'ข้อความสำหรับค้นหา' };
+async function loadR2Usage(force) {
+  if (!cfg.r2 || r2UseBusy || (!force && Date.now() - r2UseAt < 60000)) return;
+  r2UseBusy = true; r2UseErr = ''; renderR2Usage();
+  try {
+    const r = await fetch(cfg.r2.base + '/__usage', { headers: { Authorization: 'Bearer ' + cfg.r2.token }, cache: 'no-store' });
+    const j = await r.json().catch(() => null);
+    if (r.status === 404 || !j || j.ok === undefined) throw new Error('old');
+    if (!j.ok) throw new Error(j.error === 'bad-token' ? 'รหัสอัปโหลดไม่ตรงกับ Worker' : 'Worker ยังตั้งค่าไม่ครบ');
+    r2Use = j; r2UseAt = Date.now();
+  } catch (e) {
+    r2UseErr = e.message === 'old'
+      ? 'ยังดูพื้นที่ R2 ไม่ได้ เพราะ Worker ยังเป็นโค้ดรุ่นเก่า ให้นำโค้ดจากไฟล์ cloudflare/worker.js ไปวางแทนใน Worker แล้วกด Deploy (ดูวิธีใน README หัวข้อ “ดูพื้นที่ R2”)'
+      : (/fetch|network/i.test(e.message) ? 'ติดต่อ Worker ไม่ได้ ลองใหม่อีกครั้ง' : e.message);
+    r2UseAt = Date.now();
+  }
+  r2UseBusy = false; renderR2Usage();
+}
+function renderR2Usage() {
+  const box = $('#r2UseBox');
+  box.hidden = !cfg.r2;
+  if (!cfg.r2) return;
+  const meter = $('#r2Meter');
+  $('#r2UseRefresh').disabled = r2UseBusy;
+  if (r2UseBusy && !r2Use) { meter.hidden = true; $('#r2Usage').textContent = 'กำลังตรวจพื้นที่ R2…'; $('#r2UseMore').textContent = ''; return; }
+  if (r2UseErr && !r2Use) { meter.hidden = true; $('#r2Usage').textContent = r2UseErr; $('#r2UseMore').textContent = ''; return; }
+  if (!r2Use) { meter.hidden = true; $('#r2Usage').textContent = ''; return; }
+  const pct = r2Use.bytes / R2_FREE * 100;
+  meter.hidden = false;
+  meter.classList.toggle('warn', pct >= 80);
+  $('#r2Meter i').style.width = Math.min(100, pct).toFixed(1) + '%';
+  $('#r2Usage').textContent = `พื้นที่บน R2 ใช้ไป ${sizeText(r2Use.bytes)} จาก 10 GB ที่ใช้ฟรี (${pct < 1 && r2Use.bytes ? 'ไม่ถึง 1' : pct.toFixed(0)}%) รวม ${r2Use.objects.toLocaleString('th-TH')} ไฟล์` +
+    (pct >= 100 ? ' เกินส่วนที่ใช้ฟรีแล้ว ส่วนที่เกินคิดเงินราว 0.015 ดอลลาร์ต่อ GB ต่อเดือน' : pct >= 80 ? ' ใกล้ครบส่วนที่ใช้ฟรีแล้ว' : '') +
+    (r2Use.truncated ? ' (นับได้แค่ 100,000 ไฟล์แรก)' : '');
+  const parts = Object.entries(r2Use.groups || {}).sort((x, y) => y[1].bytes - x[1].bytes)
+    .map(([g, v]) => `${groupName[g] || g} ${sizeText(v.bytes)} (${v.objects.toLocaleString('th-TH')} ไฟล์)`);
+  const when = new Date(r2Use.at || r2UseAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+  $('#r2UseMore').textContent = (parts.length ? parts.join(' · ') + ' — ' : '') + 'ตรวจเมื่อ ' + when + ' น.' + (r2UseErr ? ' (ตรวจล่าสุดไม่สำเร็จ: ' + r2UseErr + ')' : '');
+}
+$('#r2UseRefresh').onclick = () => loadR2Usage(true);
 let r2Editing = false;
 $('#r2Edit').onclick = () => { r2Editing = true; renderStorage(); $('#r2Base').focus(); };
 /* ---------- รหัสที่บันทึกไว้ในเครื่องนี้ ---------- */
@@ -1653,6 +1707,7 @@ $('#r2Connect').onclick = async () => {
     await r2Delete(r2Url('__test/probe.pdf'));
     r2Editing = false; saveCfg(); renderStorage();
     status('#r2Status', 'เชื่อมต่อ R2 สำเร็จ หนังสือที่เพิ่มต่อจากนี้จะเก็บไฟล์ PDF ที่ R2', 'ok');
+    r2Use = null; loadR2Usage(true);
   } catch (e) {
     if (!r2Editing) cfg.r2 = null; else loadR2FromStore();
     status('#r2Status', e.message, 'err');
