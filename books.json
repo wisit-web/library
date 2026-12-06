@@ -17,6 +17,12 @@
   },
   "shelves": [
     {
+      "id": "shelf-mx1qubai",
+      "name": "งานวิจัย",
+      "description": "",
+      "color": "forest"
+    },
+    {
       "id": "general",
       "name": "หนังสือทั่วไป",
       "description": "หนังสือและสิ่งพิมพ์เผยแพร่สำหรับบุคคลทั่วไป",
@@ -27,12 +33,6 @@
       "name": "เอกสารและบันทึก",
       "description": "เอกสารประกอบการบรรยายและบันทึกการประชุม",
       "color": "teak"
-    },
-    {
-      "id": "shelf-mx1qubai",
-      "name": "งานวิจัย",
-      "description": "",
-      "color": "forest"
     },
     {
       "id": "shelf-mx9rtcn5",
