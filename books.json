@@ -823,6 +823,27 @@
       "added": "2026-12-06",
       "page": "b/b13158/",
       "updated": "2026-12-06"
+    },
+    {
+      "id": "b13157",
+      "title": "รายงานการศึกษา  เรื่อง การมีส่วนร่วมของประชาชน ในกระบวนการนโยบายสาธารณะ",
+      "author": "สถาบันพระปกเกล้า",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/b13157.pdf",
+      "size": 28015239,
+      "cover": "covers/b13157.jpg",
+      "description": "สนับสนุนโดย มูลนิธิเอเชีย\n(The Asia Foundation)",
+      "keywords": [
+        "การมีส่วนร่วมของประชาชน",
+        "นโยบายสาธารณะ"
+      ],
+      "year": 2552,
+      "text": "text/b13157.json",
+      "textChars": 741776,
+      "pages": 465,
+      "added": "2026-12-06",
+      "page": "b/b13157/",
+      "updated": "2026-12-06"
     }
   ]
 }
