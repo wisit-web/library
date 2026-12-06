@@ -885,11 +885,14 @@
       ],
       "year": 2549,
       "text": "text/b8513.json",
-      "textChars": 0,
+      "textChars": 474470,
       "pages": 335,
       "added": "2026-12-06",
       "page": "b/b8513/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "ocr": "ocr/b8513.json",
+      "ocrEngine": "tesseract",
+      "ocrAt": "2026-12-06"
     }
   ]
 }
