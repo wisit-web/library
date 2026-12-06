@@ -37,6 +37,16 @@
 .catalog input::placeholder{color:#6b7a75}
 .catalog input:focus{outline:3px solid var(--kpi-teal);outline-offset:2px}
 .desk .count{margin:var(--space-md) 0 0;font-size:.9375rem;color:var(--ink-muted)}
+/* คำสำคัญ: ป้าย (Tag) ตาม KPI Design System กดเพื่อดูหนังสือที่มีคำนั้น */
+.kw{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-sm);margin-top:var(--space-md);max-width:900px}
+.kw-label{font-size:.875rem;font-weight:700;color:var(--ink);margin-right:var(--space-xs)}
+.kw .kpi-tag{border:1px solid transparent;cursor:pointer;font:inherit;font-size:.875rem;line-height:26px;background:var(--surface)}
+.kw .kpi-tag:hover{border-color:var(--kpi-green)}
+.kw .kpi-tag.is-active{background:var(--kpi-green-deep);color:var(--on-green)}
+.kw .kpi-tag small{color:var(--ink-muted);margin-left:4px;font-size:.75rem}
+.kw .kpi-tag.is-active small{color:var(--on-green-muted)}
+.kw .kw-more{border:0;background:none;padding:0 var(--space-xs);font:inherit;font-size:.875rem;font-weight:700;color:var(--kpi-teal);cursor:pointer}
+.kw .kw-more:hover{text-decoration:underline}
 .crumb{margin:0 0 var(--space-xs);font-size:.875rem}
 .crumb a{font-weight:700}
 .filters{margin-top:var(--space-xl)}
@@ -143,6 +153,7 @@ html.embed main{padding-bottom:var(--space-xl)}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5" stroke-linecap="square"/></svg>
     <input id="q" type="search" placeholder="ค้นหาชื่อหนังสือ ผู้แต่ง หรือคำในเนื้อหา" autocomplete="off"></label>
   <p class="count" id="libCount"></p>
+  <div class="kw" id="kwBar" hidden></div>
 </div></section>
 
 <main class="kpi-container">
@@ -164,7 +175,8 @@ const EMBED = params.get('embed') === '1';
 const CASE = params.get('shelf');          // ถ้ามี = เปิดเฉพาะตู้นี้ (ลิงก์ของตู้)
 if (EMBED) document.documentElement.classList.add('embed');
 const coverCache = new Map();
-let data, current = 'all', lockedShelf = null;
+let data, current = 'all', lockedShelf = null, kw = params.get('kw') || '', kwAll = false;
+const KW_TOP = 12;   // จำนวนคำสำคัญยอดนิยมที่แสดงก่อนกด "ดูทั้งหมด"
 
 // ลิงก์ของหน้าในโหมดเดียวกัน (คงพารามิเตอร์ shelf และ embed ไว้)
 function keepParams(extra) {
@@ -222,6 +234,7 @@ async function init() {
     $('#libCount').textContent = `หนังสือ ${data.books.length} เล่ม ใน ${data.shelves.length} ตู้`;
     renderTabs();
   }
+  renderKeywords();
   render();
   let typing;
   $('#q').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(render, 350); });
@@ -236,7 +249,7 @@ function renderTabs() {
   $('#tabs').querySelectorAll('.kpi-tab').forEach(b => b.onclick = () => select(b.dataset.id));
 }
 function select(id) {
-  current = id; $('#q').value = '';
+  current = id; $('#q').value = ''; kw = ''; renderKeywords();
   renderTabs(); render();
   $('#tabs').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
@@ -245,7 +258,37 @@ function select(id) {
 function syncUrl(q) {
   const u = new URL(location.href);
   if (q) u.searchParams.set('q', $('#q').value.trim()); else u.searchParams.delete('q');
+  if (kw && !q) u.searchParams.set('kw', kw); else u.searchParams.delete('kw');
   if (u.href !== location.href) history.replaceState(null, '', u);
+}
+
+/* ---------- คำสำคัญ ---------- */
+const kwOf = b => Array.isArray(b.keywords) ? b.keywords : [];
+const sameKw = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+function keywordCounts(books) {
+  const m = new Map();
+  books.forEach(b => kwOf(b).forEach(k => { const key = k.trim(); if (key) { const f = [...m.keys()].find(x => sameKw(x, key)) || key; m.set(f, (m.get(f) || 0) + 1); } }));
+  return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'th'));
+}
+function renderKeywords() {
+  const bar = $('#kwBar');
+  const pool = lockedShelf ? data.books.filter(b => b.shelf === lockedShelf.id) : data.books;
+  const list = keywordCounts(pool);
+  bar.hidden = !list.length;
+  if (!list.length) return;
+  const shown = kwAll ? list : list.slice(0, KW_TOP);
+  if (kw && !shown.some(([k]) => sameKw(k, kw))) { const hit = list.find(([k]) => sameKw(k, kw)); if (hit) shown.push(hit); }
+  bar.innerHTML = '<span class="kw-label">คำสำคัญ</span>' + shown.map(([k, n]) =>
+    `<button class="kpi-tag${kw && sameKw(k, kw) ? ' is-active' : ''}" data-kw="${esc(k)}" aria-pressed="${!!kw && sameKw(k, kw)}">${esc(k)}<small>${n}</small></button>`).join('') +
+    (list.length > KW_TOP ? `<button class="kw-more">${kwAll ? 'แสดงน้อยลง' : `ดูทั้งหมด (${list.length})`}</button>` : '');
+  bar.querySelectorAll('.kpi-tag').forEach(t => t.onclick = () => pickKeyword(sameKw(t.dataset.kw, kw) ? '' : t.dataset.kw));
+  const more = bar.querySelector('.kw-more');
+  if (more) more.onclick = () => { kwAll = !kwAll; renderKeywords(); };
+}
+function pickKeyword(k) {
+  kw = k; $('#q').value = '';
+  renderKeywords(); render();
+  if (k) $('#shelves').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
 /* ---------- ค้นหาในเนื้อหาทุกเล่ม ----------
@@ -345,7 +388,7 @@ function render() {
   if (!data.books.length) { wrap.innerHTML = '<p class="msg">ยังไม่มีหนังสือในห้องสมุด</p>'; return; }
   syncUrl(q);
   if (q) {
-    const hits = pool.filter(b => [b.title, b.author, b.description].join(' ').toLowerCase().includes(q));
+    const hits = pool.filter(b => [b.title, b.author, b.description, kwOf(b).join(' ')].join(' ').toLowerCase().includes(q));
     if (hits.length) wrap.appendChild(section('ชื่อหนังสือที่ตรงกัน', hits, { tag: !lockedShelf }));
     const ft = document.createElement('section');
     ft.className = 'ft';
@@ -354,6 +397,11 @@ function render() {
     return;
   }
   ftToken++;   // ยกเลิกการค้นในเนื้อหาที่ค้างอยู่
+  if (kw) {
+    const books = pool.filter(b => kwOf(b).some(k => sameKw(k, kw)));
+    wrap.appendChild(section(`คำสำคัญ “${kw}”`, books, { tag: !lockedShelf, empty: 'ไม่มีหนังสือที่มีคำสำคัญนี้', actions: [{ label: 'ล้างตัวกรอง', onClick: () => pickKeyword('') }] }));
+    return;
+  }
   if (lockedShelf) {
     // หน้าของตู้: หัวข้ออยู่ในส่วนแนะนำแล้ว ยกเว้นโหมดฝังที่ซ่อนส่วนแนะนำ
     wrap.appendChild(section(EMBED ? lockedShelf.name : 'หนังสือในตู้นี้', pool, { shelfId: lockedShelf.id, empty: 'ยังไม่มีหนังสือในตู้นี้' }));
@@ -375,7 +423,7 @@ function render() {
 }
 
 // ตู้หนังสือหนึ่งตู้: ป้ายชื่อบนกรอบ แผ่นหลัง และชั้นที่วางหนังสือ
-function section(title, books, { limit = 0, shelfId, tag = false, empty = '', desc = '', caseLink = false }) {
+function section(title, books, { limit = 0, shelfId, tag = false, empty = '', desc = '', caseLink = false, actions = [] }) {
   const sec = document.createElement('section');
   sec.className = 'case';
   const shelf = shelfId && data.shelves.find(x => x.id === shelfId);
@@ -395,6 +443,7 @@ function section(title, books, { limit = 0, shelfId, tag = false, empty = '', de
     more.onclick = () => select(shelfId);
     acts.appendChild(more);
   }
+  actions.forEach(a => { const btn = document.createElement('button'); btn.textContent = a.label; btn.onclick = a.onClick; acts.appendChild(btn); });
   if (caseLink) {
     const btn = document.createElement('button');
     btn.textContent = 'คัดลอกลิงก์ตู้นี้';
