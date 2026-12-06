@@ -525,7 +525,10 @@
       "textChars": 496731,
       "pages": 227,
       "page": "b/book-mxadylfw/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "keywords": [
+        "ธรรมาภิบาล"
+      ]
     },
     {
       "id": "kpi-lib-17393",
@@ -583,7 +586,10 @@
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-06",
       "page": "b/kpi-lib-8332/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "keywords": [
+        "ธรรมาภิบาล"
+      ]
     }
   ]
 }
