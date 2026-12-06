@@ -726,11 +726,14 @@
       ],
       "year": 2548,
       "text": "text/2.json",
-      "textChars": 0,
+      "textChars": 292059,
       "pages": 144,
       "added": "2026-12-06",
       "page": "b/2/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "ocr": "ocr/2.json",
+      "ocrEngine": "tesseract",
+      "ocrAt": "2026-12-06"
     }
   ]
 }
