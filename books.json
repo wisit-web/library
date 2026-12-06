@@ -662,6 +662,27 @@
       "ocr": "ocr/kpi-lib-10844.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-06"
+    },
+    {
+      "id": "environmental-governance-report-2005-english",
+      "title": "Thailand's State of Environmental  Governance Report 2005 (2nd Assessment)",
+      "author": "Thailand Environment Institute King Prajadhipok's Institute Sustainable Development Foundation Project Policy Strategy on Tropical Resource Base",
+      "shelf": "general",
+      "file": "https://library-files.wisit.workers.dev/books/environmental-governance-report-2005-english.pdf",
+      "size": 2834490,
+      "cover": "covers/environmental-governance-report-2005-english.jpg",
+      "description": "Supported by\nUK Government's Global Opportunities Fund\nCanadian International Development Agency\nDevelopment Cooperation Foundation\nKing Prajadhipok's Institute",
+      "keywords": [
+        "สิ่งแวดล้อม",
+        "ธรรมาภิบาล"
+      ],
+      "year": 2548,
+      "text": "text/environmental-governance-report-2005-english.json",
+      "textChars": 713538,
+      "pages": 280,
+      "added": "2026-12-06",
+      "page": "b/environmental-governance-report-2005-english/",
+      "updated": "2026-12-06"
     }
   ]
 }
