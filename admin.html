@@ -50,6 +50,7 @@ button:disabled{opacity:.45;cursor:default}
 .icon{padding:var(--space-sm) var(--space-md)}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:720px}
+.gidx{width:18px;height:18px;accent-color:var(--kpi-green)}
 th{text-align:left;font-weight:700;font-size:.875rem;padding:var(--space-sm);background:var(--kpi-mint);color:var(--ink)}
 td{padding:var(--space-sm);border-bottom:1px solid var(--kpi-mint);vertical-align:middle}
 td a{font-weight:700;white-space:nowrap}
@@ -350,6 +351,22 @@ td a{font-weight:700;white-space:nowrap}
       <div class="status" id="ocrStatus" aria-live="polite"></div>
     </div>
 
+    <!-- ค้นหาเจอจาก Google -->
+    <div class="panel mt" id="seoPanel">
+      <h2>ค้นหาเจอจาก Google</h2>
+      <p id="seoSummary" style="margin:0"></p>
+      <p class="hint">ระบบสร้างหน้าเว็บประจำแต่ละเล่ม (ชื่อเรื่อง ผู้แต่ง ปก และตัวอย่างเนื้อหา) และไฟล์ sitemap.xml ให้อัตโนมัติทุกครั้งที่เพิ่ม แก้ไข หรือลบหนังสือ ปุ่มนี้ใช้กับหนังสือที่เพิ่มไว้ก่อน หรือหลังเปลี่ยนชื่อห้องสมุด</p>
+      <div class="mt"><button class="kpi-btn is-primary" id="seoBuild">สร้างหน้าสำหรับ Google</button>
+        <button class="kpi-view-all" id="seoAll" style="font-size:.875rem;padding-left:var(--space-md)">สร้างใหม่ทุกเล่ม</button></div>
+      <div class="status" id="seoStatus" aria-live="polite"></div>
+      <label>ไฟล์ sitemap สำหรับส่งใน Google Search Console</label>
+      <p style="margin:0"><code id="seoSitemap"></code> <button class="kpi-view-all" id="seoCopy" style="font-size:.875rem">คัดลอก</button></p>
+      <label for="gscFile">ไฟล์ยืนยันความเป็นเจ้าของจาก Google Search Console</label>
+      <div class="pw" style="max-width:560px"><input id="gscFile" type="text" placeholder="google1234567890abcdef.html" autocomplete="off"><button class="kpi-btn" id="gscMake">สร้างไฟล์ยืนยัน</button></div>
+      <p class="hint">ใน Search Console เลือกยืนยันแบบ “ไฟล์ HTML” แล้วคัดลอกชื่อไฟล์ที่ Google ให้มาวางที่นี่ ไม่ต้องดาวน์โหลดไฟล์</p>
+      <div class="status" id="gscStatus"></div>
+    </div>
+
     <!-- รหัสที่บันทึกไว้ -->
     <div class="panel mt" id="keysPanel">
       <h2>รหัสที่บันทึกไว้ในเครื่องนี้</h2>
@@ -362,7 +379,7 @@ td a{font-weight:700;white-space:nowrap}
       <h2 id="bookCount">หนังสือทั้งหมด</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>ชื่อหนังสือ</th><th>ผู้แต่ง</th><th>ตู้</th><th></th><th></th></tr></thead>
+          <thead><tr><th>ชื่อหนังสือ</th><th>ผู้แต่ง</th><th>ตู้</th><th title="ให้ Google ค้นเจอหน้าของเล่มนี้">แสดงใน Google</th><th></th><th></th></tr></thead>
           <tbody id="bookRows"></tbody>
         </table>
       </div>
@@ -475,7 +492,7 @@ async function textIndexFromPdf(blob, onProgress) {
   }).promise;
   try {
     const pages = await KpiText.extractPages(pdf, onProgress);
-    return { content: textToB64(JSON.stringify({ v: 1, pages })), chars: pages.reduce((n, p) => n + p.length, 0), pages: pages.length };
+    return { content: textToB64(JSON.stringify({ v: 1, pages })), chars: pages.reduce((n, p) => n + p.length, 0), pages: pages.length, texts: pages };
   } finally { pdf.destroy(); }
 }
 
@@ -515,6 +532,7 @@ async function connect() {
     const text = await gh(`${repoPath()}/contents/books.json?ref=${encodeURIComponent(cfg.branch)}`, { accept: 'application/vnd.github.raw+json', raw: true });
     data = JSON.parse(text);
     data.library = data.library || {}; data.shelves = data.shelves || []; data.books = data.books || [];
+    saved = structuredClone(data);
   } catch (e) {
     st.className = 'status err';
     st.textContent = e.status === 401 ? 'token ไม่ถูกต้องหรือหมดอายุ สร้าง token ใหม่แล้วลองอีกครั้ง'
@@ -540,8 +558,10 @@ $('#logout').onclick = () => {
 };
 
 /* ---------- แสดงผล ---------- */
+let saved = null;   // สถานะล่าสุดที่บันทึกบน GitHub แล้ว ใช้หาว่าหน้าประจำเล่มไหนต้องสร้างใหม่
 function setDirty(v = true) {
   dirty = v;
+  if (!v && data) saved = structuredClone(data);
   $('#save').disabled = !v || busy;
   $('#saveNote').textContent = v ? 'มีการแก้ไขที่ยังไม่บันทึก' : 'ไม่มีการแก้ไขที่ยังไม่บันทึก';
 }
@@ -557,6 +577,7 @@ function renderAll() {
   renderTextIndex();
   renderStorage();
   renderLook();
+  renderSeo();
   renderShelves(); renderBooks();
 }
 // ที่อยู่เว็บจริงของห้องสมุด สำหรับสร้างลิงก์ตู้
@@ -616,18 +637,20 @@ function renderBooks() {
   $('#bookCount').textContent = `หนังสือทั้งหมด ${data.books.length} เล่ม`;
   const tb = $('#bookRows');
   tb.innerHTML = '';
-  if (!data.books.length) { tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">ยังไม่มีหนังสือ เพิ่มเล่มแรกจากแบบฟอร์มด้านบน</td></tr>'; return; }
+  if (!data.books.length) { tb.innerHTML = '<tr><td colspan="6" style="color:var(--muted)">ยังไม่มีหนังสือ เพิ่มเล่มแรกจากแบบฟอร์มด้านบน</td></tr>'; return; }
   data.books.forEach(b => {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td><input type="text" value="${esc(b.title)}" aria-label="ชื่อหนังสือ"></td>
       <td><input type="text" value="${esc(b.author)}" aria-label="ผู้แต่ง"></td>
       <td><select aria-label="ตู้หนังสือ">${shelfOptions(b.shelf)}</select></td>
-      <td><a href="reader.html?id=${encodeURIComponent(b.id)}" target="_blank">เปิดอ่าน</a></td>
+      <td style="text-align:center"><input type="checkbox" class="gidx" ${b.noindex ? '' : 'checked'} aria-label="แสดงใน Google"></td>
+      <td><a href="reader.html?id=${encodeURIComponent(b.id)}" target="_blank">เปิดอ่าน</a>${b.page ? ` · <a href="${esc(b.page)}" target="_blank">หน้าของเล่ม</a>` : ''}</td>
       <td><button class="danger">ลบ</button></td>`;
     const [t, a, s] = tr.querySelectorAll('input,select');
     t.oninput = () => { b.title = t.value; setDirty(); };
     a.oninput = () => { b.author = a.value; setDirty(); };
     s.onchange = () => { b.shelf = s.value; setDirty(); renderShelves(); };
+    tr.querySelector('.gidx').onchange = e => { if (e.target.checked) delete b.noindex; else b.noindex = true; setDirty(); };
     tr.querySelector('button').onclick = () => deleteBook(b);
     tb.appendChild(tr);
   });
@@ -668,7 +691,7 @@ drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); pick(e.dataTransfer.files[0]); };
 
 function status(sel, text, kind) { const el = $(sel); el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = text; }
-function setBusy(v) { busy = v; ['#upload', '#driveCheck', '#driveImport', '#tiBuild', '#r2Connect', '#r2MoveBtn', '#ocrStart', '#linkCheck', '#linkImport'].forEach(s => $(s).disabled = v); $('#save').disabled = v || !dirty; }
+function setBusy(v) { busy = v; ['#upload', '#driveCheck', '#driveImport', '#tiBuild', '#r2Connect', '#r2MoveBtn', '#ocrStart', '#linkCheck', '#linkImport', '#seoBuild', '#gscMake'].forEach(s => $(s).disabled = v); $('#save').disabled = v || !dirty; }
 
 /* ---------- เพิ่มหนังสือหนึ่งเล่ม (ใช้ทั้งไฟล์จากเครื่องและจาก Google Drive) ---------- */
 async function addBook({ blob, fileName, title, author = '', shelf, description = '', source = '', makeCover = true, id: fixedId, preKey, coverBlob, sourcePage }, onStep = () => {}) {
@@ -711,6 +734,9 @@ async function addBook({ blob, fileName, title, author = '', shelf, description 
   if (source) book.source = source;
   if (sourcePage) book.sourcePage = sourcePage;
   next.books.push(book);
+  book.added = today();
+  if (text) exMemo[id] = excerptFromPages(text.texts);
+  changes.push(...await seoChanges(next, [id]));
   changes.push({ path: 'books.json', content: jsonB64(next) });
   await commitFiles(changes, `เพิ่มหนังสือ: ${title}`, onStep);
   data = next; setDirty(false); renderAll();
@@ -1270,7 +1296,8 @@ $('#tiBuild').onclick = async () => {
         const next = structuredClone(data);
         const nb = next.books.find(x => x.id === b.id);
         nb.text = `text/${b.id}.json`; nb.textChars = text.chars; nb.pages = text.pages;
-        await commitFiles([{ path: nb.text, content: text.content }, { path: 'books.json', content: jsonB64(next) }],
+        exMemo[b.id] = excerptFromPages(text.texts);
+        await commitFiles([{ path: nb.text, content: text.content }, ...await seoChanges(next, [b.id]), { path: 'books.json', content: jsonB64(next) }],
           `สร้างดัชนีข้อความ: ${b.title}`, () => status('#tiStatus', head + ' กำลังบันทึก…'));
         data = next; setDirty(false); renderTextIndex();
       }, sec => status('#tiStatus', `${head} GitHub ขอให้รอสักครู่ จะลองใหม่ใน ${sec} วินาที`));
@@ -1466,7 +1493,7 @@ $('#r2MoveBtn').onclick = async () => {
         const old = nb.file;
         nb.file = r2Url(`books/${b.id}.pdf`); nb.size = blob.size;
         next.library.filesBase = cfg.r2.base;
-        const changes = [{ path: 'books.json', content: jsonB64(next) }];
+        const changes = [...(nb.page ? await seoChanges(next, [b.id]) : []), { path: 'books.json', content: jsonB64(next) }];
         if (!next.books.some(x => x.file === old)) changes.push({ path: old, content: null });
         await commitFiles(changes, `ย้ายไฟล์ไป R2: ${b.title}`, () => status('#r2MoveStatus', head + ' กำลังบันทึก…'));
         data = next; setDirty(false); renderStorage();
@@ -1756,7 +1783,9 @@ $('#ocrStart').onclick = async () => {
         const nb = next.books.find(x => x.id === b.id);
         nb.text = `text/${b.id}.json`; nb.textChars = chars; nb.pages = pages.length;
         nb.ocr = `ocr/${b.id}.json`; nb.ocrEngine = eng; nb.ocrAt = new Date().toISOString().slice(0, 10);
-        await commitFiles([
+        exMemo[b.id] = excerptFromPages(pages.map(p => p.text));
+        const seo = await seoChanges(next, [b.id]);
+        await commitFiles([...seo,
           { path: nb.text, content: textToB64(JSON.stringify({ v: 1, ocr: eng, pages: pages.map(p => p.text) })) },
           { path: nb.ocr, content: textToB64(JSON.stringify({ v: 1, engine: eng, pages: pages.map(p => ({ w: p.words })) })) },
           { path: 'books.json', content: jsonB64(next) }
@@ -1810,6 +1839,230 @@ $('#lkPreview').oninput = e => {
 };
 $('#lkPreview').onblur = e => { e.target.value = KpiTheme.get(data.library).preview; };
 
+/* ---------- ค้นหาเจอจาก Google ----------
+   หน้าประจำเล่ม b/<id>/index.html เป็น HTML ล้วน (Google อ่านได้ทันที) มีชื่อเรื่อง ผู้แต่ง ปก ตัวอย่างเนื้อหา
+   ข้อมูล schema.org แบบ Book และลิงก์ไปหน้าอ่าน พร้อม sitemap.xml ที่อัปเดตทุกครั้ง */
+const today = () => new Date().toISOString().slice(0, 10);
+const exMemo = {};   // ตัวอย่างเนื้อหาที่คำนวณไว้แล้วในรอบนี้
+const xmlEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+function excerptFromPages(pages, max = 2000) {
+  let s = '';
+  for (const p of pages || []) {
+    const t = KpiText.tidy(String(p || '')).replace(/\s+/g, ' ').trim();
+    if (t) s += (s ? ' ' : '') + t;
+    if (s.length > max + 200) break;
+  }
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max), sp = cut.lastIndexOf(' ');
+  return (sp > max * 0.8 ? cut.slice(0, sp) : cut) + '…';
+}
+async function getExcerpt(b) {
+  if (b.id in exMemo) return exMemo[b.id];
+  let ex = '';
+  if (b.text && b.textChars !== 0) {
+    try {
+      const t = await gh(`${repoPath()}/contents/${b.text.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(cfg.branch)}`, { accept: 'application/vnd.github.raw+json', raw: true });
+      ex = excerptFromPages(JSON.parse(t).pages);
+    } catch (e) { console.warn('อ่านดัชนีข้อความไม่ได้', b.id, e); }
+  }
+  return (exMemo[b.id] = ex);
+}
+// ปี พ.ศ. ในคำอธิบาย → ค.ศ. สำหรับข้อมูล schema.org
+function yearOf(b) {
+  const m = String(b.description || '').match(/(?:^|\D)((?:19|20|24|25)\d\d)(?!\d)/);
+  if (!m) return '';
+  const y = +m[1];
+  return String(y > 2400 ? y - 543 : y);
+}
+function bookPageHtml(b, lib, shelf, excerpt) {
+  const base = siteBase(), url = `${base}b/${encodeURIComponent(b.id)}/`;
+  const libName = lib.name || 'ห้องสมุดออนไลน์', org = lib.org || 'สถาบันพระปกเกล้า';
+  const abs = p => !p ? '' : /^https?:/i.test(p) ? p : base + p;
+  const rel = p => !p ? '' : /^https?:/i.test(p) ? p : '../../' + p;
+  const reader = `../../reader.html?id=${encodeURIComponent(b.id)}`;
+  const pdf = b.file ? (/^https?:/i.test(b.file) && lib.filesBase && b.file.startsWith(lib.filesBase + '/') ? b.file + '?download=1' : rel(b.file)) : '';
+  const metaDesc = [b.author ? 'โดย ' + b.author : '', b.description || '', excerpt || ''].filter(Boolean).join(' ').replace(/\s+/g, ' ').slice(0, 158);
+  const year = yearOf(b), shelfName = shelf ? shelf.name : '';
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'Book', name: b.title, url, inLanguage: 'th', bookFormat: 'https://schema.org/EBook',
+    isAccessibleForFree: true, publisher: { '@type': 'Organization', name: org },
+    potentialAction: { '@type': 'ReadAction', target: base + 'reader.html?id=' + encodeURIComponent(b.id) }
+  };
+  if (b.author) ld.author = { '@type': 'Person', name: b.author };
+  if (b.description) ld.description = b.description;
+  if (b.cover) ld.image = abs(b.cover);
+  if (b.pages) ld.numberOfPages = b.pages;
+  if (year) ld.datePublished = year;
+  if (shelfName) ld.genre = shelfName;
+  const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: libName, item: base },
+    ...(shelf ? [{ '@type': 'ListItem', position: 2, name: shelfName, item: base + 'index.html?shelf=' + encodeURIComponent(shelf.id) }] : []),
+    { '@type': 'ListItem', position: shelf ? 3 : 2, name: b.title, item: url }] };
+  const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
+  const facts = [
+    shelfName && `<div><dt>ตู้</dt><dd><a href="../../index.html?shelf=${encodeURIComponent(shelf.id)}">${esc(shelfName)}</a></dd></div>`,
+    b.pages && `<div><dt>จำนวนหน้า</dt><dd>${b.pages} หน้า</dd></div>`,
+    `<div><dt>รูปแบบ</dt><dd>PDF${b.size ? ' ' + MB(b.size) : ''}</dd></div>`
+  ].filter(Boolean).join('');
+  return `<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(b.title)} – ${esc(libName)}</title>
+<meta name="description" content="${esc(metaDesc)}">
+<link rel="canonical" href="${esc(url)}">
+${b.noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta property="og:type" content="book">
+<meta property="og:title" content="${esc(b.title)}">
+<meta property="og:description" content="${esc(metaDesc)}">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:site_name" content="${esc(libName)}">
+<meta property="og:locale" content="th_TH">
+${b.cover ? `<meta property="og:image" content="${esc(abs(b.cover))}">\n` : ''}<meta name="twitter:card" content="${b.cover ? 'summary_large_image' : 'summary'}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/kpi.css">
+<script src="../../assets/kpi.js"><\/script>
+<script src="../../assets/theme.js"><\/script>
+<script type="application/ld+json">${json(ld)}<\/script>
+<script type="application/ld+json">${json(crumbs)}<\/script>
+<style>
+:root{--frame:#003b17;--back:#e8f3ee;--board:#005f25;--lip:#00451b;--edge:#cfdcd6}
+.crumbs{font-size:.875rem;color:var(--ink-muted);padding-top:var(--space-lg)}
+.crumbs a{font-weight:700}
+.bk-hero{background:var(--back);margin-top:var(--space-md)}
+.bk-hero .kpi-container{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-xl);align-items:end;padding-top:var(--space-xl);padding-bottom:var(--space-xl)}
+.bk-shelf{position:relative;padding:0 18px 14px}
+.bk-shelf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;box-sizing:border-box;background:var(--board);border-bottom:4px solid var(--lip)}
+.bk-cover{position:relative;display:block;width:200px;aspect-ratio:3/4.15;overflow:hidden;background:var(--board)}
+.bk-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bk-cover::before{content:"";position:absolute;z-index:2;inset:0 auto 0 0;width:7%;background:rgba(0,0,0,.22);border-right:1px solid rgba(255,255,255,.28)}
+.bk-cover .ph{position:absolute;inset:0;padding:16px 12px 12px 14%;color:#fff;font-weight:700;font-size:.9375rem;line-height:1.45}
+.bk-info h1{margin:0;font-size:2rem;line-height:1.3;color:var(--frame)}
+.bk-info .by{margin:var(--space-sm) 0 0;font-size:1.125rem;color:var(--ink)}
+.bk-info .desc{margin:var(--space-sm) 0 0;color:var(--ink-muted);max-width:68ch}
+.facts{display:flex;flex-wrap:wrap;gap:var(--space-sm) var(--space-xl);margin:var(--space-lg) 0 0}
+.facts div{margin:0}.facts dt{font-size:.8125rem;color:var(--ink-muted)}.facts dd{margin:0;font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-top:var(--space-lg)}
+.acts .kpi-btn.is-primary{background:var(--frame);border-color:var(--frame)}
+.bk-text{padding-top:var(--space-xl);padding-bottom:var(--space-xl)}
+.bk-text-in{max-width:72ch}
+.bk-text h2{margin:0 0 var(--space-md);font-size:1.25rem;color:var(--frame)}
+.bk-text p{line-height:1.85;margin:0 0 var(--space-md)}
+@media (max-width:700px){.bk-hero .kpi-container{grid-template-columns:1fr;gap:var(--space-lg)}.bk-cover{width:150px}.bk-info h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div class="kpi-utility"><div class="kpi-container">
+  <div class="kpi-textsize" role="group" aria-label="ขนาดตัวอักษร"><span>ขนาดตัวอักษร</span>
+    <button class="s" data-size="s" aria-label="ตัวอักษรขนาดปกติ">A</button><button class="m" data-size="m" aria-label="ตัวอักษรขนาดใหญ่">A</button><button class="l" data-size="l" aria-label="ตัวอักษรขนาดใหญ่มาก">A</button></div>
+</div></div>
+<header class="kpi-header"><div class="kpi-container">
+  <a class="kpi-brand" href="../../"><img src="../../assets/kpi-emblem.webp" alt="ตราสถาบันพระปกเกล้า" width="37" height="72">
+    <span><strong>${esc(org)}</strong><small>${esc(lib.orgEn || "King Prajadhipok's Institute")}</small></span></a>
+</div></header>
+<main>
+  <nav class="kpi-container crumbs" aria-label="ตำแหน่งของหน้านี้"><a href="../../">${esc(libName)}</a>${shelf ? ` › <a href="../../index.html?shelf=${encodeURIComponent(shelf.id)}">${esc(shelfName)}</a>` : ''} › <span>${esc(b.title)}</span></nav>
+  <section class="bk-hero"><div class="kpi-container">
+    <div class="bk-shelf"><a class="bk-cover" href="${reader}" aria-label="อ่าน ${esc(b.title)}">${b.cover ? `<img src="${esc(rel(b.cover))}" alt="ปกหนังสือ ${esc(b.title)}">` : `<span class="ph">${esc(b.title)}</span>`}</a></div>
+    <div class="bk-info">
+      <h1>${esc(b.title)}</h1>
+      ${b.author ? `<p class="by">${esc(b.author)}</p>` : ''}
+      ${b.description ? `<p class="desc">${esc(b.description)}</p>` : ''}
+      <dl class="facts">${facts}</dl>
+      <p class="acts"><a class="kpi-btn is-primary" href="${reader}">อ่านหนังสือ</a>${pdf ? ` <a class="kpi-btn" href="${esc(pdf)}">ดาวน์โหลด PDF</a>` : ''}</p>
+    </div>
+  </div></section>
+  ${excerpt ? `<section class="kpi-container bk-text"><div class="bk-text-in"><h2>ตัวอย่างเนื้อหา</h2><p>${esc(excerpt)}</p><p><a href="${reader}">อ่านต่อในหนังสือ</a></p></div></section>` : '<div class="bk-text"></div>'}
+</main>
+<footer class="kpi-footer" id="footer"><div class="kpi-footer-bar"><div class="kpi-container">${esc(org)}</div></div></footer>
+<script src="../../assets/bookpage.js" data-root="../../" data-shelf="${esc(b.shelf || '')}"><\/script>
+</body>
+</html>
+`;
+}
+function sitemapXml(d) {
+  const base = siteBase();
+  const urls = [`  <url><loc>${xmlEsc(base)}</loc><lastmod>${today()}</lastmod></url>`]
+    .concat(d.books.filter(b => b.page && !b.noindex).map(b => `  <url><loc>${xmlEsc(base + 'b/' + encodeURIComponent(b.id) + '/')}</loc><lastmod>${b.updated || b.added || today()}</lastmod></url>`));
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+}
+// ไฟล์ที่ต้องเปลี่ยนใน commit เดียวกัน: หน้าของเล่มที่ระบุ ลบหน้าของเล่มที่ถูกลบ sitemap.xml และ robots.txt
+async function seoChanges(next, ids, removed = []) {
+  const out = [], lib = next.library || {};
+  for (const id of ids) {
+    const b = next.books.find(x => x.id === id);
+    if (!b) continue;
+    const shelf = next.shelves.find(x => x.id === b.shelf);
+    out.push({ path: `b/${id}/index.html`, content: textToB64(bookPageHtml(b, lib, shelf, await getExcerpt(b))) });
+    b.page = `b/${id}/`; b.updated = today(); delete b.pageStale;
+  }
+  removed.forEach(id => out.push({ path: `b/${id}/index.html`, content: null }));
+  out.push({ path: 'sitemap.xml', content: textToB64(sitemapXml(next)) });
+  out.push({ path: 'robots.txt', content: textToB64(`User-agent: *\nDisallow: /admin.html\nSitemap: ${siteBase()}sitemap.xml\n`) });
+  return out;
+}
+// เล่มที่รายละเอียดเปลี่ยนจากที่บันทึกไว้ (หรือเปลี่ยนชื่อตู้ที่อยู่)
+function pagesToRefresh(before, after) {
+  if (!before) return [];
+  const shelfName = (d, id) => (d.shelves.find(s => s.id === id) || {}).name || '';
+  return after.books.filter(b => {
+    const o = before.books.find(x => x.id === b.id);
+    if (!o) return false;
+    if (!b.page) return false;   // เล่มที่ยังไม่มีหน้า สร้างจากปุ่มในกล่อง "ค้นหาเจอจาก Google"
+    return ['title', 'author', 'description', 'shelf', 'cover', 'file'].some(k => (o[k] || '') !== (b[k] || '')) ||
+      !!o.noindex !== !!b.noindex || shelfName(before, b.shelf) !== shelfName(after, b.shelf);
+  }).map(b => b.id);
+}
+
+function renderSeo() {
+  if (!data) return;
+  const all = data.books.length, have = data.books.filter(b => b.page && !b.pageStale).length;
+  const hidden = data.books.filter(b => b.noindex).length;
+  const todo = data.books.filter(b => !b.page || b.pageStale).length;
+  $('#seoSummary').textContent = `มีหน้าสำหรับ Google แล้ว ${have} จาก ${all} เล่ม` + (hidden ? ` (${hidden} เล่มตั้งไว้ไม่ให้แสดงใน Google)` : '');
+  $('#seoBuild').hidden = !todo;
+  $('#seoBuild').textContent = `สร้างหน้าสำหรับ Google ให้ ${todo} เล่ม`;
+  $('#seoAll').hidden = !all;
+  $('#seoSitemap').textContent = siteBase() + 'sitemap.xml';
+}
+$('#seoCopy').onclick = () => copyText($('#seoCopy'), siteBase() + 'sitemap.xml', 'คัดลอก');
+// ทยอยสร้างทีละ 15 เล่มต่อ commit เพื่อไม่ให้เกินขีดจำกัดของ GitHub
+async function buildPages(list) {
+  setBusy(true);
+  let done = 0; const failed = [];
+  for (let i = 0; i < list.length; i += 15) {
+    const chunk = list.slice(i, i + 15).map(b => b.id);
+    try {
+      await withRetry(async () => {
+        status('#seoStatus', `กำลังสร้างหน้า ${Math.min(i + chunk.length, list.length)} / ${list.length} เล่ม…`);
+        const next = structuredClone(data);
+        const changes = [...await seoChanges(next, chunk), { path: 'books.json', content: jsonB64(next) }];
+        await commitFiles(changes, `สร้างหน้าสำหรับ Google ${chunk.length} เล่ม`);
+        data = next; setDirty(false);
+      }, sec => status('#seoStatus', `GitHub ขอให้รอสักครู่ จะทำต่อใน ${sec} วินาที`));
+      done += chunk.length;
+    } catch (e) { failed.push(e.message); }
+  }
+  setBusy(false); renderAll();
+  status('#seoStatus', `สร้างหน้าแล้ว ${done} เล่ม` + (failed.length ? ` ไม่สำเร็จบางส่วน: ${failed[0]} กดปุ่มอีกครั้งเพื่อทำต่อ` : ' Google จะเริ่มพบหน้าใหม่หลังจากส่ง sitemap ใน Search Console'), failed.length ? 'err' : 'ok');
+}
+$('#seoBuild').onclick = () => buildPages(data.books.filter(b => !b.page || b.pageStale));
+$('#seoAll').onclick = () => { if (confirm(`สร้างหน้าสำหรับ Google ใหม่ทั้ง ${data.books.length} เล่ม?`)) buildPages([...data.books]); };
+
+// ไฟล์ยืนยันความเป็นเจ้าของเว็บจาก Google Search Console (แบบไฟล์ HTML)
+$('#gscMake').onclick = async () => {
+  let name = $('#gscFile').value.trim().replace(/^.*\//, '');
+  if (!/^google[0-9a-f]{8,32}\.html$/i.test(name)) return status('#gscStatus', 'ชื่อไฟล์ต้องมีรูปแบบ google…….html ตามที่ Search Console ให้มา', 'err');
+  setBusy(true);
+  try {
+    await commitFiles([{ path: name, content: textToB64(`google-site-verification: ${name}`) }], 'ไฟล์ยืนยัน Google Search Console');
+    status('#gscStatus', `สร้างไฟล์แล้ว รอ 1–2 นาที แล้วกด “ยืนยัน” ใน Search Console (ไฟล์อยู่ที่ ${siteBase()}${name})`, 'ok');
+  } catch (e) { status('#gscStatus', 'สร้างไฟล์ไม่สำเร็จ: ' + e.message, 'err'); }
+  finally { setBusy(false); }
+};
+
 /* ---------- ลบหนังสือ ---------- */
 async function deleteBook(b) {
   if (busy) return;
@@ -1817,7 +2070,7 @@ async function deleteBook(b) {
   setBusy(true);
   const next = structuredClone(data);
   next.books = next.books.filter(x => x.id !== b.id);
-  const changes = [{ path: 'books.json', content: jsonB64(next) }];
+  const changes = [...await seoChanges(next, [], b.page ? [b.id] : []), { path: 'books.json', content: jsonB64(next) }];
   const stillUsed = p => next.books.some(x => x.file === p || x.cover === p || x.text === p || x.ocr === p);
   if (b.file && !/^https?:/i.test(b.file) && !stillUsed(b.file)) changes.push({ path: b.file, content: null });
   if (b.cover && !/^https?:/i.test(b.cover) && !stillUsed(b.cover)) changes.push({ path: b.cover, content: null });
@@ -1845,9 +2098,16 @@ $('#save').onclick = async () => {
   setBusy(true);
   $('#saveNote').textContent = 'กำลังบันทึก…';
   try {
-    await commitFiles([{ path: 'books.json', content: jsonB64(data) }], 'แก้ไขรายการหนังสือ');
-    setDirty(false);
-    $('#saveNote').textContent = 'บันทึกแล้ว เว็บจะอัปเดตภายใน 1–2 นาที';
+    const next = structuredClone(data);
+    const ids = pagesToRefresh(saved, next);
+    // แก้ไขทีละมาก ๆ (เช่น เปลี่ยนชื่อตู้ที่มีหนังสือหลายเล่ม) ให้ทยอยสร้างจากกล่อง "ค้นหาเจอจาก Google" เพื่อไม่ให้ GitHub ปฏิเสธ
+    const now = ids.length > 40 ? [] : ids;
+    if (ids.length > 40) ids.forEach(id => { const b = next.books.find(x => x.id === id); if (b && b.page) b.pageStale = true; });
+    if (now.length) $('#saveNote').textContent = `กำลังบันทึก และสร้างหน้าสำหรับ Google ${now.length} เล่ม…`;
+    const changes = [...await seoChanges(next, now), { path: 'books.json', content: jsonB64(next) }];
+    await commitFiles(changes, 'แก้ไขรายการหนังสือ');
+    data = next; setDirty(false); renderAll();
+    $('#saveNote').textContent = 'บันทึกแล้ว เว็บจะอัปเดตภายใน 1–2 นาที' + (ids.length > 40 ? ` (มี ${ids.length} เล่มที่ต้องสร้างหน้าสำหรับ Google ใหม่ กดปุ่มในกล่อง “ค้นหาเจอจาก Google”)` : '');
   } catch (e) {
     $('#saveNote').textContent = 'บันทึกไม่สำเร็จ: ' + e.message;
   } finally { setBusy(false); }
