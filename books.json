@@ -770,13 +770,16 @@
       ],
       "year": 2551,
       "text": "text/mic-13724.json",
-      "textChars": 0,
+      "textChars": 80574,
       "pages": 83,
       "source": "https://mic.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=13724&bid=11165",
       "sourcePage": "https://mic.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=11165&skin=S",
       "added": "2026-12-06",
       "page": "b/mic-13724/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "ocr": "ocr/mic-13724.json",
+      "ocrEngine": "tesseract",
+      "ocrAt": "2026-12-06"
     }
   ]
 }
