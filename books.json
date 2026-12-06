@@ -893,6 +893,28 @@
       "ocr": "ocr/b8513.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-06"
+    },
+    {
+      "id": "mic-10383",
+      "title": "การปรับปรุงระบบงานของหน่วยงานในสังกัดรัฐสภา : รายงานผลการวิจัย (ไฟล์ 5)",
+      "author": "ดร. ถวิลวดี บุรีกุล บัณฑิต จันทร์โรจนกิจ วิศิษฎ ชัชวาลทิพากร ทวิติยา สินธุพงศ์",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/mic-10383.pdf",
+      "size": 79392379,
+      "cover": "covers/mic-10383.jpg",
+      "description": "สถาบันพระปกเกล้า 2543",
+      "keywords": [
+        "ไทย"
+      ],
+      "year": 2543,
+      "text": "text/mic-10383.json",
+      "textChars": 0,
+      "pages": 600,
+      "source": "https://mic.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=10383&bid=1623",
+      "sourcePage": "https://mic.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=1623&skin=S",
+      "added": "2026-12-06",
+      "page": "b/mic-10383/",
+      "updated": "2026-12-06"
     }
   ]
 }
