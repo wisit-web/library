@@ -41,7 +41,13 @@ body{display:flex;flex-direction:column;height:100dvh}
 .bottom .kpi-btn:disabled{opacity:.4}
 .bottom .kpi-btn:disabled:hover{background:transparent}
 .bottom .kpi-container{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--space-sm);padding-top:var(--space-sm);padding-bottom:var(--space-sm);max-width:none}
-#ind{min-width:120px;text-align:center;font-size:.875rem;font-weight:700;color:#fff}
+#goForm{display:flex;align-items:center;gap:6px;margin:0;font-size:.875rem;font-weight:700;color:#fff}
+#goForm label{display:flex;align-items:center;gap:6px;margin:0;font-weight:700;color:#fff}
+#goPage{width:3.6em;min-height:36px;padding:4px 6px;text-align:center;font:inherit;font-weight:700;color:var(--frame);background:#fff;border:1px solid rgba(255,255,255,.6);border-radius:0}
+#goPage:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#goPage.bad{outline:2px solid #ffb4a8;outline-offset:2px}
+#ind{white-space:nowrap}
+.bottom .kpi-btn.edge{padding-left:var(--space-sm);padding-right:var(--space-sm)}
 .msg{color:var(--ink-muted);text-align:center;max-width:46ch}
 .main{flex:1;min-height:0;display:flex}
 /* แผงค้นหาในเล่ม */
@@ -118,9 +124,15 @@ html.immersive #share,html.immersive #dl{display:none}
   </aside>
 </div>
 <div class="bottom"><div class="kpi-container">
+  <button class="kpi-btn edge" id="first" disabled title="ไปหน้าแรก" aria-label="ไปหน้าแรก">|◀<span class="lg">&nbsp;หน้าแรก</span></button>
   <button class="kpi-btn" id="prev" disabled><span class="lg">หน้า</span>ก่อนหน้า</button>
-  <span id="ind" aria-live="polite"></span>
+  <form id="goForm" novalidate>
+    <label for="goPage">หน้า</label>
+    <input id="goPage" type="text" inputmode="numeric" autocomplete="off" disabled aria-describedby="ind" title="พิมพ์เลขหน้าแล้วกด Enter">
+    <span id="ind" aria-live="polite"></span>
+  </form>
   <button class="kpi-btn" id="next" disabled><span class="lg">หน้า</span>ถัดไป</button>
+  <button class="kpi-btn edge" id="last" disabled title="ไปหน้าสุดท้าย" aria-label="ไปหน้าสุดท้าย"><span class="lg">หน้าสุดท้าย&nbsp;</span>▶|</button>
   <span class="brk"></span>
   <button class="kpi-btn" id="searchBtn" aria-pressed="false" aria-controls="search" disabled>ค้นหา<span class="lg">ในเล่ม</span></button>
   <button class="kpi-btn" id="zoomBtn" aria-pressed="false" disabled>ซูม</button>
@@ -251,10 +263,33 @@ function update() {
   const i = flip.getCurrentPageIndex();
   // โหมดสองหน้า (จอกว้าง) แสดงเลขหน้าทั้งคู่ เช่น "หน้า 2–3 / 6"
   const spread = flip.getOrientation && flip.getOrientation() === 'landscape' && i > 0 && i + 1 < total;
-  $('#ind').textContent = 'หน้า ' + (i + 1) + (spread ? '–' + (i + 2) : '') + ' / ' + total;
-  $('#prev').disabled = i <= 0;
-  $('#next').disabled = i >= total - 1;
+  const gp = $('#goPage');
+  gp.disabled = false;
+  if (document.activeElement !== gp) { gp.value = i + 1; gp.classList.remove('bad'); }
+  $('#ind').textContent = (spread ? '–' + (i + 2) : '') + ' / ' + total;
+  $('#prev').disabled = $('#first').disabled = i <= 0;
+  $('#next').disabled = $('#last').disabled = i >= total - 1;
 }
+// ไปหน้าที่ระบุ (นับจาก 1) ใช้ได้ทั้งตอนปกติและตอนซูม
+function goToPage(n) {
+  if (!flip) return;
+  const idx = clamp(Math.round(n) - 1, 0, total - 1);
+  if (idx !== flip.getCurrentPageIndex()) { flip.turnToPage(idx); renderAround(idx); update(); }
+  if (zoomOpen) buildZoom();
+}
+$('#first').onclick = () => goToPage(1);
+$('#last').onclick = () => goToPage(total);
+$('#goForm').onsubmit = e => {
+  e.preventDefault();
+  const gp = $('#goPage'), v = String(gp.value).replace(/[๐-๙]/g, d => '๐๑๒๓๔๕๖๗๘๙'.indexOf(d)).trim(), n = parseInt(v, 10);
+  if (!/^\d+$/.test(v) || n < 1 || n > total) {
+    gp.classList.add('bad'); gp.title = 'มีหน้า 1 ถึง ' + total; gp.select(); return;
+  }
+  gp.classList.remove('bad'); gp.title = 'พิมพ์เลขหน้าแล้วกด Enter';
+  goToPage(n); gp.blur();
+};
+$('#goPage').addEventListener('focus', e => e.target.select());
+$('#goPage').addEventListener('blur', () => update());
 
 $('#prev').onclick = () => { if (!flip) return; zoomOpen ? zoomStep(-1) : flip.flipPrev(); };
 $('#next').onclick = () => { if (!flip) return; zoomOpen ? zoomStep(1) : flip.flipNext(); };
@@ -262,6 +297,7 @@ document.addEventListener('keydown', e => {
   if (!flip) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); openSearch(); return; }
   if (zoomOpen && e.key === 'Escape') { closeZoom(); return; }   // Esc ปิดซูมก่อนเสมอ
+  if (e.target.id === 'goPage') { if (e.key === 'Escape') e.target.blur(); return; }
   if (e.target.closest('input, textarea')) {
     if (e.key === 'Escape') closeSearch();
     if (e.key === 'Enter') { e.preventDefault(); stepResult(e.shiftKey ? -1 : 1); }
@@ -277,6 +313,8 @@ document.addEventListener('keydown', e => {
   }
   if (e.key === 'ArrowLeft') flip.flipPrev();
   if (e.key === 'ArrowRight') flip.flipNext();
+  if (e.key === 'Home') { e.preventDefault(); goToPage(1); }
+  if (e.key === 'End') { e.preventDefault(); goToPage(total); }
 });
 
 /* ---------- ขนาดหนังสือ: พอดีพื้นที่ทั้งกว้างและสูง ----------
