@@ -30,7 +30,8 @@ window.kpiEsc = function (s) {
 };
 
 /* เติมส่วนท้ายจากข้อมูล library ใน books.json */
-window.kpiFooter = function (lib) {
+window.kpiFooter = function (lib, root) {
+  root = root || './';   // หน้าในโฟลเดอร์ย่อย (เช่นหน้าประจำเล่ม b/<id>/) ส่ง '../../'
   var el = document.getElementById('footer');
   if (!el) return;
   var esc = window.kpiEsc;
@@ -43,7 +44,7 @@ window.kpiFooter = function (lib) {
         (lib.phone ? '<p>โทร ' + esc(lib.phone) + '</p>' : '') +
         (lib.email ? '<p>อีเมล ' + esc(lib.email) + '</p>' : '') +
       '</div>' +
-      '<div><h4>ลิงก์</h4><a href="./">' + esc(lib.name || 'ห้องสมุดออนไลน์') + '</a>' +
+      '<div><h4>ลิงก์</h4><a href="' + esc(root) + '">' + esc(lib.name || 'ห้องสมุดออนไลน์') + '</a>' +
         (lib.website && /^https?:\/\//i.test(lib.website) ? '<a href="' + esc(lib.website) + '" target="_blank" rel="noopener">เว็บไซต์' + esc(org) + '</a>' : '') +
       '</div>' +
     '</div></div>' +
