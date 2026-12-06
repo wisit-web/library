@@ -683,6 +683,29 @@
       "added": "2026-12-06",
       "page": "b/environmental-governance-report-2005-english/",
       "updated": "2026-12-06"
+    },
+    {
+      "id": "kpi-lib-14556",
+      "title": "ธรรมาภิบาลสิ่งแวดล้อม ตัวชี้วัดการมีส่วนร่วมของประชาชน (ประเมินผลครั้งที่ 3)",
+      "author": "สมฤดี นิโครวัฒนยิ่งยง และ สุจิตรา วาสนาดำรงดี, บรรณาธิการ",
+      "shelf": "general",
+      "file": "https://library-files.wisit.workers.dev/books/kpi-lib-14556.pdf",
+      "size": 67927138,
+      "cover": "covers/kpi-lib-14556.jpg",
+      "description": "สถาบันสิ่งแวดล้อมไทย 2552",
+      "keywords": [
+        "สิ่งแวดล้อม",
+        "การมีส่วนร่วม"
+      ],
+      "year": 2552,
+      "text": "text/kpi-lib-14556.json",
+      "textChars": 979244,
+      "pages": 413,
+      "source": "https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=14556&bid=13570",
+      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=13570&skin=S",
+      "added": "2026-12-06",
+      "page": "b/kpi-lib-14556/",
+      "updated": "2026-12-06"
     }
   ]
 }
