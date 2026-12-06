@@ -746,11 +746,14 @@
       ],
       "year": 2551,
       "text": "text/book-mxbk402g.json",
-      "textChars": 0,
+      "textChars": 74088,
       "pages": 66,
       "added": "2026-12-06",
       "page": "b/book-mxbk402g/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "ocr": "ocr/book-mxbk402g.json",
+      "ocrEngine": "tesseract",
+      "ocrAt": "2026-12-06"
     }
   ]
 }
