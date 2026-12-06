@@ -941,6 +941,29 @@
       "added": "2026-12-06",
       "page": "b/mic-14634/",
       "updated": "2026-12-06"
+    },
+    {
+      "id": "mic-8229",
+      "title": "รายงานการศึกษาการมีส่วนร่วมของชุมชน : กรณีศึกษาศูนย์วัสดุรีไซเคิลชุมชนและธนาคารขยะ เขตบางกะปิ กรุงเทพมหานคร",
+      "author": "บัณฑิต เอื้อวัฒนานุกูล ไพฤทธิ์ สุขเกิด",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/mic-8229.pdf",
+      "size": 25421266,
+      "cover": "covers/mic-8229.jpg",
+      "description": "สถาบันพระปกเกล้า 2544",
+      "keywords": [
+        "ขยะและการจัดการ",
+        "การมีส่วนร่วมของประชาชน"
+      ],
+      "year": 2544,
+      "text": "text/mic-8229.json",
+      "textChars": 92863,
+      "pages": 82,
+      "source": "https://mic.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=8229&bid=887",
+      "sourcePage": "https://mic.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=887&skin=S",
+      "added": "2026-12-06",
+      "page": "b/mic-8229/",
+      "updated": "2026-12-06"
     }
   ]
 }
