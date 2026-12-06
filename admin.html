@@ -126,6 +126,17 @@ td a{font-weight:700;white-space:nowrap}
 .kw-input{font-size:.875rem}
 #bookRows td .kw-input{min-width:200px}
 #linkRows td .kw-input{min-width:180px}
+.bk-tools{display:grid;grid-template-columns:minmax(220px,2fr) repeat(3,minmax(140px,1fr));gap:var(--space-sm);margin:var(--space-md) 0 var(--space-sm)}
+.bk-tools label{font-size:.8125rem;font-weight:700;margin:0 0 2px;display:block}
+.bk-shown{font-size:.875rem;color:var(--ink-muted);margin:0 0 var(--space-sm)}
+#bookRows td{vertical-align:top}
+#bookRows .ttl-cell{min-width:300px;width:34%}
+#bookRows .ttl-wrap{display:flex;gap:var(--space-sm);align-items:flex-start}
+#bookRows .thumb{flex:none;width:34px;height:46px;object-fit:cover;background:var(--kpi-mint);border:1px solid var(--surface-muted)}
+#bookRows textarea{min-height:0;resize:none;overflow:hidden;line-height:1.45;padding:var(--space-sm)}
+#bookRows .book-id{display:block;font-size:.75rem;color:var(--ink-muted);margin-top:2px;word-break:break-all}
+#bookRows .au-cell{min-width:150px;width:14%}
+@media (max-width:860px){.bk-tools{grid-template-columns:1fr 1fr}.bk-tools .bk-q{grid-column:1/-1}}
 .keyline{display:flex;gap:var(--space-sm);align-items:center;flex-wrap:wrap;font-size:.875rem;color:var(--ink-muted)}
 @media (max-width:860px){.grid{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
 </style>
@@ -388,12 +399,23 @@ td a{font-weight:700;white-space:nowrap}
       <p id="kwFillRow" hidden><button class="kpi-btn" id="kwFill">เติมคำสำคัญจากห้องสมุดต้นทาง</button> <span class="hint" id="kwFillInfo"></span></p>
       <div class="status" id="kwFillStatus"></div>
       <datalist id="kwList"></datalist>
+      <div class="bk-tools" id="bkTools">
+        <div class="bk-q"><label for="bkFind">ค้นหาในรายการ</label><input type="text" id="bkFind" placeholder="ชื่อหนังสือ ผู้แต่ง หรือคำสำคัญ" autocomplete="off"></div>
+        <div><label for="bkShelf">ตู้</label><select id="bkShelf"></select></div>
+        <div><label for="bkWhich">แสดงเฉพาะ</label><select id="bkWhich">
+          <option value="">ทุกเล่ม</option><option value="nokw">ยังไม่มีคำสำคัญ</option><option value="noau">ยังไม่มีผู้แต่ง</option>
+          <option value="noidx">ไม่แสดงใน Google</option><option value="scan">ไฟล์สแกนที่ยังไม่ทำ OCR</option></select></div>
+        <div><label for="bkSort">เรียงตาม</label><select id="bkSort">
+          <option value="new">เพิ่มล่าสุดก่อน</option><option value="old">เพิ่มก่อนอยู่บน</option><option value="title">ชื่อหนังสือ ก–ฮ</option><option value="author">ผู้แต่ง ก–ฮ</option></select></div>
+      </div>
+      <p class="bk-shown" id="bkShown" aria-live="polite"></p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>ชื่อหนังสือ</th><th>ผู้แต่ง</th><th>คำสำคัญ</th><th>ตู้</th><th title="ให้ Google ค้นเจอหน้าของเล่มนี้">แสดงใน Google</th><th></th><th></th></tr></thead>
           <tbody id="bookRows"></tbody>
         </table>
       </div>
+      <p style="text-align:center"><button class="kpi-btn" id="bkMore" hidden></button></p>
     </div>
   </section>
 </main>
@@ -645,31 +667,74 @@ function renderShelves() {
     box.appendChild(card);
   });
 }
+const BK_PAGE = 50;
+let bkLimit = BK_PAGE;
+const bkNorm = v => (window.KpiText ? KpiText.normalize(String(v || '')).norm : String(v || '').toLowerCase().replace(/\s+/g, ''));
+function bkFiltered() {
+  const q = bkNorm($('#bkFind').value), sh = $('#bkShelf').value, w = $('#bkWhich').value, so = $('#bkSort').value;
+  let list = data.books.map((b, i) => ({ b, i })).filter(({ b }) => {
+    if (sh && b.shelf !== sh) return false;
+    if (w === 'nokw' && (b.keywords || []).length) return false;
+    if (w === 'noau' && String(b.author || '').trim()) return false;
+    if (w === 'noidx' && !b.noindex) return false;
+    if (w === 'scan' && !isScanned(b)) return false;
+    if (!q) return true;
+    return [b.title, b.author, (b.keywords || []).join(' '), b.id].some(v => bkNorm(v).includes(q));
+  });
+  const cmp = k => (x, y) => String(x.b[k] || '￿').localeCompare(String(y.b[k] || '￿'), 'th');
+  if (so === 'new') list.reverse();
+  else if (so === 'title') list.sort(cmp('title'));
+  else if (so === 'author') list.sort(cmp('author'));
+  return list;
+}
+function bkFit(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
+function renderBookFilters() {
+  const sel = $('#bkShelf'), cur = sel.value;
+  sel.innerHTML = '<option value="">ทุกตู้</option>' + data.shelves.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${data.books.filter(b => b.shelf === s.id).length})</option>`).join('');
+  sel.value = data.shelves.some(s => s.id === cur) ? cur : '';
+}
 function renderBooks() {
   $('#bookCount').textContent = `หนังสือทั้งหมด ${data.books.length} เล่ม`;
+  renderBookFilters();
+  $('#bkTools').hidden = data.books.length < 2;
   const tb = $('#bookRows');
   tb.innerHTML = '';
-  if (!data.books.length) { tb.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">ยังไม่มีหนังสือ เพิ่มเล่มแรกจากแบบฟอร์มด้านบน</td></tr>'; return; }
-  data.books.forEach(b => {
+  if (!data.books.length) { $('#bkShown').textContent = ''; $('#bkMore').hidden = true; tb.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">ยังไม่มีหนังสือ เพิ่มเล่มแรกจากแบบฟอร์มด้านบน</td></tr>'; return; }
+  const list = bkFiltered(), show = list.slice(0, bkLimit);
+  const filtering = $('#bkFind').value.trim() || $('#bkShelf').value || $('#bkWhich').value;
+  $('#bkShown').textContent = filtering ? `พบ ${list.length} เล่ม จากทั้งหมด ${data.books.length} เล่ม` : (data.books.length > show.length ? `แสดง ${show.length} เล่มแรก จาก ${data.books.length} เล่ม` : '');
+  const more = list.length - show.length;
+  $('#bkMore').hidden = more <= 0;
+  $('#bkMore').textContent = `แสดงเพิ่มอีก ${Math.min(more, BK_PAGE)} เล่ม (เหลือ ${more})`;
+  if (!list.length) { tb.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">ไม่พบหนังสือที่ตรงกับเงื่อนไข ลองพิมพ์คำอื่น หรือเปลี่ยนตัวเลือกด้านบน</td></tr>'; return; }
+  show.forEach(({ b }) => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td><input type="text" value="${esc(b.title)}" aria-label="ชื่อหนังสือ"></td>
-      <td><input type="text" value="${esc(b.author)}" aria-label="ผู้แต่ง"></td>
+    const cover = b.cover ? `<img class="thumb" src="${esc(b.cover)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="thumb"></span>';
+    tr.innerHTML = `<td class="ttl-cell"><div class="ttl-wrap">${cover}<div style="flex:1;min-width:0"><textarea rows="1" aria-label="ชื่อหนังสือ">${esc(b.title)}</textarea><span class="book-id">รหัส: ${esc(b.id)}${b.added ? ' · เพิ่มเมื่อ ' + esc(b.added) : ''}</span></div></div></td>
+      <td class="au-cell"><textarea rows="1" aria-label="ผู้แต่ง">${esc(b.author)}</textarea></td>
       <td><input type="text" class="kw-input" list="kwList" autocomplete="off" value="${esc((b.keywords || []).join(', '))}" aria-label="คำสำคัญ"></td>
       <td><select aria-label="ตู้หนังสือ">${shelfOptions(b.shelf)}</select></td>
       <td style="text-align:center"><input type="checkbox" class="gidx" ${b.noindex ? '' : 'checked'} aria-label="แสดงใน Google"></td>
-      <td><a href="reader.html?id=${encodeURIComponent(b.id)}" target="_blank">เปิดอ่าน</a>${b.page ? ` · <a href="${esc(b.page)}" target="_blank">หน้าของเล่ม</a>` : ''}</td>
+      <td><a href="reader.html?id=${encodeURIComponent(b.id)}" target="_blank">เปิดอ่าน</a>${b.page ? `<br><a href="${esc(b.page)}" target="_blank">หน้าของเล่ม</a>` : ''}</td>
       <td><button class="danger">ลบ</button></td>`;
-    const [t, a, k] = tr.querySelectorAll('input[type=text]'), s = tr.querySelector('select');
+    const [t, a] = tr.querySelectorAll('textarea'), k = tr.querySelector('.kw-input'), s = tr.querySelector('select');
+    [t, a].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); }));
     k.oninput = () => { const v = parseKw(k.value); if (v.length) b.keywords = v; else delete b.keywords; setDirty(); };
     k.onchange = () => { k.value = (b.keywords || []).join(', '); renderKwFill(); };
-    t.oninput = () => { b.title = t.value; setDirty(); };
-    a.oninput = () => { b.author = a.value; setDirty(); };
-    s.onchange = () => { b.shelf = s.value; setDirty(); renderShelves(); };
+    t.oninput = () => { t.value = t.value.replace(/[\r\n]+/g, ' '); b.title = t.value; bkFit(t); setDirty(); };
+    a.oninput = () => { a.value = a.value.replace(/[\r\n]+/g, ' '); b.author = a.value; bkFit(a); setDirty(); };
+    s.onchange = () => { b.shelf = s.value; setDirty(); renderShelves(); renderBookFilters(); };
     tr.querySelector('.gidx').onchange = e => { if (e.target.checked) delete b.noindex; else b.noindex = true; setDirty(); };
     tr.querySelector('button').onclick = () => deleteBook(b);
     tb.appendChild(tr);
   });
+  requestAnimationFrame(() => tb.querySelectorAll('textarea').forEach(bkFit));
 }
+let bkTimer;
+$('#bkFind').oninput = () => { clearTimeout(bkTimer); bkTimer = setTimeout(() => { bkLimit = BK_PAGE; renderBooks(); }, 200); };
+['#bkShelf', '#bkWhich', '#bkSort'].forEach(sel => $(sel).onchange = () => { bkLimit = BK_PAGE; renderBooks(); });
+$('#bkMore').onclick = () => { bkLimit += BK_PAGE; renderBooks(); };
+window.addEventListener('resize', () => { clearTimeout(bkTimer); bkTimer = setTimeout(() => $('#bookRows').querySelectorAll('textarea').forEach(bkFit), 150); });
 
 /* ---------- ตู้หนังสือและข้อมูลห้องสมุด ---------- */
 $('#addShelf').onclick = () => {
