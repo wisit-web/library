@@ -491,8 +491,11 @@
       "cover": "covers/c-2-combined.jpg",
       "description": "King Prajadhipok's Institute\nResearch and Development Office\nSubmitted to\nThe Japan Environmental Education Forum\n27 February 2003",
       "text": "text/c-2-combined.json",
-      "textChars": 0,
-      "pages": 60
+      "textChars": 109138,
+      "pages": 60,
+      "ocr": "ocr/c-2-combined.json",
+      "ocrEngine": "tesseract",
+      "ocrAt": "2026-12-06"
     }
   ]
 }
