@@ -754,6 +754,29 @@
       "ocr": "ocr/book-mxbk402g.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-06"
+    },
+    {
+      "id": "mic-13724",
+      "title": "รางวัลแห่งความเป็นเลิศด้านการบริหารราชการแบบมีส่วนร่วม (ไฟล์ 3)",
+      "author": "ดร.ถวิลวดี บุรีกุล นางสาวสุรางค์ อิงคเวทย์  ศาสตราจารย์ นพ.วันชัย วัฒนศัพท์ นายวิศิษฎ ชัชวาลทิพากร",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/mic-13724.pdf",
+      "size": 6211713,
+      "cover": "covers/mic-13724.jpg",
+      "description": "สำนักวิจัยและพัฒนา สถาบันพระปกเกล้า 2551",
+      "keywords": [
+        "การมีส่วนร่วม",
+        "การบริหารราชการ"
+      ],
+      "year": 2551,
+      "text": "text/mic-13724.json",
+      "textChars": 0,
+      "pages": 83,
+      "source": "https://mic.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=13724&bid=11165",
+      "sourcePage": "https://mic.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=11165&skin=S",
+      "added": "2026-12-06",
+      "page": "b/mic-13724/",
+      "updated": "2026-12-06"
     }
   ]
 }
