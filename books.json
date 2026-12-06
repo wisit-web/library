@@ -105,7 +105,8 @@
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-05",
       "page": "b/kpi-ebooks-update-qr-code-69/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2569
     },
     {
       "id": "in-single",
@@ -537,7 +538,8 @@
       "updated": "2026-12-06",
       "keywords": [
         "ธรรมาภิบาล"
-      ]
+      ],
+      "year": 2545
     },
     {
       "id": "kpi-lib-17393",
@@ -561,7 +563,8 @@
       "keywords": [
         "ประชาธิปไตย",
         "รัฐธรรมนูญ"
-      ]
+      ],
+      "year": 2545
     },
     {
       "id": "c-2-combined",
@@ -582,7 +585,8 @@
       "updated": "2026-12-06",
       "keywords": [
         "สิ่งแวดล้อม"
-      ]
+      ],
+      "year": 2546
     },
     {
       "id": "kpi-lib-8332",
@@ -605,7 +609,8 @@
       "updated": "2026-12-06",
       "keywords": [
         "ธรรมาภิบาล"
-      ]
+      ],
+      "year": 2547
     }
   ]
 }
