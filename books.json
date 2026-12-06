@@ -156,7 +156,8 @@
       "text": "text/58.json",
       "textChars": 258380,
       "page": "b/58/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2558
     },
     {
       "id": "58-2",
@@ -171,7 +172,8 @@
       "text": "text/58-2.json",
       "textChars": 137655,
       "page": "b/58-2/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2558
     },
     {
       "id": "58-3",
@@ -186,7 +188,8 @@
       "text": "text/58-3.json",
       "textChars": 309641,
       "page": "b/58-3/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2558
     },
     {
       "id": "58-4",
@@ -201,7 +204,8 @@
       "text": "text/58-4.json",
       "textChars": 109337,
       "page": "b/58-4/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2558
     },
     {
       "id": "58-5",
@@ -216,7 +220,8 @@
       "text": "text/58-5.json",
       "textChars": 157725,
       "page": "b/58-5/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2558
     },
     {
       "id": "59",
@@ -231,7 +236,8 @@
       "text": "text/59.json",
       "textChars": 153255,
       "page": "b/59/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2559
     },
     {
       "id": "59-2",
@@ -246,7 +252,8 @@
       "text": "text/59-2.json",
       "textChars": 164702,
       "page": "b/59-2/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2559
     },
     {
       "id": "59-3",
@@ -261,7 +268,8 @@
       "text": "text/59-3.json",
       "textChars": 178837,
       "page": "b/59-3/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2559
     },
     {
       "id": "59-4",
@@ -277,7 +285,8 @@
       "textChars": 263839,
       "pages": 155,
       "page": "b/59-4/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2559
     },
     {
       "id": "60",
@@ -292,7 +301,8 @@
       "text": "text/60.json",
       "textChars": 287114,
       "page": "b/60/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2560
     },
     {
       "id": "60-2",
@@ -307,7 +317,8 @@
       "text": "text/60-2.json",
       "textChars": 219092,
       "page": "b/60-2/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2560
     },
     {
       "id": "60-3",
@@ -322,7 +333,8 @@
       "text": "text/60-3.json",
       "textChars": 219071,
       "page": "b/60-3/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2560
     },
     {
       "id": "60-4",
@@ -337,7 +349,8 @@
       "text": "text/60-4.json",
       "textChars": 212066,
       "page": "b/60-4/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2560
     },
     {
       "id": "62",
@@ -352,7 +365,8 @@
       "text": "text/62.json",
       "textChars": 203171,
       "page": "b/62/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2562
     },
     {
       "id": "62-2",
@@ -367,7 +381,8 @@
       "text": "text/62-2.json",
       "textChars": 192566,
       "page": "b/62-2/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2562
     },
     {
       "id": "63",
@@ -382,7 +397,8 @@
       "text": "text/63.json",
       "textChars": 314120,
       "page": "b/63/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2563
     },
     {
       "id": "58-6",
@@ -398,7 +414,8 @@
       "textChars": 159179,
       "pages": 84,
       "page": "b/58-6/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2558
     },
     {
       "id": "59-5",
@@ -414,7 +431,8 @@
       "textChars": 133440,
       "pages": 106,
       "page": "b/59-5/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2559
     },
     {
       "id": "60-5",
@@ -429,7 +447,8 @@
       "text": "text/60-5.json",
       "textChars": 333542,
       "page": "b/60-5/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2560
     },
     {
       "id": "62-3",
@@ -444,7 +463,8 @@
       "text": "text/62-3.json",
       "textChars": 225857,
       "page": "b/62-3/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2562
     },
     {
       "id": "63-2",
@@ -459,7 +479,8 @@
       "text": "text/63-2.json",
       "textChars": 466681,
       "page": "b/63-2/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2563
     },
     {
       "id": "58-7",
@@ -475,7 +496,8 @@
       "textChars": 147013,
       "pages": 95,
       "page": "b/58-7/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2558
     },
     {
       "id": "62-4",
@@ -490,7 +512,8 @@
       "text": "text/62-4.json",
       "textChars": 514522,
       "page": "b/62-4/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2562
     },
     {
       "id": "60-6",
@@ -505,7 +528,8 @@
       "text": "text/60-6.json",
       "textChars": 297550,
       "page": "b/60-6/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2560
     },
     {
       "id": "62-5",
@@ -520,7 +544,8 @@
       "text": "text/62-5.json",
       "textChars": 150064,
       "page": "b/62-5/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "year": 2562
     },
     {
       "id": "book-mxadylfw",
