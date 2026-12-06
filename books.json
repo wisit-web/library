@@ -636,6 +636,29 @@
         "ธรรมาภิบาล"
       ],
       "year": 2547
+    },
+    {
+      "id": "kpi-lib-10844",
+      "title": "คู่มือธรรมาภิบาลสิ่งแวดล้อมฉบับประชาชน (ไฟล์ 3)",
+      "author": "สมฤดี นิโครวัฒนยิ่งยง เรวดี ประเสริฐเจริญสุข วันชัย วัฒนศัพท์ ถวิลวดี บุรีกุล บัณฑูร เศรษฐศิโรตม์ สุจิตรา วาสนาดำรงดี วรวรรณ ชายไพฑูรย์ วัชรา ธิตินันทน์ เกศินี แกว่นเจริญ รัชนี เอมะรุจิ",
+      "shelf": "general",
+      "file": "https://library-files.wisit.workers.dev/books/kpi-lib-10844.pdf",
+      "size": 8818773,
+      "cover": "covers/kpi-lib-10844.jpg",
+      "description": "สถาบันสิ่งแวดล้อมไทย 2550",
+      "keywords": [
+        "สิ่งแวดล้อม",
+        "การมีส่วนร่วม"
+      ],
+      "year": 2550,
+      "text": "text/kpi-lib-10844.json",
+      "textChars": 0,
+      "pages": 100,
+      "source": "https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=10844&bid=9811",
+      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=9811&skin=S",
+      "added": "2026-12-06",
+      "page": "b/kpi-lib-10844/",
+      "updated": "2026-12-06"
     }
   ]
 }
