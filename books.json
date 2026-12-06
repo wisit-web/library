@@ -801,6 +801,28 @@
       "added": "2026-12-06",
       "page": "b/b15613/",
       "updated": "2026-12-06"
+    },
+    {
+      "id": "b13158",
+      "title": "รายงานการศึกษา เรื่อง การมีส่วนร่วมของประชาชน ในการเข้าชื่อเสนอกฎหมาย",
+      "author": "สถาบันพระปกเกล้า",
+      "shelf": "general",
+      "file": "https://library-files.wisit.workers.dev/books/b13158.pdf",
+      "size": 36044309,
+      "cover": "covers/b13158.jpg",
+      "description": "สนับสนุนโดย มูลนิธิอาเซีย\n(The Asia Foundation)",
+      "keywords": [
+        "การมีส่วนร่วมของประชาชน",
+        "การเข้าชื่อเสนอกฎหมาย",
+        "กฎหมาย"
+      ],
+      "year": 2552,
+      "text": "text/b13158.json",
+      "textChars": 450345,
+      "pages": 313,
+      "added": "2026-12-06",
+      "page": "b/b13158/",
+      "updated": "2026-12-06"
     }
   ]
 }
