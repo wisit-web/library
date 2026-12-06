@@ -918,6 +918,29 @@
       "ocr": "ocr/mic-10383.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-06"
+    },
+    {
+      "id": "mic-14634",
+      "title": "โครงการการปรับปรุงกระบวนการริเริ่ม การนำเสนอ การพิจารณา และการอนุมัติกฎหมายไทย (ไฟล์ 2)",
+      "author": "กองบรรณาธิการ ถวิลวดี บุรีกุล... [และคนอื่นๆ]",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/mic-14634.pdf",
+      "size": 52404833,
+      "cover": "covers/mic-14634.jpg",
+      "description": "สถาบันพระปกเกล้า 2544",
+      "keywords": [
+        "การตรากฎหมาย",
+        "องค์กรนิติบัญญัติ"
+      ],
+      "year": 2544,
+      "text": "text/mic-14634.json",
+      "textChars": 613138,
+      "pages": 296,
+      "source": "https://mic.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=14634&bid=2832",
+      "sourcePage": "https://mic.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=2832&skin=S",
+      "added": "2026-12-06",
+      "page": "b/mic-14634/",
+      "updated": "2026-12-06"
     }
   ]
 }
