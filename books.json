@@ -709,6 +709,28 @@
       "added": "2026-12-06",
       "page": "b/kpi-lib-14556/",
       "updated": "2026-12-06"
+    },
+    {
+      "id": "2",
+      "title": "ธรรมาภิบาลสิ่งแวดล้อม ตัวชี้วัดการมีส่วนร่วมของประชาชน พ.ศ. 2548 (ประเมินผลครั้งที่ 2)",
+      "author": "สถาบันสิ่งแวดล้อมไทย สถาบันพระปกเกล้า มูลนิธิเพื่อการพัฒนาที่ยั่งยืน โครงการยุทธศาสตร์นโยบายฐานทรัพยากร",
+      "shelf": "general",
+      "file": "https://library-files.wisit.workers.dev/books/2.pdf",
+      "size": 30571562,
+      "cover": "covers/2.jpg",
+      "description": "**** ไฟล์ไม่สมบูรณ์  โปรดศึกษาเพิ่มเติมจากเล่มจริง หรือฉบับอังกฤษ\nสนับสนุนโดย\nUnited Kingdom Government's Global Opportunities Fund\nCanadian International Development Agency (CIDA)\nบูลนิธิวิเทศพัฒนา\nสถาบันพระปกเกล้า",
+      "keywords": [
+        "ธรรมาภิบาล",
+        "สิ่งแวดล้อม",
+        "การมีส่วนร่วม"
+      ],
+      "year": 2548,
+      "text": "text/2.json",
+      "textChars": 0,
+      "pages": 144,
+      "added": "2026-12-06",
+      "page": "b/2/",
+      "updated": "2026-12-06"
     }
   ]
 }
