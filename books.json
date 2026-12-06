@@ -508,7 +508,9 @@
       "source": "https://drive.google.com/file/d/1VRdC0Ch02NDpkXyje_qG9cWROSpS4mYY/view",
       "size": 3865490,
       "text": "text/62-5.json",
-      "textChars": 150064
+      "textChars": 150064,
+      "page": "b/62-5/",
+      "updated": "2026-12-06"
     },
     {
       "id": "book-mxadylfw",
@@ -521,7 +523,9 @@
       "description": "2545",
       "text": "text/book-mxadylfw.json",
       "textChars": 496731,
-      "pages": 227
+      "pages": 227,
+      "page": "b/book-mxadylfw/",
+      "updated": "2026-12-06"
     },
     {
       "id": "kpi-lib-17393",
@@ -539,7 +543,9 @@
       "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=3894&skin=S",
       "ocr": "ocr/kpi-lib-17393.json",
       "ocrEngine": "tesseract",
-      "ocrAt": "2026-12-05"
+      "ocrAt": "2026-12-05",
+      "page": "b/kpi-lib-17393/",
+      "updated": "2026-12-06"
     },
     {
       "id": "c-2-combined",
@@ -555,7 +561,9 @@
       "pages": 60,
       "ocr": "ocr/c-2-combined.json",
       "ocrEngine": "tesseract",
-      "ocrAt": "2026-12-06"
+      "ocrAt": "2026-12-06",
+      "page": "b/c-2-combined/",
+      "updated": "2026-12-06"
     },
     {
       "id": "kpi-lib-8332",
@@ -573,7 +581,9 @@
       "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=6517&skin=S",
       "ocr": "ocr/kpi-lib-8332.json",
       "ocrEngine": "tesseract",
-      "ocrAt": "2026-12-06"
+      "ocrAt": "2026-12-06",
+      "page": "b/kpi-lib-8332/",
+      "updated": "2026-12-06"
     }
   ]
 }
