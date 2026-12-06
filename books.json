@@ -708,6 +708,28 @@
       "ocr": "ocr/2.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-06"
+    },
+    {
+      "id": "cover-2-combined",
+      "title": "บทบาทของวุฒิสภา: มุมมองของประชาชนและสมาชิกวุฒิสภา จากการเลือกตั้งโดยตรงชุดแรก",
+      "author": "นรนิติ เศรษฐบุตรและคณะ",
+      "shelf": "general",
+      "file": "https://library-files.wisit.workers.dev/books/cover-2-combined.pdf",
+      "size": 2708653,
+      "cover": "covers/cover-2-combined.jpg",
+      "description": "",
+      "keywords": [
+        "วุฒิสภา",
+        "รัฐสภา",
+        "เลือกตั้ง"
+      ],
+      "year": 2549,
+      "text": "text/cover-2-combined.json",
+      "textChars": 254469,
+      "pages": 256,
+      "added": "2026-12-06",
+      "page": "b/cover-2-combined/",
+      "updated": "2026-12-06"
     }
   ]
 }
