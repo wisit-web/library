@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /admin.html
+Sitemap: https://wisit-web.github.io/library/sitemap.xml
