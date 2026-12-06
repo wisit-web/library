@@ -759,7 +759,7 @@
       "id": "mic-13724",
       "title": "รางวัลแห่งความเป็นเลิศด้านการบริหารราชการแบบมีส่วนร่วม (ไฟล์ 3)",
       "author": "ดร.ถวิลวดี บุรีกุล นางสาวสุรางค์ อิงคเวทย์  ศาสตราจารย์ นพ.วันชัย วัฒนศัพท์ นายวิศิษฎ ชัชวาลทิพากร",
-      "shelf": "shelf-mx1qubai",
+      "shelf": "general",
       "file": "https://library-files.wisit.workers.dev/books/mic-13724.pdf",
       "size": 6211713,
       "cover": "covers/mic-13724.jpg",
@@ -780,6 +780,27 @@
       "ocr": "ocr/mic-13724.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-06"
+    },
+    {
+      "id": "b15613",
+      "title": "ต้นแบบความเป็นเลิศด้านการบริหารราชการแบบมีส่วนร่วมในระดับจังหวัด",
+      "author": "ดร.ถวิลวดี บุรีกุล, ศาสตราจารย์ นพ.วันชัย วัฒนศัพท์,  นางสาวสุรางค์ อิงคเวทย์, นายวิศิษฎ ชัชวาลทิพากร",
+      "shelf": "general",
+      "file": "https://library-files.wisit.workers.dev/books/b15613.pdf",
+      "size": 11921024,
+      "cover": "covers/b15613.jpg",
+      "description": "",
+      "keywords": [
+        "การบริหารราชการ",
+        "การมีส่วนร่วมของประชาชน"
+      ],
+      "year": 2553,
+      "text": "text/b15613.json",
+      "textChars": 157957,
+      "pages": 145,
+      "added": "2026-12-06",
+      "page": "b/b15613/",
+      "updated": "2026-12-06"
     }
   ]
 }
