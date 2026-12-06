@@ -730,6 +730,27 @@
       "added": "2026-12-06",
       "page": "b/cover-2-combined/",
       "updated": "2026-12-06"
+    },
+    {
+      "id": "book-mxbk402g",
+      "title": "คู่มือการบริหารราชการแบบมีส่วนร่วมของหน่วยงานภาครัฐในระดับจังหวัด",
+      "author": "สำนักงาน ก.พ.ร. ร่วมกับสถาบันพระปกเกล้า",
+      "shelf": "general",
+      "file": "https://library-files.wisit.workers.dev/books/book-mxbk402g.pdf",
+      "size": 13300195,
+      "cover": "covers/book-mxbk402g.jpg",
+      "description": "เอกสารประกอบ โครงการส่งเสริมการสร้างระบบการบริหารราชการแบบมีส่วนร่วมระดับจังหวัด",
+      "keywords": [
+        "การมีส่วนร่วมของประชาชน",
+        "การบริหารราชการแบบมีส่วนร่วม"
+      ],
+      "year": 2551,
+      "text": "text/book-mxbk402g.json",
+      "textChars": 0,
+      "pages": 66,
+      "added": "2026-12-06",
+      "page": "b/book-mxbk402g/",
+      "updated": "2026-12-06"
     }
   ]
 }
