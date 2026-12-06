@@ -43,20 +43,6 @@
   ],
   "books": [
     {
-      "id": "sample-1",
-      "title": "หนังสือตัวอย่างเล่มที่ 1",
-      "author": "ผู้แต่งตัวอย่าง",
-      "shelf": "general",
-      "file": "https://library-files.wisit.workers.dev/books/sample-1.pdf",
-      "cover": "",
-      "description": "ลบรายการนี้แล้วใส่หนังสือของคุณแทน",
-      "size": 9355,
-      "text": "text/sample-1.json",
-      "textChars": 11184,
-      "page": "b/sample-1/",
-      "updated": "2026-12-06"
-    },
-    {
       "id": "sample-2",
       "title": "บันทึกภาคสนาม",
       "author": "ผู้แต่งตัวอย่าง",
