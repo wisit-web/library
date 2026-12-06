@@ -1008,13 +1008,16 @@
       ],
       "year": 2546,
       "text": "text/mic-17396.json",
-      "textChars": 0,
+      "textChars": 1824024,
       "pages": 913,
       "source": "https://mic.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=17396&bid=4341",
       "sourcePage": "https://mic.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=4341&skin=S",
       "added": "2026-12-06",
       "page": "b/mic-17396/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "ocr": "ocr/mic-17396.json",
+      "ocrEngine": "tesseract",
+      "ocrAt": "2026-12-06"
     }
   ]
 }
