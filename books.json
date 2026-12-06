@@ -82,7 +82,11 @@
       "text": "text/1.json",
       "textChars": 642486,
       "page": "b/1/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "keywords": [
+        "การมีส่วนร่วม",
+        "ทุนทางสังคม"
+      ]
     },
     {
       "id": "kpi-ebooks-update-qr-code-69",
@@ -116,7 +120,12 @@
       "text": "text/in-single.json",
       "textChars": 370133,
       "page": "b/in-single/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-06",
+      "keywords": [
+        "การมีส่วนร่วม",
+        "สิทธิ",
+        "กฏหมาย"
+      ]
     },
     {
       "id": "book-mx9ruogl",
