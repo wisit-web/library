@@ -647,6 +647,7 @@
       "cover": "covers/kpi-lib-10844.jpg",
       "description": "สถาบันสิ่งแวดล้อมไทย 2550",
       "keywords": [
+        "ธรรมาภิบาล",
         "สิ่งแวดล้อม",
         "การมีส่วนร่วม"
       ],
@@ -673,8 +674,9 @@
       "cover": "covers/environmental-governance-report-2005-english.jpg",
       "description": "Supported by\nUK Government's Global Opportunities Fund\nCanadian International Development Agency\nDevelopment Cooperation Foundation\nKing Prajadhipok's Institute",
       "keywords": [
+        "ธรรมาภิบาล",
         "สิ่งแวดล้อม",
-        "ธรรมาภิบาล"
+        "การมีส่วนร่วม"
       ],
       "year": 2548,
       "text": "text/environmental-governance-report-2005-english.json",
@@ -694,6 +696,7 @@
       "cover": "covers/kpi-lib-14556.jpg",
       "description": "สถาบันสิ่งแวดล้อมไทย 2552",
       "keywords": [
+        "ธรรมาภิบาล",
         "สิ่งแวดล้อม",
         "การมีส่วนร่วม"
       ],
