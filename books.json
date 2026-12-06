@@ -969,7 +969,7 @@
       "id": "mic-14582",
       "title": "การสัมมนาโต๊ะกลมเรื่อง รัฐบาลใหม่กับการจัดการปัญหาความขัดแย้งทางสังคม",
       "author": "ดร.ถวิลดี บุรีกุล นายเมธัส อนุวัตรอุดม นายวิศิษฎ ชัชวาลทิพากร นายศุภณัฐ เพิ่มพูนวิวัฒน์",
-      "shelf": "shelf-mx1qubai",
+      "shelf": "notes",
       "file": "https://library-files.wisit.workers.dev/books/mic-14582.pdf",
       "size": 14057197,
       "cover": "covers/mic-14582.jpg",
@@ -986,6 +986,34 @@
       "sourcePage": "https://mic.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=2148&skin=S",
       "added": "2026-12-06",
       "page": "b/mic-14582/",
+      "updated": "2026-12-06"
+    },
+    {
+      "id": "mic-17396",
+      "title": "การประชุมวิชาการสถาบันพระปกเกล้า ครั้งที่ 4 เรื่อง 5 ปี ของการปฏิรูปการเมืองตามรัฐธรรมนูญฉบับใหม่: Five years of political reform Under the new consititution",
+      "author": "ถวิลวดี บุรีกุล ศรัณยุ หมั้นทรัพย์ ปัทมา สูบกำปัง ณวัฒน์ ศรีปัดถา อรุณ อัครวโรทัย",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/mic-17396.pdf",
+      "size": 82744903,
+      "cover": "covers/mic-17396.jpg",
+      "description": "สถาบันพระปกเกล้า 2546",
+      "keywords": [
+        "สิทธิพลเมือง",
+        "การมีส่วนร่วมทางการเมือง",
+        "การเลือกตั้ง",
+        "องค์กรของรัฐที่เป็นอิสระ",
+        "ไทย",
+        "สถาบันพระปกเกล้า",
+        "KPI Congress 4"
+      ],
+      "year": 2546,
+      "text": "text/mic-17396.json",
+      "textChars": 0,
+      "pages": 913,
+      "source": "https://mic.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=17396&bid=4341",
+      "sourcePage": "https://mic.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=4341&skin=S",
+      "added": "2026-12-06",
+      "page": "b/mic-17396/",
       "updated": "2026-12-06"
     }
   ]
