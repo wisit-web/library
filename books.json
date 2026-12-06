@@ -507,10 +507,13 @@
       "cover": "covers/kpi-lib-8332.jpg",
       "description": "สถาบันพระปกเกล้า 2547 | หนังสือชุดธรรมาภิบาล",
       "text": "text/kpi-lib-8332.json",
-      "textChars": 0,
+      "textChars": 167350,
       "pages": 185,
       "source": "https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=8332&bid=6517",
-      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=6517&skin=S"
+      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=6517&skin=S",
+      "ocr": "ocr/kpi-lib-8332.json",
+      "ocrEngine": "tesseract",
+      "ocrAt": "2026-12-06"
     }
   ]
 }
