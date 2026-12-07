@@ -50,3 +50,17 @@ window.kpiFooter = function (lib, root) {
     '</div></div>' +
     '<div class="kpi-footer-bar"><div class="kpi-container">© ' + year + ' ' + esc(lib.orgEn || org) + '</div></div>';
 };
+
+/* โหลดเว็บรุ่นล่าสุด: ดึงไฟล์ของหน้านี้ (HTML, CSS, สคริปต์ และรายการหนังสือ) จากเซิร์ฟเวอร์ใหม่ทั้งหมด
+   แล้วจึงโหลดหน้าใหม่ ได้ผลเหมือนกด Ctrl+F5 และใช้ได้บนมือถือ  extra: ไฟล์อื่นที่อยากให้ดึงใหม่ด้วย */
+window.kpiHardReload = async function (btn, extra) {
+  if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = 'กำลังโหลด…'; }
+  const urls = new Set([location.href.split('#')[0], new URL('books.json', location.href).href]);
+  document.querySelectorAll('script[src], link[rel="stylesheet"][href]').forEach(el => {
+    const u = new URL(el.getAttribute('src') || el.getAttribute('href'), location.href);
+    if (u.origin === location.origin) urls.add(u.href);
+  });
+  (extra || []).forEach(p => urls.add(new URL(p, location.href).href));
+  await Promise.all([...urls].map(u => fetch(u, { cache: 'reload', credentials: 'same-origin' }).catch(() => {})));
+  location.reload();
+};
