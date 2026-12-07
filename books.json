@@ -1520,6 +1520,27 @@
       "added": "2026-12-07",
       "page": "b/b1843/",
       "updated": "2026-12-07"
+    },
+    {
+      "id": "b2158",
+      "title": "ตัวชี้วัดธรรมาภิบาล (Indicators of Good Governance)",
+      "author": "บุษบง ชัยเจริญวัฒนะ บุญมี ลี้",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/b2158.pdf",
+      "size": 2398707,
+      "cover": "covers/b2158.jpg",
+      "description": "",
+      "keywords": [
+        "ตัวชี้วัด",
+        "ธรรมาภิบาล"
+      ],
+      "year": 2544,
+      "text": "text/b2158.json",
+      "textChars": 184003,
+      "pages": 100,
+      "added": "2026-12-07",
+      "page": "b/b2158/",
+      "updated": "2026-12-07"
     }
   ]
 }
