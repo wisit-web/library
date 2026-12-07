@@ -35,6 +35,14 @@ button:disabled{opacity:.45;cursor:default}
 #login{max-width:560px;margin:0 auto}
 #app{display:none}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-lg);align-items:start}
+.cmp-box{border:1px solid var(--surface-muted);background:var(--kpi-mint);padding:var(--space-sm) var(--space-md);margin-top:var(--space-sm)}
+.cmp-box .check{margin:0}
+.cmp-opts{display:flex;flex-wrap:wrap;gap:var(--space-sm) var(--space-md);align-items:center;margin-top:var(--space-xs)}
+.cmp-opts label{margin:0;font-weight:400}
+.cmp-opts select{width:auto;max-width:100%;min-height:36px}
+.cmp-prev{display:flex;gap:var(--space-md);align-items:flex-start;margin-top:var(--space-sm)}
+.cmp-prev img{width:120px;height:auto;border:1px solid var(--surface-muted);background:#fff}
+#cmpRows td{vertical-align:middle}
 .drop{border:2px dashed var(--surface-muted);padding:var(--space-lg);text-align:center;color:var(--ink-muted);cursor:pointer;background:var(--surface)}
 .drop.over,.drop:hover{border-color:var(--kpi-green);background:var(--kpi-mint);color:var(--ink)}
 .drop strong{color:var(--ink);word-break:break-all}
@@ -186,6 +194,12 @@ td a{font-weight:700;white-space:nowrap}
         <h2>เพิ่มหนังสือ</h2>
         <div class="drop" id="drop" tabindex="0" role="button">ลากไฟล์ PDF มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
         <input id="pdf" type="file" accept="application/pdf,.pdf" hidden>
+        <div class="cmp-box" id="cmpUp" hidden>
+          <label class="check"><input id="cmpUpOn" type="checkbox" checked> <span id="cmpUpLabel">บีบอัดก่อนอัปโหลด</span></label>
+          <div class="cmp-opts"><select id="cmpUpDpi" aria-label="ความคมชัดหลังบีบอัด"><option value="200">คมชัด (200 dpi) เหมาะกับตัวหนังสือเล็ก ตาราง และไฟล์ที่จะทำ OCR</option><option value="150">เล็กสุด (150 dpi)</option></select>
+            <button type="button" class="kpi-view-all" id="cmpUpPrev" style="font-size:.875rem;padding:0">ดูตัวอย่างหน้าแรกและขนาดโดยประมาณ</button></div>
+          <div class="cmp-prev" id="cmpUpOut" hidden><img id="cmpUpImg" alt="ตัวอย่างหน้าแรกหลังบีบอัด"><p class="hint" id="cmpUpEst" style="margin:0"></p></div>
+        </div>
         <label for="bTitle">ชื่อหนังสือ</label><input id="bTitle" type="text">
         <div class="row2">
           <div><label for="bAuthor">ผู้แต่ง</label><input id="bAuthor" type="text"></div>
@@ -284,6 +298,30 @@ td a{font-weight:700;white-space:nowrap}
       </div>
     </div>
 
+    <!-- บีบอัดไฟล์ที่อัปโหลดแล้ว -->
+    <div class="panel mt" id="cmpPanel">
+      <h2>บีบอัดไฟล์ PDF ที่อัปโหลดแล้ว</h2>
+      <p class="hint" style="margin-top:0">แปลงแต่ละหน้าเป็นภาพที่เล็กลงแล้วรวมเป็น PDF ใหม่ เหมาะกับไฟล์สแกนและไฟล์จากโรงพิมพ์ ลิงก์หนังสือ การค้นหาข้อความ ปก และข้อมูลอื่นไม่เปลี่ยน
+        ไฟล์ต้นฉบับใน R2 จะถูกลบหลังบันทึกสำเร็จ ถ้าบีบอัดแล้วเล็กลงไม่ถึง 20% ระบบจะข้ามเล่มนั้นและเก็บไฟล์เดิมไว้</p>
+      <p class="status err" id="cmpNeedR2" hidden>ใช้ได้กับไฟล์ที่เก็บใน R2 ตั้งค่า R2 ในกล่อง “ที่เก็บไฟล์ PDF” ก่อน</p>
+      <div id="cmpBody">
+        <div class="cmp-opts">
+          <label>แสดงเล่มที่ใหญ่เกิน <select id="cmpMin"><option value="10">10 MB</option><option value="25" selected>25 MB</option><option value="50">50 MB</option></select></label>
+          <label>ความคมชัด <select id="cmpDpi" aria-label="ความคมชัดหลังบีบอัด"><option value="200">คมชัด (200 dpi) เหมาะกับตัวหนังสือเล็ก ตาราง และไฟล์ที่จะทำ OCR</option><option value="150">เล็กสุด (150 dpi)</option></select></label>
+        </div>
+        <p class="hint" id="cmpInfo"></p>
+        <div class="table-wrap" id="cmpTable" hidden>
+          <table>
+            <thead><tr><th><input type="checkbox" id="cmpAll" aria-label="เลือกทั้งหมด"></th><th>ชื่อหนังสือ</th><th>ขนาด</th><th>หน้า</th><th>สถานะ</th></tr></thead>
+            <tbody id="cmpRows"></tbody>
+          </table>
+        </div>
+        <div class="mt"><button class="kpi-btn is-primary" id="cmpStart" disabled>บีบอัดเล่มที่เลือก</button></div>
+        <div class="status" id="cmpStatus" aria-live="polite"></div>
+        <p class="hint">ระหว่างบีบอัดอย่าปิดหน้านี้ ใช้เวลาประมาณ 1–3 วินาทีต่อหน้า ขึ้นกับความเร็วเครื่อง</p>
+      </div>
+    </div>
+
     <!-- นำเข้าจาก Google Drive -->
     <div class="panel mt" id="drivePanel">
       <h2>นำเข้าจาก Google Drive</h2>
@@ -308,6 +346,8 @@ td a{font-weight:700;white-space:nowrap}
           <div><label for="dYear">ปีที่พิมพ์ พ.ศ. (ใช้กับทุกเล่ม เว้นว่างได้)</label><input id="dYear" type="text" inputmode="numeric" maxlength="4" autocomplete="off"></div>
         </div>
         <label class="check"><input id="dCover" type="checkbox" checked> สร้างรูปปกจากหน้าแรกของ PDF</label>
+        <div class="cmp-box"><label class="check"><input id="dCmp" type="checkbox" checked> บีบอัดไฟล์ที่ใหญ่เกิน 25 MB ก่อนเก็บ (ไฟล์เกิน 100 MB ต้องบีบอัด)</label>
+          <div class="cmp-opts"><select id="dCmpDpi" aria-label="ความคมชัดหลังบีบอัด"><option value="200">คมชัด (200 dpi) เหมาะกับตัวหนังสือเล็ก ตาราง และไฟล์ที่จะทำ OCR</option><option value="150">เล็กสุด (150 dpi)</option></select></div></div>
         <div class="table-wrap mt">
           <table>
             <thead><tr><th><input type="checkbox" id="dAll" checked aria-label="เลือกทั้งหมด"></th><th>ชื่อหนังสือ (แก้ได้)</th><th>ไฟล์บน Drive</th><th>ขนาด</th><th>สถานะ</th></tr></thead>
@@ -333,6 +373,8 @@ td a{font-weight:700;white-space:nowrap}
           <div><label for="lShelf">ใส่ในตู้</label><select id="lShelf"></select></div>
           <div><label class="check" style="margin-top:2.1em"><input id="lCover" type="checkbox" checked> ใช้ปกจากห้องสมุดต้นทาง (ถ้าไม่มี จะสร้างจากหน้าแรกของ PDF)</label></div>
         </div>
+        <div class="cmp-box"><label class="check"><input id="lCmp" type="checkbox" checked> บีบอัดไฟล์ที่ใหญ่เกิน 25 MB ก่อนเก็บ (ไฟล์เกิน 100 MB ต้องบีบอัด)</label>
+          <div class="cmp-opts"><select id="lCmpDpi" aria-label="ความคมชัดหลังบีบอัด"><option value="200">คมชัด (200 dpi) เหมาะกับตัวหนังสือเล็ก ตาราง และไฟล์ที่จะทำ OCR</option><option value="150">เล็กสุด (150 dpi)</option></select></div></div>
         <div class="table-wrap mt">
           <table>
             <thead><tr><th><input type="checkbox" id="lAll" checked aria-label="เลือกทั้งหมด"></th><th>ชื่อหนังสือ</th><th>ผู้แต่ง</th><th>ปีที่พิมพ์</th><th>คำสำคัญ</th><th>ที่มา</th><th>ขนาด</th><th>สถานะ</th></tr></thead>
@@ -543,6 +585,70 @@ async function textIndexFromPdf(blob, onProgress) {
   } finally { pdf.destroy(); }
 }
 
+
+/* ---------- บีบอัด PDF ในเบราว์เซอร์ ----------
+   แปลงแต่ละหน้าเป็นภาพ JPEG ตามความละเอียดที่เลือก แล้วเขียนเป็น PDF ใหม่ (ขนาดหน้าเท่าเดิม)
+   ดัชนีข้อความและ OCR อ้างตำแหน่งเป็นสัดส่วนของหน้า จึงใช้กับไฟล์ใหม่ได้เหมือนเดิม */
+const CMP_MIN = 25 * 1048576;    // เสนอให้บีบอัดเมื่อไฟล์ใหญ่กว่านี้
+const MAX_SRC = 500 * 1048576;   // ไฟล์ต้นฉบับใหญ่สุดที่เบราว์เซอร์รับไหว
+const CMP_Q = { 150: 0.72, 200: 0.78 };
+async function renderJpeg(page, dpi) {
+  const base = page.getViewport({ scale: 1 });
+  const scale = Math.min(dpi / 72, 4500 / Math.max(base.width, base.height));
+  const vp = page.getViewport({ scale });
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(vp.width)); c.height = Math.max(1, Math.round(vp.height));
+  const ctx = c.getContext('2d', { alpha: false });
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  const pw = c.width, ph = c.height;
+  const jpg = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('แปลงหน้าเป็นภาพไม่ได้ (หน่วยความจำเครื่องไม่พอ)')), 'image/jpeg', CMP_Q[dpi] || 0.78));
+  c.width = c.height = 0;
+  return { w: base.width, h: base.height, pw, ph, jpg };
+}
+// เขียน PDF จากภาพ JPEG หน้าละภาพ
+function jpegPdf(pages) {
+  const enc = new TextEncoder(), parts = [], off = [];
+  let pos = 0;
+  const put = x => { if (typeof x === 'string') x = enc.encode(x); parts.push(x); pos += x.size ?? x.length; };
+  const obj = (n, body) => { off[n] = pos; put(`${n} 0 obj\n${body}\nendobj\n`); };
+  const f = v => (Math.round(v * 100) / 100).toString();
+  put(new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10, 37, 226, 227, 207, 211, 10]));   // %PDF-1.4
+  const n = pages.length;
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, `<< /Type /Pages /Kids [${pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] /Count ${n} >>`);
+  pages.forEach((p, i) => {
+    const pg = 3 + i * 3, cs = pg + 1, im = pg + 2, draw = `q ${f(p.w)} 0 0 ${f(p.h)} 0 0 cm /Im0 Do Q`;
+    obj(pg, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(p.w)} ${f(p.h)}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${cs} 0 R >>`);
+    obj(cs, `<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`);
+    off[im] = pos;
+    put(`${im} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.pw} /Height ${p.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.size} >>\nstream\n`);
+    put(p.jpg); put('\nendstream\nendobj\n');
+  });
+  const size = 3 + n * 3, xref = pos;
+  let t = `xref\n0 ${size}\n0000000000 65535 f \n`;
+  for (let k = 1; k < size; k++) t += String(off[k]).padStart(10, '0') + ' 00000 n \n';
+  put(t + `trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+// src: Blob หรือที่อยู่ไฟล์ (โหลดทีละส่วนจาก R2 ไม่ต้องดาวน์โหลดทั้งไฟล์ก่อน)
+async function compressPdf(src, { dpi = 200, onProgress = () => {}, firstOnly = false } = {}) {
+  const pdf = await pdfjsLib.getDocument(typeof src === 'string' ? { url: src } : { data: await src.arrayBuffer() }).promise
+    .catch(e => { throw new Error(/password/i.test(e.name + e.message) ? 'ไฟล์ PDF ติดรหัสผ่าน บีบอัดไม่ได้' : 'เปิดไฟล์ PDF ไม่ได้ (' + e.message + ')'); });
+  try {
+    const total = pdf.numPages, n = firstOnly ? 1 : total, pages = [];
+    for (let i = 1; i <= n; i++) {
+      onProgress(i, total);
+      const page = await pdf.getPage(i);
+      pages.push(await renderJpeg(page, dpi));
+      page.cleanup();
+    }
+    return { blob: firstOnly ? null : jpegPdf(pages), pages, numPages: total };
+  } finally { pdf.destroy(); }
+}
+// ใช้ไฟล์ที่บีบอัดเมื่อเล็กลงอย่างน้อย 20% (หรือเมื่อไฟล์เดิมใหญ่เกินขีดจำกัดและไฟล์ใหม่เล็กกว่า)
+const cmpWorth = (orig, out) => out < orig * 0.8 || (orig > 100 * 1048576 && out < orig);
+
 /* ---------- เข้าสู่ระบบ ---------- */
 function saveCfg() {
   try {
@@ -623,6 +729,7 @@ function renderAll() {
   showDriveKey();
   renderTextIndex();
   renderStorage();
+  renderCmp();
   renderLook();
   renderSeo();
   renderKwFill();
@@ -796,12 +903,39 @@ const drop = $('#drop');
 function pick(f) {
   if (!f) return;
   if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { status('#upStatus', 'เลือกได้เฉพาะไฟล์ PDF', 'err'); return; }
-  if (f.size > 100 * 1048576) { status('#upStatus', `ไฟล์ใหญ่ ${MB(f.size)} เกินขีดจำกัด 100 MB ต่อไฟล์ บีบอัด PDF ก่อนแล้วลองใหม่`, 'err'); return; }
+  if (f.size > MAX_SRC) { status('#upStatus', `ไฟล์ใหญ่ ${MB(f.size)} เกินกว่าที่เบราว์เซอร์บีบอัดได้ (500 MB) แบ่งไฟล์เป็นหลายส่วนก่อน`, 'err'); return; }
   pickedFile = f;
+  cmpUpSync();
   drop.innerHTML = `<strong>${esc(f.name)}</strong><br>${MB(f.size)} · คลิกเพื่อเปลี่ยนไฟล์`;
   if (!$('#bTitle').value) $('#bTitle').value = f.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ');
-  status('#upStatus', f.size > 25 * 1048576 ? 'ไฟล์เกิน 25 MB ใช้กับ GitHub Pages ได้ แต่ถ้าย้ายไป Cloudflare Pages ภายหลังจะต้องบีบอัดก่อน' : '', '');
+  status('#upStatus', '', '');
 }
+// ตัวเลือกบีบอัดของไฟล์ที่เลือก: ขึ้นเมื่อไฟล์เกิน 25 MB และบังคับเมื่อเกิน 100 MB
+function cmpUpSync() {
+  const f = pickedFile, show = !!f && f.size > CMP_MIN, must = !!f && f.size > 100 * 1048576;
+  $('#cmpUp').hidden = !show;
+  $('#cmpUpOut').hidden = true;
+  if (!show) return;
+  $('#cmpUpOn').checked = must || $('#cmpUpOn').checked;
+  $('#cmpUpOn').disabled = must;
+  $('#cmpUpLabel').textContent = must ? `ไฟล์ใหญ่ ${MB(f.size)} เกิน 100 MB ต้องบีบอัดก่อนอัปโหลด` : `ไฟล์ใหญ่ ${MB(f.size)} บีบอัดก่อนอัปโหลด (แนะนำ)`;
+}
+$('#cmpUpDpi').onchange = () => { $('#cmpUpOut').hidden = true; };
+$('#cmpUpPrev').onclick = async () => {
+  if (!pickedFile || busy) return;
+  const btn = $('#cmpUpPrev'); btn.disabled = true;
+  $('#cmpUpOut').hidden = false; $('#cmpUpEst').textContent = 'กำลังทดลองบีบอัดหน้าแรก…'; $('#cmpUpImg').removeAttribute('src');
+  try {
+    const r = await compressPdf(pickedFile, { dpi: +$('#cmpUpDpi').value, firstOnly: true });
+    const p = r.pages[0], est = p.jpg.size * r.numPages * 1.02;
+    $('#cmpUpImg').src = URL.createObjectURL(p.jpg);
+    $('#cmpUpEst').textContent = `ขนาดหลังบีบอัดประมาณ ${MB(est)} จากเดิม ${MB(pickedFile.size)} (${r.numPages} หน้า ภาพหน้าละ ${p.pw}×${p.ph} จุด) ` +
+      'ตัวเลขนี้ประมาณจากหน้าแรก ขนาดจริงอาจต่างไปตามเนื้อหาแต่ละหน้า คลิกภาพเพื่อดูขนาดเต็ม' +
+      (est > pickedFile.size * 0.8 ? ' — ไฟล์นี้อาจบีบอัดได้ไม่คุ้ม ถ้าเล็กลงไม่ถึง 20% ระบบจะใช้ไฟล์เดิม' : '');
+    $('#cmpUpImg').onclick = () => window.open($('#cmpUpImg').src, '_blank');
+  } catch (e) { $('#cmpUpEst').textContent = e.message; }
+  finally { btn.disabled = false; }
+};
 drop.onclick = () => $('#pdf').click();
 drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#pdf').click(); } };
 $('#pdf').onchange = e => pick(e.target.files[0]);
@@ -810,22 +944,32 @@ drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); pick(e.dataTransfer.files[0]); };
 
 function status(sel, text, kind) { const el = $(sel); el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = text; }
-function setBusy(v) { busy = v; ['#upload', '#driveCheck', '#driveImport', '#tiBuild', '#r2Connect', '#r2MoveBtn', '#ocrStart', '#linkCheck', '#linkImport', '#seoBuild', '#gscMake', '#kwFill'].forEach(s => $(s).disabled = v); $('#save').disabled = v || !dirty; }
+function setBusy(v) { busy = v; ['#upload', '#driveCheck', '#driveImport', '#tiBuild', '#r2Connect', '#r2MoveBtn', '#ocrStart', '#linkCheck', '#linkImport', '#seoBuild', '#gscMake', '#kwFill', '#cmpStart', '#cmpUpPrev'].forEach(s => $(s).disabled = v); if (!v && typeof renderCmp === 'function' && data) renderCmp(); $('#save').disabled = v || !dirty; }
 
 /* ---------- เพิ่มหนังสือหนึ่งเล่ม (ใช้ทั้งไฟล์จากเครื่องและจาก Google Drive) ---------- */
-async function addBook({ blob, fileName, title, author = '', shelf, description = '', source = '', makeCover = true, id: fixedId, preKey, coverBlob, sourcePage, keywords = [], year }, onStep = () => {}) {
+async function addBook({ blob, fileName, title, author = '', shelf, description = '', source = '', makeCover = true, id: fixedId, preKey, coverBlob, sourcePage, keywords = [], year, compressDpi = 0, compressAlways = false }, onStep = () => {}) {
   const id = fixedId || uniqueId(slug(String(fileName).replace(/\.pdf$/i, '')) || 'book-' + Date.now().toString(36), data.books);
   const changes = [];
+  // บีบอัดก่อนเก็บ (ปก ดัชนีข้อความ และจำนวนหน้ายังอ่านจากไฟล์ต้นฉบับ ข้อความจึงค้นหาได้ครบ)
+  let store = blob, cmpInfo = null;
+  if (compressDpi && window.pdfjsLib && (compressAlways || blob.size > CMP_MIN)) {
+    const c = await compressPdf(blob, { dpi: compressDpi, onProgress: (i, n) => onStep(`กำลังบีบอัดหน้า ${i} / ${n}`) });
+    if (cmpWorth(blob.size, c.blob.size)) { store = c.blob; cmpInfo = { from: blob.size, dpi: compressDpi, date: today() }; }
+  }
+  if (store.size > 100 * 1048576)
+    throw new Error(cmpInfo ? `บีบอัดแล้วยังใหญ่ ${MB(store.size)} เกิน 100 MB ลองเลือกความคมชัด “เล็กสุด”` : `ไฟล์ใหญ่ ${MB(store.size)} เกิน 100 MB ต้องเปิดการบีบอัด`);
   let file = `books/${id}.pdf`;
   if (cfg.r2 && preKey) {
-    file = r2Url(preKey);   // Worker เก็บไฟล์ลง R2 ไว้แล้ว (นำเข้าจากลิงก์)
+    // Worker เก็บไฟล์ลง R2 ไว้แล้ว (นำเข้าจากลิงก์) ถ้าบีบอัดได้ ให้เขียนทับด้วยไฟล์ที่เล็กกว่า
+    if (store !== blob) await r2Put(preKey, store, (a, b) => onStep(`กำลังอัปโหลดไฟล์ที่บีบอัดแล้ว ${MB(a)} / ${MB(b)}`));
+    file = r2Url(preKey);
   } else if (cfg.r2) {
     // เก็บ PDF ที่ R2 ส่วนรูปปก ดัชนีข้อความ และรายการหนังสือยังอยู่บน GitHub (ไฟล์เล็ก)
-    await r2Put(`books/${id}.pdf`, blob, (a, b) => onStep(`กำลังอัปโหลด PDF ไป R2 ${MB(a)} / ${MB(b)}`));
+    await r2Put(`books/${id}.pdf`, store, (a, b) => onStep(`กำลังอัปโหลด PDF ไป R2 ${MB(a)} / ${MB(b)}`));
     file = r2Url(`books/${id}.pdf`);
   } else {
     onStep('กำลังเตรียมไฟล์…');
-    changes.push({ path: file, content: await blobToB64(blob), label: `กำลังอัปโหลด PDF (${MB(blob.size)}) อาจใช้เวลาสักครู่…` });
+    changes.push({ path: file, content: await blobToB64(store), label: `กำลังอัปโหลด PDF (${MB(store.size)}) อาจใช้เวลาสักครู่…` });
   }
   let cover = '';
   if (coverBlob) {   // ปกจริงจากห้องสมุดต้นทาง
@@ -847,7 +991,8 @@ async function addBook({ blob, fileName, title, author = '', shelf, description 
     } catch (e) { console.warn('อ่านข้อความไม่ได้', e); text = null; }
   }
   const next = structuredClone(data);
-  const book = { id, title, author, shelf, file, size: blob.size, cover, description };
+  const book = { id, title, author, shelf, file, size: store.size, cover, description };
+  if (cmpInfo) book.compressed = cmpInfo;
   if (keywords && keywords.length) book.keywords = normKw(keywords);
   if (normYear(year)) book.year = normYear(year);
   if (cfg.r2) next.library.filesBase = cfg.r2.base;
@@ -875,13 +1020,14 @@ $('#upload').onclick = async () => {
   try {
     const added = await addBook({
       blob: pickedFile, fileName: pickedFile.name, title, author: $('#bAuthor').value.trim(),
-      shelf: $('#bShelf').value, description: $('#bDesc').value.trim(), makeCover: $('#autoCover').checked, keywords: parseKw($('#bKeywords').value), year: $('#bYear').value
+      shelf: $('#bShelf').value, description: $('#bDesc').value.trim(), makeCover: $('#autoCover').checked, keywords: parseKw($('#bKeywords').value), year: $('#bYear').value,
+      compressDpi: !$('#cmpUp').hidden && $('#cmpUpOn').checked ? +$('#cmpUpDpi').value : 0, compressAlways: true
     }, t => status('#upStatus', t));
-    pickedFile = null; $('#pdf').value = '';
+    pickedFile = null; $('#pdf').value = ''; cmpUpSync();
     drop.textContent = 'ลากไฟล์ PDF มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์';
     ['#bTitle', '#bAuthor', '#bDesc', '#bKeywords', '#bYear'].forEach(s => $(s).value = '');
     if (isScanned(added)) { ocrPick.add(added.id); renderOcr(); }
-    status('#upStatus', `เพิ่ม “${title}” แล้ว หนังสือจะขึ้นบนเว็บภายใน 1–2 นาที` +
+    status('#upStatus', `เพิ่ม “${title}” แล้ว` + (added.compressed ? ` (บีบอัดจาก ${MB(added.compressed.from)} เหลือ ${MB(added.size)})` : '') + ' หนังสือจะขึ้นบนเว็บภายใน 1–2 นาที' +
       (isScanned(added) ? ' เล่มนี้เป็นไฟล์สแกน ทำ OCR ได้ในกล่อง “OCR สำหรับไฟล์สแกน” เพื่อให้ค้นหาคำได้' : ''), 'ok');
   } catch (e) {
     status('#upStatus', 'อัปโหลดไม่สำเร็จ: ' + e.message + ' (ยังไม่มีอะไรถูกเปลี่ยนบนเว็บ ลองอีกครั้งได้)', 'err');
@@ -963,7 +1109,7 @@ async function drive(path, params = {}, { blob = false, onProgress } = {}) {
     const { done, value } = await reader.read();
     if (done) break;
     parts.push(value); got += value.length;
-    if (got > MAX_BYTES) { reader.cancel(); throw new Error('ไฟล์ใหญ่เกิน 100 MB ซึ่งเป็นขีดจำกัดของ GitHub'); }
+    if (got > MAX_SRC) { reader.cancel(); throw new Error('ไฟล์ใหญ่เกิน 500 MB เกินกว่าที่เบราว์เซอร์บีบอัดได้'); }
     onProgress(got, total);
   }
   return new Blob(parts, { type: 'application/pdf' });
@@ -987,12 +1133,12 @@ $('#driveCheck').onclick = async () => {
     seen.add(f.id);
     const isPdf = f.mimeType === 'application/pdf' || /\.pdf$/i.test(f.name);
     if (!isPdf && !EXPORTABLE[f.mimeType]) { skipped++; return; }
-    const size = +f.size || 0, already = imported.has(driveUrl(f.id)), big = isPdf && size > MAX_BYTES;
+    const size = +f.size || 0, already = imported.has(driveUrl(f.id)), big = isPdf && size > MAX_SRC, needCmp = isPdf && size > MAX_BYTES;
     items.push({
       id: f.id, name: f.name, size, exportAs: isPdf ? '' : EXPORTABLE[f.mimeType],
       title: f.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ').trim(),
       include: !already && !big, state: big ? 'error' : 'ready',
-      note: big ? `ใหญ่ ${MB(size)} เกินขีดจำกัด 100 MB ของ GitHub บีบอัดก่อน` : already ? 'เคยนำเข้าแล้ว (ติ๊กเพื่อนำเข้าซ้ำ)' : ''
+      note: big ? `ใหญ่ ${MB(size)} เกิน 500 MB แบ่งไฟล์ก่อน` : already ? 'เคยนำเข้าแล้ว (ติ๊กเพื่อนำเข้าซ้ำ)' : needCmp ? `ใหญ่ ${MB(size)} จะบีบอัดก่อนนำเข้า` : ''
     });
   };
   try {
@@ -1078,6 +1224,7 @@ $('#driveImport').onclick = async () => {
     it.row?.scrollIntoView({ block: 'nearest' });
     for (let attempt = 1; ; attempt++) {
       try {
+        if (it.size > MAX_BYTES && !$('#dCmp').checked) throw new Error(`ใหญ่ ${MB(it.size)} เกิน 100 MB เปิด “บีบอัดไฟล์” ด้านบนแล้วลองใหม่`);
         setRow(it, 'กำลังดาวน์โหลดจาก Drive…');
         const onProgress = (got, total) => setRow(it, `กำลังดาวน์โหลด ${MB(got)}${total ? ' / ' + MB(total) : ''}`);
         const blob = it.exportAs
@@ -1085,7 +1232,7 @@ $('#driveImport').onclick = async () => {
           : await drive('/' + it.id, { alt: 'media' }, { blob: true, onProgress });
         const head = new Uint8Array(await blob.slice(0, 5).arrayBuffer());
         if (String.fromCharCode(...head) !== '%PDF-') throw new Error('ไฟล์ที่ได้ไม่ใช่ PDF');
-        await addBook({ blob, fileName: it.name, title: it.title.trim(), author, shelf, source: driveUrl(it.id), makeCover, keywords, year }, t => setRow(it, t));
+        await addBook({ blob, fileName: it.name, title: it.title.trim(), author, shelf, source: driveUrl(it.id), makeCover, keywords, year, compressDpi: $('#dCmp').checked ? +$('#dCmpDpi').value : 0 }, t => setRow(it, t));
         it.state = 'done'; it.include = false;
         setRow(it, 'นำเข้าแล้ว', 'ok');
         ok++;
@@ -1270,9 +1417,9 @@ $('#linkCheck').onclick = async () => {
   }
   const uniq = new Map(); items.forEach(it => { if (!uniq.has(it.url)) uniq.set(it.url, it); });   // ลิงก์ซ้ำ: เก็บรายการแรก (มักมีชื่อจากหน้าเว็บ)
   linkItems = [...uniq.values()].map(it => {
-    const done = data.books.some(b => b.source === it.url), big = it.size > 100 * 1048576;
+    const done = data.books.some(b => b.source === it.url), big = it.size > MAX_SRC, needCmp = it.size > 100 * 1048576;
     return { ...it, include: !done && !big && !it.warn, state: big || it.warn ? 'error' : 'ready',
-      note: big ? `ใหญ่ ${MB(it.size)} เกินขีดจำกัด 100 MB` : it.warn || (done ? 'เคยนำเข้าแล้ว (ติ๊กเพื่อนำเข้าซ้ำ)' : '') };
+      note: big ? `ใหญ่ ${MB(it.size)} เกิน 500 MB` : it.warn || (done ? 'เคยนำเข้าแล้ว (ติ๊กเพื่อนำเข้าซ้ำ)' : needCmp ? `ใหญ่ ${MB(it.size)} จะบีบอัดก่อนนำเข้า` : '') };
   });
   setBusy(false);
   renderLinks();
@@ -1335,6 +1482,7 @@ $('#linkImport').onclick = async () => {
     const id = uniqueId(slug(it.idHint || '') || slug(nameFromUrl(it.url)) || 'book-' + Date.now().toString(36), data.books);
     const key = `books/${id}.pdf`;
     try {
+      if (it.size > 100 * 1048576 && !$('#lCmp').checked) throw new Error(`ใหญ่ ${MB(it.size)} เกิน 100 MB เปิด “บีบอัดไฟล์” ด้านบนแล้วลองใหม่`);
       setLinkRow(it, `กำลังให้ Worker ดาวน์โหลดจากต้นทาง${it.size ? ' (' + MB(it.size) + ')' : ''}…`);
       await wk('import', { url: it.url, key });
       setLinkRow(it, 'กำลังอ่านไฟล์…');
@@ -1356,7 +1504,8 @@ $('#linkImport').onclick = async () => {
       }
       const added = await withRetry(() => addBook({
         blob, fileName: id + '.pdf', id, preKey: key, coverBlob, title: it.title.trim(), author: (it.author || '').trim(),
-        shelf, description: it.description || '', source: it.url, sourcePage: it.sourcePage || '', makeCover: true, keywords: it.keywords || [], year: it.year
+        shelf, description: it.description || '', source: it.url, sourcePage: it.sourcePage || '', makeCover: true, keywords: it.keywords || [], year: it.year,
+        compressDpi: $('#lCmp').checked ? +$('#lCmpDpi').value : 0
       }, t => setLinkRow(it, t)), sec => setLinkRow(it, `GitHub ขอให้รอสักครู่ จะลองใหม่ใน ${sec} วินาที`));
       it.state = 'done'; it.include = false;
       if (isScanned(added)) { ocrPick.add(added.id); renderOcr(); setLinkRow(it, 'นำเข้าแล้ว เป็นไฟล์สแกน ทำ OCR ได้ในกล่อง “OCR สำหรับไฟล์สแกน”', 'ok'); }
@@ -1746,6 +1895,105 @@ $('#r2MoveBtn').onclick = async () => {
   setBusy(false);
   renderAll(); refreshUsage();
   status('#r2MoveStatus', `ย้ายสำเร็จ ${ok} เล่ม` + (failed.length ? ` ไม่สำเร็จ ${failed.length} เล่ม: ${failed.join(', ')} กดปุ่มอีกครั้งเพื่อลองใหม่` : ' ผู้อ่านเปิดได้ตามปกติภายใน 1–2 นาที'), failed.length ? 'err' : 'ok');
+};
+
+
+/* ---------- บีบอัดไฟล์ที่อัปโหลดแล้ว (ไฟล์ใน R2) ----------
+   ขั้นตอนต่อเล่ม: บีบอัด → อัปโหลดเป็นไฟล์ชื่อใหม่ → (ทุกเล่มเสร็จ) บันทึก books.json ครั้งเดียว → ลบไฟล์ต้นฉบับ
+   ถ้าบันทึกไม่สำเร็จ จะลบไฟล์ใหม่ทิ้ง ไฟล์เดิมยังใช้ได้ หนังสือจึงเปิดอ่านได้ตลอด */
+let cmpPick = new Set(), cmpSeen = new Set(), cmpNotes = {};
+const cmpCandidates = () => {
+  const min = +$('#cmpMin').value * 1048576;
+  return data.books.filter(b => isR2File(b.file) && (b.size || 0) >= min).sort((x, y) => y.size - x.size);
+};
+function renderCmp() {
+  if (!data) return;
+  $('#cmpNeedR2').hidden = !!cfg.r2;
+  $('#cmpBody').hidden = !cfg.r2;
+  if (!cfg.r2) return;
+  const list = cmpCandidates(), min = $('#cmpMin').value;
+  list.forEach(b => { if (!cmpSeen.has(b.id)) { cmpSeen.add(b.id); if (!b.compressed) cmpPick.add(b.id); } });
+  [...cmpPick].forEach(id => { if (!list.some(b => b.id === id)) cmpPick.delete(id); });
+  const total = list.reduce((n, b) => n + b.size, 0);
+  const onGh = data.books.filter(b => onGitHub(b) && (b.size || 0) >= min * 1048576).length;
+  $('#cmpInfo').textContent = (list.length ? `มี ${list.length} เล่มใน R2 ที่ใหญ่เกิน ${min} MB รวม ${sizeText(total)}` : `ไม่มีเล่มใน R2 ที่ใหญ่เกิน ${min} MB`) +
+    (onGh ? ` · มีอีก ${onGh} เล่มที่ยังอยู่บน GitHub ย้ายไป R2 ก่อนแล้วจึงบีบอัดได้` : '');
+  $('#cmpTable').hidden = !list.length;
+  const tb = $('#cmpRows'); tb.innerHTML = '';
+  list.forEach(b => {
+    const n = cmpNotes[b.id] || (b.compressed ? { t: `บีบอัดแล้ว (เดิม ${MB(b.compressed.from)})`, k: 'ok' } : { t: '', k: '' });
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td style="width:1%"><input type="checkbox" ${cmpPick.has(b.id) ? 'checked' : ''} aria-label="เลือก ${esc(b.title)}"></td>
+      <td>${esc(b.title)}</td><td style="white-space:nowrap">${MB(b.size)}</td><td>${b.pages || '–'}</td><td class="${n.k === 'err' ? 'err' : n.k === 'ok' ? 'ok' : ''}">${esc(n.t)}</td>`;
+    tr.querySelector('input').onchange = e => { e.target.checked ? cmpPick.add(b.id) : cmpPick.delete(b.id); syncCmp(); };
+    tb.appendChild(tr);
+  });
+  syncCmp();
+}
+function syncCmp() {
+  const list = cmpCandidates(), n = list.filter(b => cmpPick.has(b.id)).length;
+  $('#cmpAll').checked = !!list.length && n === list.length;
+  $('#cmpStart').disabled = busy || !n;
+  $('#cmpStart').textContent = n ? `บีบอัด ${n} เล่มที่เลือก` : 'บีบอัดเล่มที่เลือก';
+}
+$('#cmpMin').onchange = renderCmp;
+$('#cmpAll').onchange = e => { cmpCandidates().forEach(b => e.target.checked ? cmpPick.add(b.id) : cmpPick.delete(b.id)); renderCmp(); };
+$('#cmpStart').onclick = async () => {
+  const dpi = +$('#cmpDpi').value, todo = cmpCandidates().filter(b => cmpPick.has(b.id));
+  if (!todo.length || !cfg.r2) return;
+  setBusy(true);
+  const done = [], skipped = [], failed = [];
+  for (const [i, b] of todo.entries()) {
+    const note = (t, k = '') => { cmpNotes[b.id] = { t, k }; renderCmp(); status('#cmpStatus', `เล่มที่ ${i + 1} จาก ${todo.length}: ${b.title} — ${t}`); };
+    try {
+      note('กำลังเปิดไฟล์…');
+      const c = await compressPdf(b.file, { dpi, onProgress: (p, n) => note(`กำลังบีบอัดหน้า ${p} / ${n}`) });
+      if (!cmpWorth(b.size, c.blob.size)) { skipped.push(b); cmpPick.delete(b.id); note(`ข้าม: บีบอัดได้ ${MB(c.blob.size)} เล็กลงไม่ถึง 20% ใช้ไฟล์เดิม`); continue; }
+      if (c.blob.size > 100 * 1048576) throw new Error(`บีบอัดแล้วยังใหญ่ ${MB(c.blob.size)} ลองความคมชัด “เล็กสุด”`);
+      const key = `books/${b.id}-${Date.now().toString(36)}.pdf`;
+      await r2Put(key, c.blob, (x, t) => note(`กำลังอัปโหลด ${MB(x)} / ${MB(t)}`));
+      done.push({ id: b.id, title: b.title, key, size: c.blob.size, from: b.size, old: b.file });
+      note(`${MB(b.size)} → ${MB(c.blob.size)} รอบันทึก`, 'ok');
+    } catch (e) { failed.push(b); note(e.message, 'err'); }
+  }
+  let saved = 0, delFail = 0, saveErr = '';
+  if (done.length) {
+    try {
+      await withRetry(async () => {
+        const next = structuredClone(data);
+        for (const d of done) {
+          const nb = next.books.find(x => x.id === d.id);
+          if (!nb) continue;
+          nb.file = r2Url(d.key); nb.size = d.size; nb.compressed = { from: d.from, dpi, date: today() };
+        }
+        const ids = done.filter(d => next.books.find(x => x.id === d.id)?.page).map(d => d.id);
+        const changes = [...(ids.length ? await seoChanges(next, ids) : []), { path: 'books.json', content: jsonB64(next) }];
+        await commitFiles(changes, `บีบอัดไฟล์ PDF ${done.length} เล่ม`, t => status('#cmpStatus', t));
+        data = next; setDirty(false);
+      }, sec => status('#cmpStatus', `GitHub ขอให้รอสักครู่ จะลองใหม่ใน ${sec} วินาที`));
+      for (const d of done) {
+        if (!data.books.some(x => x.file === d.old)) { try { await r2Delete(d.old); } catch (e) { delFail++; } }
+        saved += d.from - d.size; cmpPick.delete(d.id);
+        cmpNotes[d.id] = { t: `บีบอัดแล้ว ${MB(d.from)} → ${MB(d.size)}`, k: 'ok' };
+      }
+    } catch (e) {
+      saveErr = e.message;
+      for (const d of done) {
+        try { await r2Delete(r2Url(d.key)); } catch (x) {}
+        cmpNotes[d.id] = { t: 'บันทึกไม่สำเร็จ ไฟล์เดิมยังใช้ได้ ลองอีกครั้งได้', k: 'err' };
+      }
+    }
+  }
+  setBusy(false);
+  renderAll(); r2UseAt = 0; loadR2Usage(true);
+  const ok = saveErr ? 0 : done.length;
+  status('#cmpStatus',
+    (ok ? `บีบอัดสำเร็จ ${ok} เล่ม คืนพื้นที่ R2 ได้ ${sizeText(saved)}` : saveErr ? 'บันทึกไม่สำเร็จ: ' + saveErr : 'ไม่มีเล่มที่บีบอัดได้คุ้ม') +
+    (skipped.length ? ` · ข้าม ${skipped.length} เล่มที่เล็กลงไม่ถึง 20%` : '') +
+    (failed.length ? ` · ไม่สำเร็จ ${failed.length} เล่ม (ดูสาเหตุในตาราง)` : '') +
+    (delFail ? ` · ลบไฟล์ต้นฉบับไม่สำเร็จ ${delFail} ไฟล์ (ไม่กระทบผู้อ่าน)` : '') +
+    (ok ? ' ผู้อ่านจะได้ไฟล์ใหม่ภายใน 1–2 นาที' : ''),
+    failed.length || saveErr ? 'err' : 'ok');
 };
 
 /* ---------- OCR สำหรับไฟล์สแกน ----------
@@ -2363,7 +2611,7 @@ $('#save').onclick = async () => {
     $('#saveNote').textContent = 'บันทึกไม่สำเร็จ: ' + e.message;
   } finally { setBusy(false); }
 };
-window.addEventListener('beforeunload', e => { if (dirty || ocrRunning) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (dirty || ocrRunning || busy) { e.preventDefault(); e.returnValue = ''; } });
 
 if (loadSaved()) connect();
 </script>
