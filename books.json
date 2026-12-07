@@ -1499,6 +1499,27 @@
       "added": "2026-12-07",
       "page": "b/b1843-2/",
       "updated": "2026-12-07"
+    },
+    {
+      "id": "b1843",
+      "title": "เวทีผลงานการมีส่วนร่วมของพลเมือง  (Public Participation Fair )",
+      "author": "สถาบันพระปกเกล้า",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/b1843.pdf",
+      "size": 1599952,
+      "cover": "covers/b1843.jpg",
+      "description": "ที่ปรึกษากองบรรณาธิการ\nคุณวิลาศ โลหิตกุล\n\nกองบรรณาธิการ\nดร. ถวิลวดี บุรีกุล\nทวิติยา สินธุพงศ์\nวิศิษฎ ชัชวาลทิพากร\n\nจัดรูปเล่ม\nทวิติยา สินธุพงศ์\nปาริชาติ จอมนุ้ย\n\nปก\nสุมิตร วิจิตรภูรี",
+      "keywords": [
+        "พลเมือง",
+        "การมีส่วนร่วม"
+      ],
+      "year": 2544,
+      "text": "text/b1843.json",
+      "textChars": 211296,
+      "pages": 106,
+      "added": "2026-12-07",
+      "page": "b/b1843/",
+      "updated": "2026-12-07"
     }
   ]
 }
