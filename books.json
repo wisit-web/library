@@ -1018,6 +1018,30 @@
       "ocr": "ocr/mic-17396.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-06"
+    },
+    {
+      "id": "mic-65",
+      "title": "ความต่อเนื่องของประชาธิปไตยในประเทศไทย : การเลือกตั้งสมาชิกวุฒิสภา 2543",
+      "author": "ศาสตราจารย์โรเบิร์ต บี อัลบริททัน ดร.ถวิลวดี บุรีกุล",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/mic-65.pdf",
+      "size": 11987570,
+      "cover": "covers/mic-65.jpg",
+      "description": "สำนักวิจัยและพัฒนา สถาบันพระปกเกล้า 2543 | ชุดผลงานวิจัยเด่น 10 ปี สำนักวิจัยและพัฒนา สถาบันพระปกเกล้า",
+      "keywords": [
+        "การเลือกตั้ง",
+        "ชุดผลงานวิจัยเด่น 10 ปี สำนักวิจัยและพัฒนา สถาบันพระปกเกล้า",
+        "ไทย"
+      ],
+      "year": 2546,
+      "text": "text/mic-65.json",
+      "textChars": 0,
+      "pages": 23,
+      "source": "https://mic.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=65&bid=3647",
+      "sourcePage": "https://mic.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=3647&skin=S",
+      "added": "2026-12-07",
+      "page": "b/mic-65/",
+      "updated": "2026-12-07"
     }
   ]
 }
