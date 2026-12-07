@@ -1379,11 +1379,14 @@
       ],
       "year": 2543,
       "text": "text/0830-144808-5836-update-batch-compress.json",
-      "textChars": 0,
+      "textChars": 45687,
       "pages": 30,
       "added": "2026-12-07",
       "page": "b/0830-144808-5836-update-batch-compress/",
-      "updated": "2026-12-07"
+      "updated": "2026-12-07",
+      "ocr": "ocr/0830-144808-5836-update-batch-compress.json",
+      "ocrEngine": "tesseract",
+      "ocrAt": "2026-12-07"
     },
     {
       "id": "kpi-lib-11402",
