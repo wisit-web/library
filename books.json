@@ -1084,6 +1084,31 @@
       "added": "2026-12-07",
       "page": "b/b12637/",
       "updated": "2026-12-07"
+    },
+    {
+      "id": "kpi-lib-11538",
+      "title": "การติดตามและประเมินผลการทำงานขององค์กรอิสระ : ศาลปกครอง คณะกรรมการสิทธิมนุษยชนแห่งชาติ และผู้ตรวจการแผ่นดินของรัฐสภา",
+      "author": "ศาสตราจารย์ ดร.นันทวัฒน์ บรมานันท์ และคณะ รองศาสตราจารย์ ดร.พนา ทองมีอาคม และคณะ ผู้ช่วยศาสตราจารย์ ดร.ชลัช จงสืบพันธ์ และคณะ",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/kpi-lib-11538.pdf",
+      "size": 52209847,
+      "cover": "covers/kpi-lib-11538.jpg",
+      "description": "สถาบันพระปกเกล้า 2548",
+      "keywords": [
+        "คณะกรรมการสิทธิมนุษยชนแห่งชาติ",
+        "ผู้ตรวจราชการแห่งรัฐสภา",
+        "ศาลปกครอง",
+        "องค์กรอิสระ"
+      ],
+      "year": 2548,
+      "text": "text/kpi-lib-11538.json",
+      "textChars": 307700,
+      "pages": 156,
+      "source": "https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=11538&bid=1336",
+      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=1336&skin=S",
+      "added": "2026-12-07",
+      "page": "b/kpi-lib-11538/",
+      "updated": "2026-12-07"
     }
   ]
 }
