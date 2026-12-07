@@ -1344,6 +1344,28 @@
       "added": "2026-12-07",
       "page": "b/kpi-lib-11401/",
       "updated": "2026-12-07"
+    },
+    {
+      "id": "b11642-batch-compress",
+      "title": "การศึกษาเปรียบเทียบรัฐสภา ของประเทศในภูมิภาคเอเชีย : กรณีศึกษาสาธารณรัฐฟิลิปปินส์",
+      "author": "นายเขียน นิรันดร์นุต นายภัคพงศ์ พหลโยธิน และ นายวัชรา ธิตินันทน์",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/b11642-batch-compress.pdf",
+      "size": 3007419,
+      "cover": "covers/b11642-batch-compress.jpg",
+      "description": "",
+      "keywords": [
+        "รัฐสภา",
+        "เปรียบเทียบ",
+        "ฟิลิปปินส์"
+      ],
+      "year": 2549,
+      "text": "text/b11642-batch-compress.json",
+      "textChars": 334234,
+      "pages": 173,
+      "added": "2026-12-07",
+      "page": "b/b11642-batch-compress/",
+      "updated": "2026-12-07"
     }
   ]
 }
