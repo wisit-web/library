@@ -1366,6 +1366,27 @@
       "added": "2026-12-07",
       "page": "b/b11642-batch-compress/",
       "updated": "2026-12-07"
+    },
+    {
+      "id": "0830-144808-5836-update-batch-compress",
+      "title": "การศึกษาบทเรียนจากการเลือกตั้งสมาชิกวุฒิสภา เพื่อปรับปรุงระบบการเลือกตั้งให้ดีขึ้น",
+      "author": ". ศาสตราจารย์ ดร.บวรศักดิ์ อุวรรณโณ . ดร.ถวิลวดี บุรีกุล",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/0830-144808-5836-update-batch-compress.pdf",
+      "size": 1629513,
+      "cover": "covers/0830-144808-5836-update-batch-compress.jpg",
+      "description": "สนับสนุนโดย\nสำนักงานกองทุนสนับสนุนการวิจัย",
+      "keywords": [
+        "การเลือกตั้ง",
+        "วุฒิสภา"
+      ],
+      "year": 2543,
+      "text": "text/0830-144808-5836-update-batch-compress.json",
+      "textChars": 0,
+      "pages": 30,
+      "added": "2026-12-07",
+      "page": "b/0830-144808-5836-update-batch-compress/",
+      "updated": "2026-12-07"
     }
   ]
 }
