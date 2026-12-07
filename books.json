@@ -1298,6 +1298,27 @@
       "added": "2026-12-07",
       "page": "b/1031-114850-7632-fulltext/",
       "updated": "2026-12-07"
+    },
+    {
+      "id": "b11164",
+      "title": "ระบบการบริหารราชการ แบบมีส่วนร่วมระดับจังหวัด: ทำอย่างไรให้เป็นจริง",
+      "author": "ดร.ถวิลวดี บุรีกุล",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/b11164.pdf",
+      "size": 3360969,
+      "cover": "covers/b11164.jpg",
+      "description": "",
+      "keywords": [
+        "การมีส่วนร่วม",
+        "การบริหารราชการ"
+      ],
+      "year": 2551,
+      "text": "text/b11164.json",
+      "textChars": 48452,
+      "pages": 57,
+      "added": "2026-12-07",
+      "page": "b/b11164/",
+      "updated": "2026-12-07"
     }
   ]
 }
