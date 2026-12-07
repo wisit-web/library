@@ -36,7 +36,11 @@
 .catalog input{width:100%;height:3.5rem;padding:0 var(--space-lg) 0 52px;font:inherit;font-size:1.125rem;color:var(--ink);background:var(--surface);border:2px solid var(--kpi-green);border-radius:0}
 .catalog input::placeholder{color:#6b7a75}
 .catalog input:focus{outline:3px solid var(--kpi-teal);outline-offset:2px}
-.desk .count{margin:var(--space-md) 0 0;font-size:.9375rem;color:var(--ink-muted)}
+.desk .count{margin:var(--space-md) 0 0;font-size:.9375rem;color:var(--ink-muted);display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-xs) var(--space-md)}
+.desk .refresh{font:inherit;font-size:.875rem;color:var(--kpi-green);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.desk .refresh:hover{color:var(--kpi-green-deep)}
+.desk .refresh:focus-visible{outline:2px solid var(--kpi-teal);outline-offset:2px}
+.desk .refresh[disabled]{cursor:progress;text-decoration:none}
 /* คำสำคัญ: ป้าย (Tag) ตาม KPI Design System กดเพื่อดูหนังสือที่มีคำนั้น */
 .kw{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-sm);margin-top:var(--space-md);max-width:900px}
 .kw-label{font-size:.875rem;font-weight:700;color:var(--ink);margin-right:var(--space-xs)}
@@ -156,7 +160,7 @@ html.embed main{padding-bottom:var(--space-xl)}
   <label class="catalog"><span class="kpi-visually-hidden">ค้นหาหนังสือ</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5" stroke-linecap="square"/></svg>
     <input id="q" type="search" placeholder="ค้นหาชื่อหนังสือ ผู้แต่ง หรือคำในเนื้อหา" autocomplete="off"></label>
-  <p class="count" id="libCount"></p>
+  <p class="count"><span id="libCount"></span><button type="button" class="refresh" id="refreshBtn" title="โหลดหน้าใหม่ให้เห็นหนังสือและหน้าตาเว็บล่าสุด">↻ รีเฟรชหน้า</button></p>
   <div class="kw" id="kwBar" hidden></div>
   <div class="kw yr" id="yrBar" hidden>
     <label>ปีที่พิมพ์ <select id="yrSel"></select></label>
@@ -184,6 +188,7 @@ const EMBED = params.get('embed') === '1';
 const CASE = params.get('shelf');          // ถ้ามี = เปิดเฉพาะตู้นี้ (ลิงก์ของตู้)
 if (EMBED) document.documentElement.classList.add('embed');
 const coverCache = new Map();
+$('#refreshBtn').onclick = e => kpiHardReload(e.currentTarget);
 let data, current = 'all', lockedShelf = null, kw = params.get('kw') || '', kwAll = false;
 let yr = params.get('year') || '', sortBy = params.get('sort') || '';
 const KW_TOP = 12;   // จำนวนคำสำคัญยอดนิยมที่แสดงก่อนกด "ดูทั้งหมด"

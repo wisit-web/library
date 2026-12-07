@@ -16,6 +16,7 @@
 body{background:var(--surface)}
 .kpi-header{border-bottom:1px solid var(--kpi-mint)}
 .kpi-header .kpi-container{padding-top:var(--space-md);padding-bottom:var(--space-md)}
+.hdr-acts{display:flex;flex-wrap:wrap;gap:var(--space-sm);justify-content:flex-end}
 .kpi-brand img{height:56px}
 main{max-width:1200px;margin:0 auto;padding:var(--space-xl) var(--space-lg)}
 .panel{background:var(--surface);border:1px solid var(--kpi-mint);border-radius:var(--radius-md);padding:var(--space-lg)}
@@ -166,7 +167,10 @@ td a{font-weight:700;white-space:nowrap}
     <img src="assets/kpi-emblem.webp" alt="ตราสถาบันพระปกเกล้า" width="29" height="56">
     <span><strong>จัดการห้องสมุด</strong><small>เปิดหน้าห้องสมุดในแท็บใหม่</small></span>
   </a>
-  <button class="kpi-btn" id="logout" style="display:none">ออกจากระบบ</button>
+  <div class="hdr-acts">
+    <button class="kpi-btn" id="hardReload" title="ดึงไฟล์ของเว็บใหม่ทั้งหมด ใช้หลังอัปโหลดไฟล์ระบบรุ่นใหม่ขึ้น GitHub (เหมือนกด Ctrl+F5)">โหลดเว็บรุ่นล่าสุด</button>
+    <button class="kpi-btn" id="logout" style="display:none">ออกจากระบบ</button>
+  </div>
 </div></header>
 
 <main>
@@ -704,6 +708,12 @@ async function connect() {
 }
 $('#connect').onclick = connect;
 $('#token').addEventListener('keydown', e => { if (e.key === 'Enter') connect(); });
+$('#hardReload').onclick = e => {
+  if (busy) return alert('รอให้งานที่กำลังทำเสร็จก่อน แล้วค่อยโหลดเว็บรุ่นล่าสุด');
+  if (dirty && !confirm('ยังมีการแก้ไขที่ไม่ได้บันทึก ถ้าโหลดใหม่ การแก้ไขจะหายไป โหลดเลยหรือไม่')) return;
+  dirty = false;   // ไม่ต้องให้เบราว์เซอร์ถามซ้ำตอนออกจากหน้า
+  kpiHardReload(e.currentTarget, ['index.html', 'reader.html', 'assets/bookpage.js']);
+};
 $('#logout').onclick = () => {
   if (dirty && !confirm('ยังมีการแก้ไขที่ไม่ได้บันทึก ออกจากระบบเลยหรือไม่')) return;
   try { localStorage.removeItem(STORE_KEY); sessionStorage.removeItem(STORE_KEY); } catch (e) {}
