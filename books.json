@@ -1234,6 +1234,26 @@
       "page": "b/1031-115348-4655-fulltext/",
       "updated": "2026-12-07",
       "year": 2546
+    },
+    {
+      "id": "0308-153441-kpi439-batch-compress",
+      "title": "องค์กรอิสระของประเทศไทย และกฎหมายที่เกี่ยวข้อง",
+      "author": "ปัทมา สูบกำปัง บรรณาธิการ",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/0308-153441-kpi439-batch-compress.pdf",
+      "size": 19144048,
+      "cover": "covers/0308-153441-kpi439-batch-compress.jpg",
+      "description": "",
+      "keywords": [
+        "องค์กรอิสระ"
+      ],
+      "year": 2545,
+      "text": "text/0308-153441-kpi439-batch-compress.json",
+      "textChars": 669947,
+      "pages": 300,
+      "added": "2026-12-07",
+      "page": "b/0308-153441-kpi439-batch-compress/",
+      "updated": "2026-12-07"
     }
   ]
 }
