@@ -24,7 +24,7 @@
     },
     {
       "id": "general",
-      "name": "หนังสือทั่วไป",
+      "name": "หนังสือ",
       "description": "หนังสือและสิ่งพิมพ์เผยแพร่สำหรับบุคคลทั่วไป",
       "color": "teak"
     },
@@ -633,7 +633,7 @@
       "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=9811&skin=S",
       "added": "2026-12-06",
       "page": "b/kpi-lib-10844/",
-      "updated": "2026-12-06",
+      "updated": "2026-12-07",
       "ocr": "ocr/kpi-lib-10844.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-06"
@@ -750,7 +750,7 @@
       "pages": 66,
       "added": "2026-12-06",
       "page": "b/book-mxbk402g/",
-      "updated": "2026-12-06",
+      "updated": "2026-12-07",
       "ocr": "ocr/book-mxbk402g.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-06"
@@ -1483,7 +1483,7 @@
       "id": "b1843-2",
       "title": "เวทีผลงานการมีส่วนร่วมของพลเมือง เล่ม 2  (Public Participation Fair 2 )",
       "author": "สถาบันพระปกเกล้า",
-      "shelf": "shelf-mx1qubai",
+      "shelf": "notes",
       "file": "https://library-files.wisit.workers.dev/books/b1843-2.pdf",
       "size": 928238,
       "cover": "covers/b1843-2.jpg",
@@ -1504,7 +1504,7 @@
       "id": "b1843",
       "title": "เวทีผลงานการมีส่วนร่วมของพลเมือง  (Public Participation Fair )",
       "author": "สถาบันพระปกเกล้า",
-      "shelf": "shelf-mx1qubai",
+      "shelf": "notes",
       "file": "https://library-files.wisit.workers.dev/books/b1843.pdf",
       "size": 1599952,
       "cover": "covers/b1843.jpg",
