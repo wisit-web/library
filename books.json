@@ -1109,6 +1109,28 @@
       "added": "2026-12-07",
       "page": "b/kpi-lib-11538/",
       "updated": "2026-12-07"
+    },
+    {
+      "id": "kpi-lib-17408",
+      "title": "การสนับสนุนการปกครองระบอบประชาธิปไตยในประเทศไทย",
+      "author": "ศาสตราจารย์โรเบิร์ต บี อัลบริหัน และ ดร.ถวิลวดี บุรีกุล",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/kpi-lib-17408.pdf",
+      "size": 5298684,
+      "cover": "covers/kpi-lib-17408.jpg",
+      "description": "สถาบันพระปกเกล้า 2544 | ชุดผลงานวิจัยเด่น 10 ปี สำนักวิจัยและพัฒนา สถาบันพระปกเกล้า",
+      "keywords": [
+        "ประชาธิปไตย"
+      ],
+      "year": 2544,
+      "text": "text/kpi-lib-17408.json",
+      "textChars": 0,
+      "pages": 28,
+      "source": "https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=17408&bid=3925",
+      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=3925&skin=S",
+      "added": "2026-12-07",
+      "page": "b/kpi-lib-17408/",
+      "updated": "2026-12-07"
     }
   ]
 }
