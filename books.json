@@ -1406,6 +1406,29 @@
       "added": "2026-12-07",
       "page": "b/kpi-lib-11402/",
       "updated": "2026-12-07"
+    },
+    {
+      "id": "kpi-lib-382",
+      "title": "สำรวจเพื่อประมวลข้อมูลนักการเมืองถิ่น : จังหวัดสุทรปราการ : รายงานการวิจัยโครงการ = The survey project for compilation of data on locally based politicians : Samutprakan Province (ไฟล์ 3)",
+      "author": "พรชัย เทพปัญญา",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/kpi-lib-382.pdf",
+      "size": 26039256,
+      "cover": "covers/kpi-lib-382.jpg",
+      "description": "สถาบันพระปกเกล้า 2549",
+      "keywords": [
+        "นักการเมือง",
+        "พรรคการเมือง"
+      ],
+      "year": 2549,
+      "text": "text/kpi-lib-382.json",
+      "textChars": 0,
+      "pages": 130,
+      "source": "https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=382&bid=19143",
+      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=19143&skin=S",
+      "added": "2026-12-07",
+      "page": "b/kpi-lib-382/",
+      "updated": "2026-12-07"
     }
   ]
 }
