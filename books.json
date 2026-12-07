@@ -1387,6 +1387,31 @@
       "added": "2026-12-07",
       "page": "b/0830-144808-5836-update-batch-compress/",
       "updated": "2026-12-07"
+    },
+    {
+      "id": "kpi-lib-11402",
+      "title": "รายงานสรุปผลการศึกษา การศึกษาเพื่อเสริมสร้างความชื่อตรงในสังคมไทย Research and Development for Enhancement of  Integrity in Thailand",
+      "author": "ดร.ถวิลวดี บุรีกุล นางสาวสุธิดา แสงเพชร นางสาวปัทมา สูบกำปัง นางสาวทวิติยา สินธุพงศ์ นางสาวอริศรา คำตัน นางสาวกันธรัตน์ นาคศรี นายสกล สิทธิกัน",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/kpi-lib-11402.pdf",
+      "size": 913968,
+      "cover": "covers/kpi-lib-11402.jpg",
+      "description": "สำนักวิจัยและพัฒนา สถาบันพระปกเกล้า 2544",
+      "keywords": [
+        "ความซื่อสัตย์",
+        "การดำเนินชีวิต",
+        "ความซื่อตรง",
+        "Electronic books"
+      ],
+      "year": 2554,
+      "text": "text/kpi-lib-11402.json",
+      "textChars": 74867,
+      "pages": 49,
+      "source": "https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=11402&bid=28797",
+      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=28797&skin=S",
+      "added": "2026-12-07",
+      "page": "b/kpi-lib-11402/",
+      "updated": "2026-12-07"
     }
   ]
 }
