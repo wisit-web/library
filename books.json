@@ -1045,6 +1045,27 @@
       "ocr": "ocr/mic-65.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-07"
+    },
+    {
+      "id": "b13521",
+      "title": "พลวัตการมีส่วนร่วมของประชาชน : จากอดีต จนถึงรัฐธรรมนูญแห่งราชอาณาจักรไทย พุทธศักราช 2550",
+      "author": "ดร.ถวิลวดี บุรีกุล",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/b13521.pdf",
+      "size": 40217482,
+      "cover": "covers/b13521.jpg",
+      "description": "ดร.ถวิลวดี บุรีกุล",
+      "keywords": [
+        "รัฐธรรมนูญ",
+        "การมีส่วนร่วมของประชาชน"
+      ],
+      "year": 2552,
+      "text": "text/b13521.json",
+      "textChars": 252632,
+      "pages": 216,
+      "added": "2026-12-07",
+      "page": "b/b13521/",
+      "updated": "2026-12-07"
     }
   ]
 }
