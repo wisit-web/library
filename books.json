@@ -1435,6 +1435,28 @@
       "ocr": "ocr/kpi-lib-382.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-07"
+    },
+    {
+      "id": "0914-145953-13124-batch-compress",
+      "title": "โครงการวิจัยธรรมาภิบาลกิจการไฟฟ้าในประเทศไทย(ปีที่ 2): ตัวชี้วัดเพื่อรังสรรค์การปฏิบัติที่เลิศ และส่งเสริมระบบการรับผิดต่อสาธารณะ",
+      "author": "มูลนิธินโยบายสุขภาวะ สถาบันพระปกเกล้า สหพันธ์องค์กรผู้บริโภค กลุ่มพลังไท",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/0914-145953-13124-batch-compress.pdf",
+      "size": 17045005,
+      "cover": "covers/0914-145953-13124-batch-compress.jpg",
+      "description": "โดยความร่วมมือและการสนับสนุนจาก World Resource Institute",
+      "keywords": [
+        "ตัวชี้วัด",
+        "ธรรมาภิบาล",
+        "ไฟฟ้า"
+      ],
+      "year": 2550,
+      "text": "text/0914-145953-13124-batch-compress.json",
+      "textChars": 578215,
+      "pages": 336,
+      "added": "2026-12-07",
+      "page": "b/0914-145953-13124-batch-compress/",
+      "updated": "2026-12-07"
     }
   ]
 }
