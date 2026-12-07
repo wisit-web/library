@@ -29,6 +29,13 @@ textarea{min-height:64px;resize:vertical}
 button{font:inherit;cursor:pointer}
 button.danger{color:var(--danger);background:none;border:0;padding:var(--space-sm) var(--space-md);font-weight:700;font-size:.875rem}
 button.danger:hover{text-decoration:underline}
+button.linkish{color:var(--kpi-green);background:none;border:0;padding:0;font:inherit;font-size:.875rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-top:4px}
+.rp-back{position:fixed;inset:0;background:rgba(0,30,12,.45);display:flex;align-items:center;justify-content:center;padding:var(--space-md);z-index:50}
+.rp{background:var(--surface);max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:var(--space-lg);border-top:4px solid var(--kpi-green)}
+.rp h2{margin-top:0}
+.rp table{width:100%;margin:var(--space-sm) 0}
+.rp th,.rp td{text-align:left;padding:4px 8px 4px 0;font-size:.9375rem}
+.rp-acts{display:flex;gap:var(--space-sm);flex-wrap:wrap}
 button:disabled{opacity:.45;cursor:default}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md) var(--space-lg)}
 .check{display:flex;gap:var(--space-sm);align-items:flex-start;font-weight:400;font-size:1rem}
@@ -484,6 +491,24 @@ td a{font-weight:700;white-space:nowrap}
   <button class="kpi-btn is-primary" id="save" disabled>บันทึกการแก้ไข</button>
 </div></div>
 
+<input id="rpFile" type="file" accept="application/pdf,.pdf" hidden>
+<div class="rp-back" id="rpBack" hidden>
+  <div class="rp" role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+    <h2 id="rpTitle">เปลี่ยนไฟล์ PDF</h2>
+    <p id="rpBook" style="margin:0;font-weight:700"></p>
+    <table><thead><tr><th></th><th>ไฟล์เดิม</th><th>ไฟล์ใหม่</th></tr></thead><tbody id="rpCompare"></tbody></table>
+    <p class="hint" id="rpNote"></p>
+    <label class="check"><input id="rpCover" type="checkbox"> สร้างรูปปกใหม่จากหน้าแรกของไฟล์ใหม่</label>
+    <div class="cmp-box" id="rpCmpBox" hidden>
+      <label class="check"><input id="rpCmp" type="checkbox" checked> <span id="rpCmpLabel">บีบอัดก่อนเก็บ</span></label>
+      <div class="cmp-opts"><select id="rpCmpDpi" aria-label="ความคมชัดหลังบีบอัด"><option value="200">คมชัด (200 dpi)</option><option value="150">เล็กสุด (150 dpi)</option></select></div>
+    </div>
+    <p class="hint">ลิงก์หนังสือ ชื่อ ตู้ คำสำคัญ และปีที่พิมพ์ไม่เปลี่ยน ดัชนีข้อความสำหรับค้นหาจะอ่านจากไฟล์ใหม่ ไฟล์เดิมจะถูกลบหลังบันทึกสำเร็จ</p>
+    <div class="status" id="rpStatus" aria-live="polite"></div>
+    <div class="rp-acts mt"><button class="kpi-btn is-primary" id="rpGo">เปลี่ยนไฟล์</button><button class="kpi-btn" id="rpCancel">ยกเลิก</button></div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -870,7 +895,7 @@ function renderBooks() {
       <td><input type="text" class="kw-input" list="kwList" autocomplete="off" value="${esc((b.keywords || []).join(', '))}" aria-label="คำสำคัญ"></td>
       <td><select aria-label="ตู้หนังสือ">${shelfOptions(b.shelf)}</select></td>
       <td style="text-align:center"><input type="checkbox" class="gidx" ${b.noindex ? '' : 'checked'} aria-label="แสดงใน Google"></td>
-      <td><a href="reader.html?id=${encodeURIComponent(b.id)}" target="_blank">เปิดอ่าน</a>${b.page ? `<br><a href="${esc(b.page)}" target="_blank">หน้าของเล่ม</a>` : ''}</td>
+      <td><a href="reader.html?id=${encodeURIComponent(b.id)}" target="_blank">เปิดอ่าน</a>${b.page ? `<br><a href="${esc(b.page)}" target="_blank">หน้าของเล่ม</a>` : ''}<br><button type="button" class="linkish rp-btn" title="แทนที่ไฟล์ PDF ของเล่มนี้ด้วยไฟล์ใหม่ ลิงก์และข้อมูลเดิมไม่เปลี่ยน">เปลี่ยนไฟล์ PDF</button></td>
       <td><button class="danger">ลบ</button></td>`;
     const [t, a] = tr.querySelectorAll('textarea'), k = tr.querySelector('.kw-input'), s = tr.querySelector('select');
     bindYear(tr.querySelector('.yr-input'), y => { if (y) b.year = y; else delete b.year; setDirty(); });
@@ -881,7 +906,8 @@ function renderBooks() {
     a.oninput = () => { a.value = a.value.replace(/[\r\n]+/g, ' '); b.author = a.value; bkFit(a); setDirty(); };
     s.onchange = () => { b.shelf = s.value; setDirty(); renderShelves(); renderBookFilters(); };
     tr.querySelector('.gidx').onchange = e => { if (e.target.checked) delete b.noindex; else b.noindex = true; setDirty(); };
-    tr.querySelector('button').onclick = () => deleteBook(b);
+    tr.querySelector('button.danger').onclick = () => deleteBook(b);
+    tr.querySelector('.rp-btn').onclick = () => replaceStart(b);
     tb.appendChild(tr);
   });
   requestAnimationFrame(() => tb.querySelectorAll('textarea').forEach(bkFit));
@@ -2601,6 +2627,120 @@ async function deleteBook(b) {
     status('#upStatus', 'ลบไม่สำเร็จ: ' + e.message, 'err');
   } finally { setBusy(false); }
 }
+
+
+/* ---------- เปลี่ยนไฟล์ PDF ของเล่มที่มีอยู่ ----------
+   ใช้เมื่อได้ไฟล์ใหม่ที่ชัดกว่าหรือเล็กกว่า id ลิงก์ และข้อมูลหนังสือคงเดิม
+   อ่านดัชนีข้อความใหม่จากไฟล์ใหม่ ผล OCR เดิมถูกลบ (ตำแหน่งคำอาจไม่ตรงกับไฟล์ใหม่)
+   ไฟล์บน R2 ใช้ชื่อใหม่ (ผู้อ่านไม่ติดไฟล์เก่าในแคช) ไฟล์เดิมลบหลังบันทึกสำเร็จ */
+let rpBook = null, rpPicked = null, rpPages = 0;
+function replaceStart(b) {
+  if (busy) return;
+  rpBook = b; $('#rpFile').value = ''; $('#rpFile').click();
+}
+const rpClose = () => { if (busy) return; $('#rpBack').hidden = true; rpBook = rpPicked = null; };
+$('#rpCancel').onclick = rpClose;
+$('#rpBack').addEventListener('click', e => { if (e.target === e.currentTarget) rpClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#rpBack').hidden) rpClose(); });
+$('#rpFile').onchange = async e => {
+  const f = e.target.files[0], b = rpBook;
+  if (!f || !b) return;
+  if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') return alert('เลือกได้เฉพาะไฟล์ PDF');
+  if (f.size > MAX_SRC) return alert(`ไฟล์ใหญ่ ${MB(f.size)} เกิน 500 MB แบ่งไฟล์ก่อน`);
+  rpPicked = f; rpPages = 0;
+  $('#rpBook').textContent = b.title;
+  $('#rpCover').checked = !b.cover;
+  const must = f.size > 100 * 1048576;
+  $('#rpCmpBox').hidden = f.size <= CMP_MIN;
+  $('#rpCmp').checked = true; $('#rpCmp').disabled = must;
+  $('#rpCmpLabel').textContent = must ? `ไฟล์ใหม่ใหญ่ ${MB(f.size)} เกิน 100 MB ต้องบีบอัดก่อนเก็บ` : `ไฟล์ใหม่ใหญ่ ${MB(f.size)} บีบอัดก่อนเก็บ (แนะนำ)`;
+  status('#rpStatus', ''); $('#rpGo').disabled = false;
+  const paint = () => {
+    const diff = f.size - (b.size || 0);
+    $('#rpCompare').innerHTML =
+      `<tr><th>ขนาด</th><td>${b.size ? MB(b.size) : '–'}</td><td>${MB(f.size)}${b.size ? ` (${diff <= 0 ? 'เล็กลง ' + MB(-diff) : 'ใหญ่ขึ้น ' + MB(diff)})` : ''}</td></tr>` +
+      `<tr><th>จำนวนหน้า</th><td>${b.pages || '–'}</td><td>${rpPages || 'กำลังอ่าน…'}</td></tr>`;
+    const notes = [];
+    if (rpPages && b.pages && rpPages !== b.pages) notes.push(`จำนวนหน้าไม่เท่าเดิม ลิงก์ที่ชี้ไปหน้าเฉพาะ (เช่นจากผลค้นหา) อาจพาไปหน้าอื่น`);
+    if (b.ocr) notes.push('เล่มนี้เคยทำ OCR ผล OCR เดิมจะถูกลบ ถ้าไฟล์ใหม่ยังเป็นไฟล์สแกน ทำ OCR ใหม่ได้ในกล่อง “OCR สำหรับไฟล์สแกน”');
+    $('#rpNote').textContent = notes.join(' ');
+    $('#rpNote').hidden = !notes.length;
+  };
+  paint();
+  $('#rpBack').hidden = false; $('#rpGo').focus();
+  try {
+    const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+    rpPages = pdf.numPages; pdf.destroy();
+  } catch (err) { status('#rpStatus', 'เปิดไฟล์นี้ไม่ได้: ' + err.message, 'err'); $('#rpGo').disabled = true; }
+  if (rpPicked === f) paint();
+};
+$('#rpGo').onclick = async () => {
+  const b = rpBook, f = rpPicked;
+  if (!b || !f || busy) return;
+  const dpi = !$('#rpCmpBox').hidden && $('#rpCmp').checked ? +$('#rpCmpDpi').value : 0;
+  setBusy(true); $('#rpGo').disabled = $('#rpCancel').disabled = true;
+  const step = t => status('#rpStatus', t);
+  let newKey = null;
+  try {
+    let store = f, cmpInfo = null;
+    if (dpi) {
+      const c = await compressPdf(f, { dpi, onProgress: (i, n) => step(`กำลังบีบอัดหน้า ${i} / ${n}`) });
+      if (cmpWorth(f.size, c.blob.size)) { store = c.blob; cmpInfo = { from: f.size, dpi, date: today() }; }
+    }
+    if (store.size > 100 * 1048576) throw new Error(`ไฟล์ที่จะเก็บใหญ่ ${MB(store.size)} เกิน 100 MB` + (dpi ? ' ลองความคมชัด “เล็กสุด”' : ''));
+    let text = null;
+    try { text = await textIndexFromPdf(f, (n, t) => step(`กำลังอ่านข้อความสำหรับการค้นหา หน้า ${n} / ${t}`)); } catch (err) { console.warn(err); }
+    let coverB64 = null;
+    if ($('#rpCover').checked) { step('กำลังสร้างรูปปก…'); try { coverB64 = await coverFromPdf(f); } catch (err) { console.warn(err); } }
+    let newFile = `books/${b.id}.pdf`, pdfB64 = null;
+    if (cfg.r2) {
+      newKey = `books/${b.id}-${Date.now().toString(36)}.pdf`;
+      await r2Put(newKey, store, (x, t) => step(`กำลังอัปโหลดไฟล์ใหม่ ${MB(x)} / ${MB(t)}`));
+      newFile = r2Url(newKey);
+    } else { step('กำลังเตรียมไฟล์…'); pdfB64 = await blobToB64(store); }
+    const oldFile = b.file;
+    await withRetry(async () => {
+      const next = structuredClone(data), nb = next.books.find(x => x.id === b.id);
+      if (!nb) throw new Error('ไม่พบเล่มนี้ในรายการแล้ว');
+      const changes = [];
+      if (pdfB64) changes.push({ path: newFile, content: pdfB64, label: `กำลังอัปโหลด PDF (${MB(store.size)})…` });
+      const oldCover = nb.cover;
+      if (coverB64) { nb.cover = `covers/${b.id}.jpg`; changes.push({ path: nb.cover, content: coverB64, label: 'กำลังอัปโหลดรูปปก…' }); }
+      if (nb.ocr) { changes.push({ path: nb.ocr, content: null }); delete nb.ocr; delete nb.ocrEngine; delete nb.ocrAt; }
+      if (text) {
+        nb.text = `text/${b.id}.json`; nb.textChars = text.chars; nb.pages = text.pages;
+        changes.push({ path: nb.text, content: text.content, label: 'กำลังอัปโหลดดัชนีข้อความ…' });
+        exMemo[b.id] = excerptFromPages(text.texts);
+      } else if (nb.text) { changes.push({ path: nb.text, content: null }); delete nb.text; delete nb.textChars; delete nb.pages; }
+      nb.file = newFile; nb.size = store.size; nb.replaced = today();
+      if (cmpInfo) nb.compressed = cmpInfo; else delete nb.compressed;
+      if (cfg.r2) next.library.filesBase = cfg.r2.base;
+      const used = p => next.books.some(x => x.file === p || x.cover === p);
+      if (oldFile && !/^https?:/i.test(oldFile) && oldFile !== newFile && !used(oldFile)) changes.push({ path: oldFile, content: null });
+      if (coverB64 && oldCover && oldCover !== nb.cover && !/^https?:/i.test(oldCover) && !used(oldCover)) changes.push({ path: oldCover, content: null });
+      if (nb.page) changes.push(...await seoChanges(next, [b.id]));
+      changes.push({ path: 'books.json', content: jsonB64(next) });
+      await commitFiles(changes, `เปลี่ยนไฟล์ PDF: ${b.title}`, step);
+      data = next; setDirty(false);
+    }, sec => step(`GitHub ขอให้รอสักครู่ จะลองใหม่ใน ${sec} วินาที`));
+    newKey = null;   // บันทึกแล้ว ห้ามลบไฟล์ใหม่
+    let note = '';
+    if (isR2File(oldFile) && oldFile !== newFile && !data.books.some(x => x.file === oldFile)) {
+      if (cfg.r2 && oldFile.startsWith(cfg.r2.base + '/')) { try { await r2Delete(oldFile); } catch (err) { note = ' (ลบไฟล์เดิมบน R2 ไม่สำเร็จ ไม่กระทบผู้อ่าน)'; } }
+    }
+    const nb = data.books.find(x => x.id === b.id);
+    setBusy(false); $('#rpCancel').disabled = false; rpClose();
+    renderAll(); r2UseAt = 0; if (cfg.r2) loadR2Usage(true); else refreshUsage();
+    if (isScanned(nb)) { ocrPick.add(nb.id); renderOcr(); }
+    status('#upStatus', `เปลี่ยนไฟล์ของ “${b.title}” แล้ว ${b.size ? MB(b.size) + ' → ' : ''}${MB(nb.size)}` + (cmpInfo ? ' (บีบอัดแล้ว)' : '') + note +
+      (isScanned(nb) ? ' ไฟล์ใหม่เป็นไฟล์สแกน ทำ OCR ได้ในกล่อง “OCR สำหรับไฟล์สแกน”' : '') + ' ผู้อ่านจะเห็นไฟล์ใหม่ภายใน 1–2 นาที', note ? 'err' : 'ok');
+    $('#upStatus').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } catch (err) {
+    if (newKey) { try { await r2Delete(r2Url(newKey)); } catch (x) {} }
+    status('#rpStatus', 'เปลี่ยนไฟล์ไม่สำเร็จ: ' + err.message + ' (ไฟล์เดิมยังใช้ได้ตามปกติ)', 'err');
+    setBusy(false); $('#rpGo').disabled = $('#rpCancel').disabled = false;
+  }
+};
 
 /* ---------- บันทึกการแก้ไขชื่อ ตู้ และข้อมูลห้องสมุด ---------- */
 $('#save').onclick = async () => {
