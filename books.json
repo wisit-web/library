@@ -122,16 +122,18 @@
       "title": "วิจัยชุมชน 58   บทบาทผู้นำชายแดนไทยกัมพูชา",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "https://library-files.wisit.workers.dev/books/58.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/58-mxef4d1h.pdf",
       "cover": "covers/58.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1Ko1deU6EAdvvPac1r6B2S7o5LO_32QGM/view",
-      "size": 3817145,
+      "size": 3498275,
       "text": "text/58.json",
       "textChars": 258380,
       "page": "b/58/",
-      "updated": "2026-12-06",
-      "year": 2558
+      "updated": "2026-12-08",
+      "year": 2558,
+      "pages": 175,
+      "replaced": "2026-12-08"
     },
     {
       "id": "58-2",
