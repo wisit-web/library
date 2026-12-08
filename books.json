@@ -1541,6 +1541,28 @@
       "added": "2026-12-07",
       "page": "b/b2158/",
       "updated": "2026-12-07"
+    },
+    {
+      "id": "kpi-lib-6084",
+      "title": "การใช้และข้อค้นพบเพื่อนำไปสู่การแก้ไขรัฐธรรมนูญแห่งราชอาณาจักรไทย พ.ศ.2540",
+      "author": "คณะนิติศาสตร์ มหาวิทยาลัยรังสิต",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/kpi-lib-6084.pdf",
+      "size": 5315152,
+      "cover": "covers/kpi-lib-6084.jpg",
+      "description": "คณะนิติศาสตร์ มหาวิทยาลัยรังสิต 2549 | ชุดผลงานวิจัยเด่น 10 ปี สำนักวิจัยและพัฒนา สถาบันพระปกเกล้า",
+      "keywords": [
+        "รัฐธรรมนูญ"
+      ],
+      "year": 2549,
+      "text": "text/kpi-lib-6084.json",
+      "textChars": 540966,
+      "pages": 268,
+      "source": "https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=6084&bid=10263",
+      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=10263&skin=S",
+      "added": "2026-12-08",
+      "page": "b/kpi-lib-6084/",
+      "updated": "2026-12-08"
     }
   ]
 }
