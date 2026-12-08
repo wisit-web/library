@@ -232,16 +232,18 @@
       "title": "วิจัยชุมชน 59   การพัฒนาเด็กและเยาวชนมอแกน",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "https://library-files.wisit.workers.dev/books/59-2.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/59-2-mxehgi0f.pdf",
       "cover": "covers/59-2.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1ETA-jklAylLsH_X_n706ZPxXKNO7jwef/view",
-      "size": 8951171,
+      "size": 6391909,
       "text": "text/59-2.json",
-      "textChars": 164702,
+      "textChars": 164721,
       "page": "b/59-2/",
-      "updated": "2026-12-06",
-      "year": 2559
+      "updated": "2026-12-08",
+      "year": 2559,
+      "pages": 128,
+      "replaced": "2026-12-08"
     },
     {
       "id": "59-3",
