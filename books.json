@@ -214,16 +214,18 @@
       "title": "วิจัยชุมชน 59   การพัฒนาพลเมืองตามหลักพุทธธรรม",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "https://library-files.wisit.workers.dev/books/59.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/59-mxehd94w.pdf",
       "cover": "covers/59.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1iuEtmIEHyvKjVJGjLoPXlIFhmxlPPHI_/view",
-      "size": 4410566,
+      "size": 2556305,
       "text": "text/59.json",
-      "textChars": 153255,
+      "textChars": 153266,
       "page": "b/59/",
-      "updated": "2026-12-06",
-      "year": 2559
+      "updated": "2026-12-08",
+      "year": 2559,
+      "pages": 93,
+      "replaced": "2026-12-08"
     },
     {
       "id": "59-2",
