@@ -297,16 +297,18 @@
       "title": "วิจัยชุมชน 60   การบริหารจัดการศาสนสมบัติ",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "https://library-files.wisit.workers.dev/books/60-2.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/60-2-mxegz38p.pdf",
       "cover": "covers/60-2.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/10nk4Jzwoz1YmH5Gm1c81i-j6MlgBwcZs/view",
-      "size": 7930765,
+      "size": 6342621,
       "text": "text/60-2.json",
-      "textChars": 219092,
+      "textChars": 219107,
       "page": "b/60-2/",
-      "updated": "2026-12-06",
-      "year": 2560
+      "updated": "2026-12-08",
+      "year": 2560,
+      "pages": 152,
+      "replaced": "2026-12-08"
     },
     {
       "id": "60-3",
