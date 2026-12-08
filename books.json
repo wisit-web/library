@@ -1563,6 +1563,31 @@
       "added": "2026-12-08",
       "page": "b/kpi-lib-6084/",
       "updated": "2026-12-08"
+    },
+    {
+      "id": "kpi-lib-10749",
+      "title": "การติดตามและประเมินผลบังคับใช้รัฐธรรมนูญ : บทสรุปสำหรับผู้บริหาร",
+      "author": "สถาบันพระปกเกล้า",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/kpi-lib-10749.pdf",
+      "size": 16287914,
+      "cover": "covers/kpi-lib-10749.jpg",
+      "description": "สำนักฝึกอบรม เผยแพร่และประชาสัมพันธ์ สถาบันพระปกเกล้า 2547 | ชุดผลงานวิจัยเด่น 10 ปี สำนักวิจัยและพัฒนา สถาบันพระปกเกล้า",
+      "keywords": [
+        "การบังคับใช้กฎหมาย",
+        "ชุดผลงานวิจัยเด่น 10 ปี สำนักวิจัยและพัฒนา สถาบันพระปกเกล้า",
+        "รัฐธรรมนูญ",
+        "Electronic books"
+      ],
+      "year": 2547,
+      "text": "text/kpi-lib-10749.json",
+      "textChars": 0,
+      "pages": 118,
+      "source": "https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=10749&bid=6174",
+      "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=6174&skin=S",
+      "added": "2026-12-08",
+      "page": "b/kpi-lib-10749/",
+      "updated": "2026-12-08"
     }
   ]
 }
