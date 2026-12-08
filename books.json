@@ -107,15 +107,17 @@
       "title": "วิจัยชุมชน   ก้าวย่างอย่างพลเมือง  โรงไฟฟ้าแม่เมาะ",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "https://library-files.wisit.workers.dev/books/book-mx9ruogl.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/book-mx9ruogl-mxeg1wxs.pdf",
       "cover": "covers/book-mx9ruogl.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1fEup7NIA4qh0pu59eHhdOn_AqhhuWtC4/view",
-      "size": 6183747,
+      "size": 858049,
       "text": "text/book-mx9ruogl.json",
-      "textChars": 43733,
+      "textChars": 43729,
       "page": "b/book-mx9ruogl/",
-      "updated": "2026-12-06"
+      "updated": "2026-12-08",
+      "pages": 62,
+      "replaced": "2026-12-08"
     },
     {
       "id": "58",
