@@ -140,16 +140,18 @@
       "title": "วิจัยชุมชน 58   สภากาแฟ",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "https://library-files.wisit.workers.dev/books/58-2.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/58-2-mxefkrgm.pdf",
       "cover": "covers/58-2.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/13kpePNuVNSTWp3Tad9L1kd2LDBWNX9rM/view",
-      "size": 1217353,
+      "size": 852353,
       "text": "text/58-2.json",
       "textChars": 137655,
       "page": "b/58-2/",
-      "updated": "2026-12-06",
-      "year": 2558
+      "updated": "2026-12-08",
+      "year": 2558,
+      "pages": 86,
+      "replaced": "2026-12-08"
     },
     {
       "id": "58-3",
