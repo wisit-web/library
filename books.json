@@ -458,16 +458,18 @@
       "title": "วิจัยชุมชน 63   บทบาทสตรีถิ่น",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "https://library-files.wisit.workers.dev/books/63-2.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/63-2-mxeg394g.pdf",
       "cover": "covers/63-2.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1A73MKutLfi47OhGYCrUnMVcpvhPOXgqM/view",
-      "size": 4509212,
+      "size": 3931954,
       "text": "text/63-2.json",
-      "textChars": 466681,
+      "textChars": 466660,
       "page": "b/63-2/",
-      "updated": "2026-12-06",
-      "year": 2563
+      "updated": "2026-12-08",
+      "year": 2563,
+      "pages": 258,
+      "replaced": "2026-12-08"
     },
     {
       "id": "58-7",
