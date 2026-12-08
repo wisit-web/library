@@ -1594,8 +1594,8 @@
     },
     {
       "id": "mornitoring-the-pulse",
-      "title": "Mornitoring the Pulse",
-      "author": "",
+      "title": "Monitoring the Pulse of the Nation: Indicators of Good Governance and Development in Thailand",
+      "author": "Dr. Curtis N. Thomson, (leader), Dr. Thawilwadee Bureekul, Gordon Brown, Wisit Chutchawantipakorn, Pattama Subkhampang, Stithorn Thananithichot, Eakrach Rungthong, Tawitiya Sintupong, Choosak Panyamoon, Chaninya Onthuam, Chanaprasit Phothiphan.",
       "shelf": "shelf-mx1qubai",
       "file": "https://library-files.wisit.workers.dev/books/mornitoring-the-pulse.pdf",
       "size": 13614114,
@@ -1607,7 +1607,12 @@
       "source": "https://drive.google.com/file/d/1FZAnYz7MEV4FDW8FH4KkAubGtKNQ8pA7/view",
       "added": "2026-12-08",
       "page": "b/mornitoring-the-pulse/",
-      "updated": "2026-12-08"
+      "updated": "2026-12-08",
+      "keywords": [
+        "Governance",
+        "indicator"
+      ],
+      "year": 2546
     }
   ]
 }
