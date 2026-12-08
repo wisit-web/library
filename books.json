@@ -1581,13 +1581,16 @@
       ],
       "year": 2547,
       "text": "text/kpi-lib-10749.json",
-      "textChars": 0,
+      "textChars": 169964,
       "pages": 118,
       "source": "https://www.kpi-lib.com/elib/opac?op=mmvw&db=Main&skin=S&mmid=10749&bid=6174",
       "sourcePage": "https://www.kpi-lib.com/elib/opac?op=dsp&db=Main&bid=6174&skin=S",
       "added": "2026-12-08",
       "page": "b/kpi-lib-10749/",
-      "updated": "2026-12-08"
+      "updated": "2026-12-08",
+      "ocr": "ocr/kpi-lib-10749.json",
+      "ocrEngine": "tesseract",
+      "ocrAt": "2026-12-08"
     }
   ]
 }
