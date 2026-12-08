@@ -1591,6 +1591,23 @@
       "ocr": "ocr/kpi-lib-10749.json",
       "ocrEngine": "tesseract",
       "ocrAt": "2026-12-08"
+    },
+    {
+      "id": "mornitoring-the-pulse",
+      "title": "Mornitoring the Pulse",
+      "author": "",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/mornitoring-the-pulse.pdf",
+      "size": 13614114,
+      "cover": "covers/mornitoring-the-pulse.jpg",
+      "description": "",
+      "text": "text/mornitoring-the-pulse.json",
+      "textChars": 437801,
+      "pages": 207,
+      "source": "https://drive.google.com/file/d/1FZAnYz7MEV4FDW8FH4KkAubGtKNQ8pA7/view",
+      "added": "2026-12-08",
+      "page": "b/mornitoring-the-pulse/",
+      "updated": "2026-12-08"
     }
   ]
 }
