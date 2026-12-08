@@ -250,16 +250,18 @@
       "title": "วิจัยชุมชน 59   การแก้ไขปัญหาสังคมโดยพ่อล่ามแม่ล่าม",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "https://library-files.wisit.workers.dev/books/59-3.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/59-3-mxehn9mm.pdf",
       "cover": "covers/59-3.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/16P8ycokNxF2xZLPXvwo19lamWScNV80L/view",
-      "size": 12130764,
+      "size": 6793844,
       "text": "text/59-3.json",
-      "textChars": 178837,
+      "textChars": 178855,
       "page": "b/59-3/",
-      "updated": "2026-12-06",
-      "year": 2559
+      "updated": "2026-12-08",
+      "year": 2559,
+      "pages": 134,
+      "replaced": "2026-12-08"
     },
     {
       "id": "59-4",
