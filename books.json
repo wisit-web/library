@@ -279,16 +279,18 @@
       "title": "วิจัยชุมชน 60   การจัดการที่ดินพังงาและภูเก็ต",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "https://library-files.wisit.workers.dev/books/60.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/60-mxegxq6s.pdf",
       "cover": "covers/60.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1kz2TEmHChWSzerBBVr1Z4Xnx-EWvxTUp/view",
-      "size": 10987190,
+      "size": 7890255,
       "text": "text/60.json",
-      "textChars": 287114,
+      "textChars": 287090,
       "page": "b/60/",
-      "updated": "2026-12-06",
-      "year": 2560
+      "updated": "2026-12-08",
+      "year": 2560,
+      "pages": 144,
+      "replaced": "2026-12-08"
     },
     {
       "id": "60-2",
