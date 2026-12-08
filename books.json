@@ -315,16 +315,18 @@
       "title": "วิจัยชุมชน 60   บทบาทผู้สูงอายุในการพัฒนาภูมิปัญญาท้องถิ่น",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "https://library-files.wisit.workers.dev/books/60-3.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/60-3-mxeh0ibw.pdf",
       "cover": "covers/60-3.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1L0Qitv049n0HVdsIJNaqkxlBqhmQG72o/view",
-      "size": 4093691,
+      "size": 2421597,
       "text": "text/60-3.json",
-      "textChars": 219071,
+      "textChars": 219043,
       "page": "b/60-3/",
-      "updated": "2026-12-06",
-      "year": 2560
+      "updated": "2026-12-08",
+      "year": 2560,
+      "pages": 120,
+      "replaced": "2026-12-08"
     },
     {
       "id": "60-4",
