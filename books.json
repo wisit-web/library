@@ -333,16 +333,18 @@
       "title": "วิจัยชุมชน 60   พลวัตรการจัดการทรัพยากรน้ำ",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "https://library-files.wisit.workers.dev/books/60-4.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/60-4-mxeh1vf8.pdf",
       "cover": "covers/60-4.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1pvnw2TR-99qa6llGoxZICr1MYUo04sSv/view",
-      "size": 10708352,
+      "size": 9792264,
       "text": "text/60-4.json",
-      "textChars": 212066,
+      "textChars": 212019,
       "page": "b/60-4/",
-      "updated": "2026-12-06",
-      "year": 2560
+      "updated": "2026-12-08",
+      "year": 2560,
+      "pages": 114,
+      "replaced": "2026-12-08"
     },
     {
       "id": "62",
