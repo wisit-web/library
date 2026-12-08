@@ -176,16 +176,18 @@
       "title": "วิจัยชุมชน 58   เหมืองข้อมูลเครือข่ายท่องเที่ยวชุมชน",
       "author": "",
       "shelf": "shelf-mx9rtcn5",
-      "file": "https://library-files.wisit.workers.dev/books/58-4.pdf",
+      "file": "https://library-files.wisit.workers.dev/books/58-4-mxefnhor.pdf",
       "cover": "covers/58-4.jpg",
       "description": "",
       "source": "https://drive.google.com/file/d/1ERiUgg2s3nxuDCW0uElrmEKoo8OyKi6O/view",
-      "size": 8799402,
+      "size": 6435043,
       "text": "text/58-4.json",
-      "textChars": 109337,
+      "textChars": 109354,
       "page": "b/58-4/",
-      "updated": "2026-12-06",
-      "year": 2558
+      "updated": "2026-12-08",
+      "year": 2558,
+      "pages": 86,
+      "replaced": "2026-12-08"
     },
     {
       "id": "58-5",
