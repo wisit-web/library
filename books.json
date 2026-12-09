@@ -1682,7 +1682,7 @@
     {
       "id": "66-batch-compress-2",
       "title": "การศึกษาความเคลื่อนไหวทางการเมือง และพฤติกรรมการเลือกตั้ง สมาชิกสภาผู้แทนราษฎร 2566 จังหวัดร้อยเอ็ด",
-      "author": "",
+      "author": "ศุทธิกานต์ มีจั่น",
       "shelf": "shelf-mx1qubai",
       "file": "https://library-files.wisit.workers.dev/books/66-batch-compress-2.pdf",
       "size": 2158618,
@@ -1694,12 +1694,16 @@
       "source": "https://drive.google.com/file/d/1lAUp473V_H2LMjkvytTxspq098le4qzh/view",
       "added": "2026-12-09",
       "page": "b/66-batch-compress-2/",
-      "updated": "2026-12-09"
+      "updated": "2026-12-09",
+      "keywords": [
+        "การเลือกตั้ง"
+      ],
+      "year": 2567
     },
     {
       "id": "66-batch-compress-3",
       "title": "การศึกษาความเคลื่อนไหวทางการเมือง และพฤติกรรมการเลือกตั้ง สมาชิกสภาผูแทนราษฎร 2566 จังหวัดอุบลราชธานี",
-      "author": "",
+      "author": "ประเทือง ม่วงอ่อน",
       "shelf": "shelf-mx1qubai",
       "file": "https://library-files.wisit.workers.dev/books/66-batch-compress-3.pdf",
       "size": 3667117,
@@ -1711,12 +1715,16 @@
       "source": "https://drive.google.com/file/d/1dsCkxlmKP4EEbAmlroRnY8SRmUVL6p3h/view",
       "added": "2026-12-09",
       "page": "b/66-batch-compress-3/",
-      "updated": "2026-12-09"
+      "updated": "2026-12-09",
+      "keywords": [
+        "การเลือกตั้ง"
+      ],
+      "year": 2567
     },
     {
       "id": "66-batch-compress-4",
       "title": "การศึกษาความเคลื่อนไหวทางการเมือง และพฤติกรรมการเลือกตั้ง สมาชิกสภาผู้แทนราษฎร 2566 จังหวัดสงขลา",
-      "author": "",
+      "author": "บูฆอรี ยีหมะ",
       "shelf": "shelf-mx1qubai",
       "file": "https://library-files.wisit.workers.dev/books/66-batch-compress-4.pdf",
       "size": 2009441,
@@ -1728,12 +1736,16 @@
       "source": "https://drive.google.com/file/d/1g_YcNhUgsQtlwHhiG9mjxlSij92Q9eZs/view",
       "added": "2026-12-09",
       "page": "b/66-batch-compress-4/",
-      "updated": "2026-12-09"
+      "updated": "2026-12-09",
+      "keywords": [
+        "การเลือกตั้ง"
+      ],
+      "year": 2567
     },
     {
       "id": "66-batch-compress-5",
       "title": "การศึกษาความเคลื่อนไหวทางการเมือง และพฤติกรรมการเลือกตั้ง สมาชิกสภาผู้แทนราษฎร 2566 จังหวัดพิษณุโลก",
-      "author": "",
+      "author": "วีระ หวังสัจจะโชค",
       "shelf": "shelf-mx1qubai",
       "file": "https://library-files.wisit.workers.dev/books/66-batch-compress-5.pdf",
       "size": 1879851,
@@ -1745,12 +1757,16 @@
       "source": "https://drive.google.com/file/d/1hM4GKODa8_OmO83e1Wfvbk9e0qG4FIiP/view",
       "added": "2026-12-09",
       "page": "b/66-batch-compress-5/",
-      "updated": "2026-12-09"
+      "updated": "2026-12-09",
+      "keywords": [
+        "การเลือกตั้ง"
+      ],
+      "year": 2567
     },
     {
       "id": "66-batch-compress-6",
       "title": "การศึกษาความเคลื่อนไหวทางการเมือง และพฤติกรรมการเลือกตั้ง สมาชิกสภาผู้แทนราษฎร 2566 จังหวัดสุพรรณบุรี",
-      "author": "",
+      "author": "ฐปนรรต พรหมอินทร์, ชัยวัฒน์ ม่านศรีสุข",
       "shelf": "shelf-mx1qubai",
       "file": "https://library-files.wisit.workers.dev/books/66-batch-compress-6.pdf",
       "size": 2740216,
@@ -1762,7 +1778,11 @@
       "source": "https://drive.google.com/file/d/1ZWz2ENiHC7YhFX322qbYcwMRAhdcmi8K/view",
       "added": "2026-12-09",
       "page": "b/66-batch-compress-6/",
-      "updated": "2026-12-09"
+      "updated": "2026-12-09",
+      "keywords": [
+        "การเลือกตั้ง"
+      ],
+      "year": 2567
     }
   ]
 }
