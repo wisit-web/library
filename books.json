@@ -1783,6 +1783,29 @@
         "การเลือกตั้ง"
       ],
       "year": 2567
+    },
+    {
+      "id": "book-mxiq4bc3",
+      "title": "การพัฒนาคุณภาพสังคม โรคระบาดไวรัสโคโรนา",
+      "author": "รัชวดี แสงมหะหมัด",
+      "shelf": "shelf-mx1qubai",
+      "file": "https://library-files.wisit.workers.dev/books/book-mxiq4bc3.pdf",
+      "size": 2512539,
+      "cover": "covers/book-mxiq4bc3.jpg",
+      "description": "",
+      "keywords": [
+        "gender",
+        "covid",
+        "คุณภาพสังคม"
+      ],
+      "year": 2568,
+      "text": "text/book-mxiq4bc3.json",
+      "textChars": 232553,
+      "pages": 250,
+      "source": "https://kpi.ac.th/wp-content/uploads/2025/03/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9E%E0%B8%B1%E0%B8%92%E0%B8%99%E0%B8%B2%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%84%E0%B8%A1-%E0%B9%82%E0%B8%A3%E0%B8%84%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%B2%E0%B8%94%E0%B9%84%E0%B8%A7%E0%B8%A3%E0%B8%B1%E0%B8%AA%E0%B9%82%E0%B8%84%E0%B9%82%E0%B8%A3%E0%B8%99%E0%B8%B2_.pdf",
+      "added": "2026-12-11",
+      "page": "b/book-mxiq4bc3/",
+      "updated": "2026-12-11"
     }
   ]
 }
